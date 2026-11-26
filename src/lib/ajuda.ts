@@ -1,0 +1,167 @@
+// Central de Ajuda: tutoriais passo a passo com as telas reais do app.
+// Para mudar um tutorial, edite só este arquivo. Imagens em public/ajuda/.
+
+export type Passo = { titulo: string; texto: string; img?: string; dica?: string }
+export type Guia = {
+  slug: string
+  titulo: string
+  resumo: string
+  tempo: string
+  grupo: 'comecar' | 'vitrine' | 'vender' | 'gestao'
+  tela: { href: string; nome: string }
+  video?: string // vídeo em public/ajuda (opcional)
+  passos: Passo[]
+}
+
+export const GRUPOS_AJUDA: Record<Guia['grupo'], string> = {
+  comecar: 'Primeiros passos',
+  vitrine: 'Sua loja online',
+  vender: 'Vender e receber',
+  gestao: 'Controle da loja',
+}
+
+export const GUIAS: Guia[] = [
+  {
+    slug: 'primeiros-passos', grupo: 'comecar', tempo: '15 min', titulo: 'Deixar sua loja pronta no primeiro dia',
+    resumo: 'O caminho mais curto: produtos, vitrine, pagamento e o link para as clientes.',
+    tela: { href: '/painel', nome: 'Abrir a tela Hoje' },
+    video: '/ajuda/video-loja-pronta.mp4',
+    passos: [
+      { titulo: 'Siga o checklist da tela Hoje', texto: 'Na sua primeira entrada, a tela Hoje mostra “Deixe sua loja pronta”. Cada passo marca sozinho quando você faz. Comece pelo primeiro.', img: '/ajuda/primeiros-passos.webp' },
+      { titulo: 'Traga seus produtos', texto: 'Suba a planilha que você já usa (Excel ou CSV). A IA entende as colunas e você confere antes de gravar. Veja o tutorial “Importar sua planilha”.' },
+      { titulo: 'Deixe a vitrine com a cara da loja', texto: 'Logo, capa, cor e fotos dos produtos. Veja “Deixar a vitrine com a cara da loja”.' },
+      { titulo: 'Escolha como receber', texto: 'Conecte o seu Mercado Pago (Pix e cartão, pedido confirmado sozinho) ou use a sua chave Pix. Veja “Conectar o Mercado Pago”.' },
+      { titulo: 'Ligue a vitrine e mande o link', texto: 'Em Vitrine online, ligue “Vitrine no ar” e use os botões de compartilhar: WhatsApp, bio do Instagram e QR Code para o balcão.' },
+    ],
+  },
+  {
+    slug: 'importar-planilha', grupo: 'comecar', tempo: '5 min', titulo: 'Importar sua planilha de produtos',
+    resumo: 'Seu estoque entra de uma vez, sem cadastrar um por um.',
+    tela: { href: '/produtos/importar', nome: 'Abrir Importar planilha' },
+    passos: [
+      { titulo: 'Abra Produtos → Importar planilha', texto: 'Arraste o arquivo ou clique para escolher. Vale Excel (.xlsx, .xls), CSV ou .ods, com até 8 MB.', img: '/ajuda/importar.webp' },
+      { titulo: 'Confira as colunas', texto: 'A IA sugere qual coluna é o nome, o preço, o custo, a quantidade… Se alguma estiver errada, troque no seletor ao lado.', dica: 'Só o nome do produto é obrigatório. O que não estiver na planilha fica em branco e você completa depois.' },
+      { titulo: 'Escolha o que fazer com produtos repetidos', texto: '“Somar” (chegou mercadoria), “Substituir” (contagem nova) ou “Não mexer”. O Luvy reconhece pelo código de barras ou pelo nome igual.' },
+      { titulo: 'Importe', texto: 'Confira a lista e clique em Importar. Errou? Dá para desfazer a importação na mesma tela.' },
+    ],
+  },
+  {
+    slug: 'fotos-produtos', grupo: 'vitrine', tempo: '2 min por produto', titulo: 'Colocar fotos e descrição nos produtos',
+    resumo: 'Produto com foto vende mais. Até 4 fotos por produto, direto do celular.',
+    tela: { href: '/produtos', nome: 'Abrir Produtos' },
+    passos: [
+      { titulo: 'Abra o produto', texto: 'Em Produtos, toque no nome do produto. As fotos ficam no quadro “Fotos na vitrine”.', img: '/ajuda/fotos.webp' },
+      { titulo: 'Adicione as fotos', texto: 'Toque em “Adicionar fotos”. No celular, dá para tirar a foto na hora ou escolher da galeria. A foto é reduzida sozinha para o site ficar rápido.', dica: 'Fundo claro e luz natural (perto de uma janela) deixam o produto bonito sem estúdio.' },
+      { titulo: 'Escolha a principal', texto: 'A primeira foto aparece no catálogo. Toque em “Principal” em outra foto para trocar. “Apagar” tira a foto.' },
+      { titulo: 'Escreva a descrição e marque destaque', texto: 'Em “Descrição na vitrine”, conte para que serve, tamanho e cuidados. Marque “Destaque” para o produto aparecer primeiro, com selo. Salve.' },
+    ],
+  },
+  {
+    slug: 'personalizar-vitrine', grupo: 'vitrine', tempo: '10 min', titulo: 'Deixar a vitrine com a cara da loja',
+    resumo: 'Logo, foto de capa, cor, frase de boas-vindas, Instagram e horário.',
+    tela: { href: '/vitrine', nome: 'Abrir Vitrine online' },
+    video: '/ajuda/video-loja-pronta.mp4',
+    passos: [
+      { titulo: 'Envie o logo e a capa', texto: 'Em Vitrine online → Identidade da loja. Logo quadrado aparece no topo; a capa (horizontal, como a fachada ou produtos arrumados) fica atrás da frase de boas-vindas.', img: '/ajuda/identidade.webp' },
+      { titulo: 'Escolha a cor', texto: 'São 8 cores. A cor muda a vitrine inteira: botões, faixa do topo e destaques. A prévia ao lado mostra na hora.', img: '/ajuda/cores.webp' },
+      { titulo: 'Escreva a frase e o “sobre”', texto: 'A frase de boas-vindas é o título da sua loja. O “sobre” aparece no rodapé. Coloque também o Instagram e o horário de atendimento.' },
+      { titulo: 'Ligue a vitrine e salve', texto: 'Marque “Vitrine no ar” e clique em “Salvar vitrine”. Pronto: a loja já pode receber pedidos.', img: '/ajuda/vitrine-previa.webp' },
+    ],
+  },
+  {
+    slug: 'entrega-frete', grupo: 'vitrine', tempo: '5 min', titulo: 'Configurar entrega e frete para o Brasil',
+    resumo: 'Retirada, entrega na cidade e envio para todo o Brasil com frete por região.',
+    tela: { href: '/vitrine', nome: 'Abrir Vitrine online' },
+    passos: [
+      { titulo: 'Escolha as formas de entrega', texto: 'Em Vitrine online → Entrega: retirada na loja (com endereço e prazo), entrega na sua cidade (com taxa e prazo) e envio para todo o Brasil.' },
+      { titulo: 'Preencha o frete por região', texto: 'Para o Brasil, informe o valor e o prazo de cada região. Deixe vazio onde você não envia: a cliente daquela região vê o aviso.', img: '/ajuda/frete.webp', dica: 'Use o valor médio que você paga nos Correios ou na transportadora para cada região, com uma margem para a embalagem.' },
+      { titulo: 'Frete grátis acima de um valor (opcional)', texto: 'Ex.: acima de R$ 199. Vale para a cidade e para o Brasil. A sacola mostra para a cliente quanto falta para ganhar.' },
+      { titulo: 'Como a cliente vê', texto: 'No checkout, ela digita o CEP e o Luvy mostra o estado, o prazo e o frete na hora.', img: '/ajuda/checkout.webp' },
+    ],
+  },
+  {
+    slug: 'mercado-pago', grupo: 'vender', tempo: '10 min', titulo: 'Conectar o Mercado Pago (Pix e cartão)',
+    resumo: 'A cliente paga com Pix ou cartão e o pedido vira “pago” sozinho. O dinheiro cai na sua conta.',
+    tela: { href: '/vitrine#mercadopago', nome: 'Abrir a conexão do Mercado Pago' },
+    passos: [
+      { titulo: 'Entre no Mercado Pago para desenvolvedores', texto: 'No computador, abra mercadopago.com.br/developers e entre com a conta do Mercado Pago da sua loja (a mesma que recebe o dinheiro).' },
+      { titulo: 'Crie uma aplicação', texto: 'Vá em “Suas integrações” → “Criar aplicação”. Nome: o da sua loja. Quando perguntar o tipo de produto, escolha “Checkout Pro” (pagamentos online).' },
+      { titulo: 'Pegue o Access Token de produção', texto: 'Dentro da aplicação, abra “Credenciais de produção” (ative se o Mercado Pago pedir). Copie o “Access Token”: ele começa com APP_USR-.', dica: 'Não use o token de teste (começa com TEST-). E não mande o token para ninguém: ele dá acesso a cobrar pela sua conta.' },
+      { titulo: 'Cole no Luvy e escolha o nome na fatura', texto: 'Em Vitrine online → Pagamento online · Mercado Pago, cole o token. Em “Nome na fatura”, escreva até 13 letras discretas (ex.: LOJA ONLINE): é o que aparece na fatura do cartão da cliente. Clique em “Conectar Mercado Pago”.', img: '/ajuda/mp-conectar.webp' },
+      { titulo: 'Confira e faça um teste', texto: 'Vai aparecer “Conectado” com o nome da sua conta. Faça um pedido pequeno na sua vitrine pagando com Pix: o pedido deve virar “Pago” sozinho, o estoque baixa e a venda aparece em Vendas.', img: '/ajuda/mp-conectado.webp' },
+      { titulo: 'Como a cliente paga', texto: 'No checkout, “Pix ou cartão · Mercado Pago” já vem marcado. Ela vai para a página segura do Mercado Pago e, ao pagar, volta para a página do pedido já confirmado.', img: '/ajuda/pedido-pagar.webp', dica: 'As taxas são as do seu contrato com o Mercado Pago. O Luvy não cobra taxa por venda. Produtos para adultos seguem as regras do Mercado Pago: confirme com eles se o seu tipo de venda é aceito.' },
+    ],
+  },
+  {
+    slug: 'compartilhar-link', grupo: 'vitrine', tempo: '2 min', titulo: 'Divulgar o link da sua loja',
+    resumo: 'WhatsApp, bio do Instagram e QR Code impresso no balcão.',
+    tela: { href: '/vitrine', nome: 'Abrir Vitrine online' },
+    passos: [
+      { titulo: 'Copie ou mande o link', texto: 'No topo de Vitrine online: “Copiar link”, “Mandar no WhatsApp” (com mensagem pronta) e “Texto para a bio”.', img: '/ajuda/compartilhar.webp' },
+      { titulo: 'Imprima o QR Code', texto: 'Toque em “Baixar QR para o balcão” e imprima. A cliente aponta a câmera e abre a sua loja online.' },
+      { titulo: 'Use no dia a dia', texto: 'Link na bio, no status do WhatsApp e na resposta de quem pergunta “tem esse?”. Quem abrir vê os produtos e faz o pedido sozinha.' },
+    ],
+  },
+  {
+    slug: 'pix-extrato', grupo: 'vender', tempo: '3 min', titulo: 'Receber Pix pela chave e conferir pelo extrato',
+    resumo: 'Sem Mercado Pago: cada pedido tem centavos únicos e o extrato confirma todos de uma vez.',
+    tela: { href: '/pedidos/conciliar', nome: 'Abrir Conferir Pix' },
+    passos: [
+      { titulo: 'Cadastre a sua chave Pix', texto: 'Em Vitrine online → Pix pela sua chave: tipo da chave, a chave e o nome do titular como está no banco.' },
+      { titulo: 'A cliente paga o valor exato', texto: 'Cada pedido recebe alguns centavos de desconto (ex.: R$ 124,69). É assim que o Luvy reconhece o pagamento no extrato.' },
+      { titulo: 'Suba o extrato', texto: 'Uma vez por dia, exporte o extrato do app ou site do banco (OFX ou CSV) e arraste em Pedidos → Conferir Pix pelo extrato. Os pedidos pagos são confirmados de uma vez.', img: '/ajuda/conciliar.webp' },
+    ],
+  },
+  {
+    slug: 'balcao-caixa', grupo: 'vender', tempo: '3 min', titulo: 'Vender no balcão e fechar o caixa',
+    resumo: 'Cada venda baixa o estoque na hora, também no site.',
+    tela: { href: '/vender', nome: 'Abrir o Balcão' },
+    passos: [
+      { titulo: 'Toque nos produtos', texto: 'Em Vender, toque no produto ou passe o leitor de código de barras. Ajuste a quantidade na venda atual.', img: '/ajuda/vender.webp' },
+      { titulo: 'Diga onde vendeu e como pagou', texto: 'Escolha Balcão, WhatsApp ou Instagram e a forma de pagamento (Pix, dinheiro, débito, crédito). Finalize.' },
+      { titulo: 'Feche o caixa no fim do dia', texto: 'Em Caixa, informe quanto tem de dinheiro na gaveta. O Luvy mostra na hora se sobrou ou faltou.', img: '/ajuda/caixa.webp' },
+    ],
+  },
+  {
+    slug: 'pedidos', grupo: 'vender', tempo: '5 min', titulo: 'Cuidar dos pedidos do site até a entrega',
+    resumo: 'Pago, separado, a caminho e entregue, com prazos e aviso para a cliente.',
+    tela: { href: '/pedidos', nome: 'Abrir Pedidos da vitrine' },
+    passos: [
+      { titulo: 'Acompanhe pelas abas', texto: 'Novos, Pagos, Separados, A caminho e Entregues. Os atrasados (passaram do prazo da etapa) ficam em vermelho.', img: '/ajuda/pedidos.webp' },
+      { titulo: 'Avance o pedido e avise a cliente', texto: 'Use os botões de cada pedido (Marcar como separado, Saiu para entrega…). “Avisar cliente” abre o seu WhatsApp com a mensagem pronta: é só enviar.' },
+      { titulo: 'Rastreio em lote', texto: 'Em “Colar rastreios”, cole vários códigos de uma vez para os pedidos enviados pelos Correios.' },
+      { titulo: 'Ligue o aviso de pedido novo', texto: 'Toque em “Ativar aviso de pedido novo” para ouvir um som e receber notificação quando chegar pedido.' },
+    ],
+  },
+  {
+    slug: 'atendente-ia', grupo: 'vitrine', tempo: '3 min', titulo: 'Ligar a atendente IA da vitrine',
+    resumo: 'Responde dúvidas de madrugada, só com o que você tem em estoque.',
+    tela: { href: '/atendente', nome: 'Abrir Atendente IA' },
+    passos: [
+      { titulo: 'Ligue e dê um nome', texto: 'Em Atendente IA, ligue a atendente, escolha o nome (padrão: Lia) e o jeito de falar.', img: '/ajuda/atendente.webp' },
+      { titulo: 'Conte o que ela precisa saber', texto: 'Horário, trocas, bairros atendidos e perguntas frequentes. Ela só responde com o que estiver ali e no seu catálogo.' },
+      { titulo: 'Veja as conversas', texto: 'As conversas aparecem na mesma tela. Quando é troca, reclamação ou pedido já feito, ela passa a cliente para o seu WhatsApp.' },
+    ],
+  },
+  {
+    slug: 'vendas-antigas', grupo: 'gestao', tempo: '5 min', titulo: 'Importar vendas antigas',
+    resumo: 'Com o histórico, o “O que repor” funciona desde o primeiro dia.',
+    tela: { href: '/vendas/importar', nome: 'Abrir Importar vendas' },
+    passos: [
+      { titulo: 'Exporte do sistema antigo', texto: 'Relatório de vendas do sistema que você usava, da maquininha ou a sua planilha: uma linha por produto vendido, com data, produto e valor.' },
+      { titulo: 'Arraste em Vendas → Importar vendas antigas', texto: 'Confira as colunas e diga se o valor é o total da linha ou o preço de uma unidade.', img: '/ajuda/importar-vendas.webp' },
+      { titulo: 'Pronto', texto: 'As vendas entram como “Histórico”: alimentam os relatórios e a reposição, sem mexer no estoque atual nem no caixa. Dá para desfazer.' },
+    ],
+  },
+  {
+    slug: 'o-que-repor', grupo: 'gestao', tempo: '2 min', titulo: 'Saber o que repor e o que pôr em promoção',
+    resumo: 'Lista de compras pela venda real e o dinheiro parado na prateleira.',
+    tela: { href: '/repor', nome: 'Abrir Estoque inteligente' },
+    passos: [
+      { titulo: 'O que repor', texto: 'Mostra o que vai acabar, quantos dias ainda dura e quanto comprar para 30 dias, pela média vendida. “Mandar para o fornecedor” abre o WhatsApp com a lista.', img: '/ajuda/repor.webp' },
+      { titulo: 'Dinheiro parado', texto: 'Produtos sem venda há 30, 60 ou 90 dias. Selecione e coloque em promoção na vitrine com um clique.' },
+    ],
+  },
+]
+
+export const guia = (slug: string) => GUIAS.find((g) => g.slug === slug)

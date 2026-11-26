@@ -48,6 +48,7 @@ export function MercadoPago({ conectado, conta, descritor, podeEditar, simular }
         <div className="lv-acoes">
           <Enviar enviando="Conferindo…" disabled={!podeEditar}>{conectado ? 'Salvar nome na fatura' : 'Conectar Mercado Pago'}</Enviar>
           {!conectado && <button type="button" className="lv-btn fant" onClick={() => setAjuda((a) => !a)}>{ajuda ? 'Fechar ajuda' : 'Onde pego o token?'}</button>}
+          <a className="lv-btn fant" href={simular ? '/previa/ajuda/mercado-pago' : '/ajuda/mercado-pago'}>Ver passo a passo com imagens →</a>
         </div>
       </form>
 

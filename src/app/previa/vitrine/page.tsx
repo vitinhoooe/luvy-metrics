@@ -3,7 +3,9 @@ import { Compartilhar } from '../../(app)/vitrine/Compartilhar'
 import { MercadoPago } from '../../(app)/vitrine/MercadoPago'
 import { MarcaVitrine } from '../../(app)/vitrine/MarcaVitrine'
 
-export default function PreviaVitrine() {
+export default async function PreviaVitrine({ searchParams }: { searchParams: Promise<{ mp?: string }> }) {
+  const { mp } = await searchParams
+  const conectado = mp !== '0'
   return (
     <>
       <div className="lv-top">
@@ -11,7 +13,7 @@ export default function PreviaVitrine() {
       </div>
       <Compartilhar link="https://luvymetrics.com.br/loja/amor-e-cia" nomeLoja="Amor & Cia" abrir="/previa-loja" />
       <MarcaVitrine simular logo={null} capa={null} nomeLoja="Amor & Cia" podeEditar />
-      <MercadoPago simular conectado conta="AMORECIA.LOJA" descritor="AMOR CIA" podeEditar />
+      <MercadoPago simular conectado={conectado} conta={conectado ? 'AMORECIA.LOJA' : null} descritor={conectado ? 'AMOR CIA' : null} podeEditar />
       <FormVitrine
         simular
         nomeLoja="Amor & Cia"

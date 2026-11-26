@@ -6,7 +6,7 @@ import { montarPassos, PrimeirosPassos } from '@/components/PrimeirosPassos'
 
 const MAPA: Record<string, string> = {
   '/produtos/importar': '/previa/importar', '/vendas/importar': '/previa/importar-vendas', '/vender': '/previa/vender',
-  '/vitrine': '/previa/vitrine', '/fornecedores': '/previa/fornecedores',
+  '/vitrine': '/previa/vitrine', '/fornecedores': '/previa/fornecedores', '/ajuda/primeiros-passos': '/previa/ajuda/primeiros-passos',
 }
 
 export default async function PreviaContaNova({ searchParams }: { searchParams: Promise<{ feitos?: string }> }) {

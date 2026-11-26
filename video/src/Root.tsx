@@ -5,6 +5,7 @@ import { LOOP, LogoLoop } from './LogoLoop'
 import { FPS } from './roteiro'
 import { quadrosCena } from './ui'
 import { ProdutoLuvy } from './produto/ProdutoLuvy'
+import { DURACAO_TUTORIAL, TutorialLoja } from './tutorial/TutorialLoja'
 import { DURACAO, FPS as FPS_PRODUTO } from './produto/sistema'
 
 const CENAS_COMP: [string, React.FC][] = [
@@ -14,6 +15,7 @@ const CENAS_COMP: [string, React.FC][] = [
 
 export const RemotionRoot: React.FC = () => (
   <>
+    <Composition id="TutorialLoja" component={TutorialLoja} durationInFrames={DURACAO_TUTORIAL} fps={FPS_PRODUTO} width={1920} height={1080} />
     <Composition id="ProdutoLuvy" component={ProdutoLuvy} durationInFrames={DURACAO} fps={FPS_PRODUTO} width={1920} height={1080} />
     <Composition id="LuvyMetrics" component={LuvyVideo} durationInFrames={duracaoTotal()} fps={FPS} width={1920} height={1080} />
     <Composition id="LogoLoop" component={LogoLoop} durationInFrames={LOOP} fps={30} width={900} height={900} />

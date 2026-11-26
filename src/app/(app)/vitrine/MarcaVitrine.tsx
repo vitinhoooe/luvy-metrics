@@ -25,7 +25,7 @@ export function MarcaVitrine({ logo: logo0, capa: capa0, nomeLoja, podeEditar, s
 
   return (
     <section className="lv-card lv-identidade">
-      <h2>Identidade da loja</h2>
+      <h2>Identidade da loja <a className="lv-ajuda-link" href={simular ? '/previa/ajuda/personalizar-vitrine' : '/ajuda/personalizar-vitrine'}>Como deixar a vitrine bonita →</a></h2>
       <div className="lv-ident-grade">
         <div className="lv-ident-item">
           <div className="lv-ident-logo">{logo ? <img src={logo} alt="Logo da loja" /> : <span>{nomeLoja.slice(0, 2).toUpperCase()}</span>}</div>

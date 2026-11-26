@@ -42,7 +42,7 @@ export function FotosProduto({ produtoId, fotos: iniciais, podeEditar, simular }
           </div>
         )}
       </div>
-      <small className="lv-fotos-dica">Até 4 fotos. Fundo claro e luz natural vendem mais. A primeira aparece no catálogo da vitrine.</small>
+      <small className="lv-fotos-dica">Até 4 fotos. Fundo claro e luz natural vendem mais. A primeira aparece no catálogo da vitrine. <a href={simular ? '/previa/ajuda/fotos-produtos' : '/ajuda/fotos-produtos'}>Ver tutorial</a></small>
     </div>
   )
 }

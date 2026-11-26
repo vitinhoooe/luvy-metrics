@@ -44,6 +44,7 @@ const ACOES = [
   { href: '/vendas/importar', nome: 'Importar vendas antigas', icone: 'importar', dica: 'histórico vendas antigas sistema anterior relatório' },
   { href: '/integracoes', nome: 'Integrações', icone: 'integracoes', dica: 'api integração maquininha pix mercado livre nuvemshop shopify nota fiscal conectar' },
   { href: '/vendas', nome: 'Relatório de vendas', icone: 'vendas', dica: 'faturamento lucro' },
+  { href: '/ajuda', nome: 'Ajuda e tutoriais', icone: 'ajuda', dica: 'ajuda tutorial como fazer passo a passo video mercado pago conectar frete fotos' },
   { href: '/planos', nome: 'Planos e pagamento', icone: 'planos', dica: 'assinar plano pro' },
   { href: '/conta', nome: 'Minha conta', icone: 'conta', dica: 'loja dados sair senha' },
 ]
@@ -52,7 +53,7 @@ const ACOES = [
 const PREVIA: Record<string, string> = {
   '/painel': '/previa', '/vender': '/previa/vender', '/produtos': '/previa/produtos', '/caixa': '/previa/caixa',
   '/vendas': '/previa/vendas', '/calculadora': '/previa/calculadora', '/planos': '/previa/planos',
-  '/produtos/importar': '/previa/importar', '/vitrine': '/previa/vitrine', '/pedidos': '/previa/pedidos', '/repor': '/previa/repor', '/repor?v=parado': '/previa/repor?v=parado', '/clientes': '/previa/clientes', '/fornecedores': '/previa/fornecedores', '/vendas/importar': '/previa/importar-vendas', '/integracoes': '/previa/integracoes','/atendente': '/previa/atendente', '/produtos/novo': '/previa/produtos', '/produtos?filtro=baixo': '/previa/produtos', '/conta': '/previa/planos',
+  '/produtos/importar': '/previa/importar', '/vitrine': '/previa/vitrine', '/pedidos': '/previa/pedidos', '/repor': '/previa/repor', '/repor?v=parado': '/previa/repor?v=parado', '/clientes': '/previa/clientes', '/fornecedores': '/previa/fornecedores', '/vendas/importar': '/previa/importar-vendas', '/integracoes': '/previa/integracoes', '/ajuda': '/previa/ajuda','/atendente': '/previa/atendente', '/produtos/novo': '/previa/produtos', '/produtos?filtro=baixo': '/previa/produtos', '/conta': '/previa/planos',
 }
 const rota = (href: string, previa?: boolean) => (previa ? PREVIA[href] ?? '/previa' : href)
 const ativo = (p: string, href: string) => (href === '/previa' ? p === href : p === href || p.startsWith(href + '/'))
@@ -73,6 +74,7 @@ export function Lateral({ loja, cidade, previa }: { loja: string; cidade: string
         })}
       </nav>
       <div className="lv-side-fim lv-nav">
+        <Link href={rota('/ajuda', previa)} className={ativo(p, rota('/ajuda', previa)) ? 'on' : ''}><Icone nome="ajuda" />Ajuda e tutoriais</Link>
         <Link href={rota('/planos', previa)} className={ativo(p, rota('/planos', previa)) ? 'on' : ''}><Icone nome="planos" />Planos</Link>
         <Link href={rota('/conta', previa)} className={!previa && ativo(p, '/conta') ? 'on' : ''}><Icone nome="conta" />Minha conta</Link>
       </div>

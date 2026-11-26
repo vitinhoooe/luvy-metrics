@@ -26,7 +26,7 @@ export function PrimeirosPassos({ passos, mapa }: { passos: Passo[]; mapa?: (hre
       <div className="lv-guia-topo">
         <div>
           <h2>Deixe sua loja pronta</h2>
-          <p>{feitos === 0 ? 'Leva uns 15 minutos. Comece pelos produtos.' : `${feitos} de ${passos.length} feitos. Falta pouco.`}</p>
+          <p>{feitos === 0 ? 'Leva uns 15 minutos. Comece pelos produtos.' : `${feitos} de ${passos.length} feitos. Falta pouco.`} <Link href={ir('/ajuda/primeiros-passos')} className="lv-ajuda-link">Ver o vídeo e o passo a passo →</Link></p>
         </div>
         <div className="lv-guia-barra" role="progressbar" aria-valuenow={feitos} aria-valuemin={0} aria-valuemax={passos.length} aria-label="Progresso">
           <span style={{ width: `${(feitos / passos.length) * 100}%` }} />
