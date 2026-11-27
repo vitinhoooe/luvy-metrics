@@ -29,6 +29,27 @@ export function planoDaCompra(metadata: Record<string, string> | null | undefine
   return null
 }
 
+/** Plano pelo ID do preço da Stripe (STRIPE_PRICE_STARTER / _PRO / _BUSINESS). */
+export function planoDoPreco(precoId: string | null | undefined): Plano | null {
+  if (!precoId) return null
+  if (precoId === process.env.STRIPE_PRICE_STARTER) return 'starter'
+  if (precoId === process.env.STRIPE_PRICE_PRO) return 'pro'
+  if (precoId === process.env.STRIPE_PRICE_BUSINESS) return 'business'
+  return null
+}
+
+/** IDs dos preços comprados numa sessão de checkout. Precisa de STRIPE_SECRET_KEY (pode ser uma chave restrita só de leitura). */
+async function precosDaSessao(sessaoId: string): Promise<string[]> {
+  const chave = process.env.STRIPE_SECRET_KEY
+  if (!chave || !/^cs_[\w]+$/.test(sessaoId)) return []
+  const r = await fetch(`https://api.stripe.com/v1/checkout/sessions/${sessaoId}/line_items?limit=10`, {
+    headers: { Authorization: `Bearer ${chave}` }, cache: 'no-store',
+  })
+  if (!r.ok) throw new Error(`STRIPE_${r.status} ao ler os itens da compra`)
+  const j = (await r.json()) as { data?: { price?: { id?: string } | null }[] }
+  return (j.data ?? []).map((i) => i.price?.id).filter((x): x is string => !!x)
+}
+
 const dias = (n: number) => new Date(Date.now() + n * 86400000).toISOString()
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -71,7 +92,8 @@ async function gravar(email: string | null, lojaId: string | null, d: { plano?: 
 async function compraConcluida(se: Sessao, site: string) {
   if (se.payment_status !== 'paid' && se.payment_status !== 'no_payment_required') return 'AGUARDANDO_PAGAMENTO'
   const email = (se.customer_details?.email ?? se.customer_email ?? '').trim().toLowerCase()
-  const plano = planoDaCompra(se.metadata, se.amount_total)
+  // 1º pelo ID do preço (STRIPE_PRICE_*), 2º pela metadata "plano" do Payment Link, 3º pelo valor pago
+  const plano = (await precosDaSessao(se.id)).map(planoDoPreco).find(Boolean) ?? planoDaCompra(se.metadata, se.amount_total)
   if (!email || !plano) throw new Error(`compra sem e-mail ou plano (${se.id})`)
   const anual = plano === 'business'
   const lojaRef = se.client_reference_id && uuid.test(se.client_reference_id) ? se.client_reference_id : null
