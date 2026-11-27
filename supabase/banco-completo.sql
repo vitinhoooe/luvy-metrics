@@ -921,7 +921,7 @@ begin
   if p_conversa is not null then
     select id, mensagens into v_id, v_msgs from public.conversas where id = p_conversa and loja_id = l.id;
     if found then
-      if v_msgs >= 40 then raise exception 'CONVERSA_LONGA'; end if;
+      if v_msgs >= 20 then raise exception 'CONVERSA_LONGA'; end if;
       return jsonb_build_object('id', v_id, 'nova', false,
         'historico', coalesce((select jsonb_agg(jsonb_build_object('papel', papel, 'texto', texto) order by id)
                                from (select * from public.conversa_mensagens where conversa_id = v_id order by id desc limit 20) m), '[]'::jsonb));
@@ -929,7 +929,7 @@ begin
   end if;
 
   select * into a from public.assinaturas where loja_id = l.id;
-  v_limite := case a.plano when 'business' then 4000 when 'pro' then 1500 else 0 end;
+  v_limite := case a.plano when 'business' then 500 when 'pro' then 500 else 0 end;
   select count(*) into v_usadas from public.conversas where loja_id = l.id and criada_em >= date_trunc('month', now());
   if v_usadas >= v_limite then raise exception 'LIMITE_MES'; end if;
 
@@ -941,7 +941,7 @@ end $$;
 create or replace function public.salvar_mensagens(p_conversa uuid, p_cliente text, p_atendente text, p_chamou boolean, p_sacola boolean) returns void
 language plpgsql volatile security definer set search_path = public as $$
 begin
-  perform 1 from public.conversas where id = p_conversa and mensagens < 40;
+  perform 1 from public.conversas where id = p_conversa and mensagens < 20;
   if not found then raise exception 'CONVERSA_NAO_ENCONTRADA'; end if;
   insert into public.conversa_mensagens (conversa_id, papel, texto) values
     (p_conversa, 'cliente', left(coalesce(p_cliente, ''), 600)),

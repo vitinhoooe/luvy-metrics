@@ -37,7 +37,7 @@ export default function PreviaAtendente() {
     <>
       <div className="lv-top"><div><h1>Atendente IA</h1><p>Responde suas clientes na vitrine 24 horas · conversas de exemplo · <Link href="/previa-loja" target="_blank" style={{ textDecoration: 'underline' }}>testar na vitrine</Link></p></div></div>
       <div className="lv-grid c3" style={{ marginBottom: 14 }}>
-        <div className="lv-kpi"><span>Conversas neste mês</span><strong>87</strong><small>de 1.500 do seu plano</small></div>
+        <div className="lv-kpi"><span>Conversas neste mês</span><strong>87</strong><small>de 500 do seu plano</small></div>
         <div className="lv-kpi"><span>Indicou produtos</span><strong>1</strong><small>nas últimas 3 conversas</small></div>
         <div className="lv-kpi"><span>Passou para você</span><strong>1</strong><small>pediram a loja no WhatsApp</small></div>
       </div>

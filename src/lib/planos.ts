@@ -38,8 +38,8 @@ export type Recurso = keyof typeof RECURSOS
 // limites mensais de IA (calibrar com o custo real medido)
 export const LIMITES: Record<Plano, { copiloto: number; atendente: number; importacoesIA: number }> = {
   starter: { copiloto: 50, atendente: 0, importacoesIA: 30 },
-  pro: { copiloto: 300, atendente: 1500, importacoesIA: 60 },
-  business: { copiloto: 600, atendente: 4000, importacoesIA: 120 },
+  pro: { copiloto: 300, atendente: 500, importacoesIA: 60 },
+  business: { copiloto: 600, atendente: 500, importacoesIA: 120 },
 }
 
 const DIA = 86_400_000

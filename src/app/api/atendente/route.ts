@@ -6,7 +6,7 @@ import { PRODUTOS_EXEMPLO } from '../../previa/exemplo'
 
 // Conversa do atendente IA da vitrine. Público (a cliente não tem login).
 // Proteções: atendente ligado + plano com vitrine (no banco), limite de conversas por mês,
-// 40 mensagens por conversa, 600 caracteres por mensagem.
+// 10 perguntas por conversa (20 mensagens), 600 caracteres por mensagem.
 
 const ERROS: Record<string, string> = {
   ATENDENTE_DESLIGADO: 'O atendimento online desta loja está desligado agora.',

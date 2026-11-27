@@ -6,7 +6,7 @@ const ITENS: Record<Plano, { sim: string[]; nao: string[] }> = {
     nao: ['Site próprio', 'Atendente IA 24h'],
   },
   pro: {
-    sim: ['Tudo do Starter', 'Site próprio com logo, fotos e frete para todo o Brasil', 'Pix e cartão pelo Mercado Pago, pedido confirmado sozinho', 'Atendente IA 24h', 'Estoque inteligente', 'Clientes e fornecedores'],
+    sim: ['Tudo do Starter', 'Site próprio com logo, fotos e frete para todo o Brasil', 'Pix e cartão pelo Mercado Pago, pedido confirmado sozinho', 'Atendente IA 24h (até 500 conversas por mês)', 'Estoque inteligente', 'Clientes e fornecedores'],
     nao: [],
   },
   business: {
