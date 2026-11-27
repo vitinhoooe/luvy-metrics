@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation'
 import QRCode from 'qrcode'
 import { brl, dataHora } from '@/lib/formato'
 import { pixCopiaECola } from '@/lib/pix'
-import { linkWhatsApp, STATUS, type StatusPedido } from '@/lib/pedidos'
+import { ehCorreios, linkWhatsApp, STATUS, type StatusPedido } from '@/lib/pedidos'
 import { CORES, type PedidoPublico } from './tipos'
 import { pagarPedido } from './acoes'
 import { serifa } from './fonte'
@@ -133,7 +133,7 @@ export function PedidoConfirmado({ pedido, simulado, token = '' }: { pedido: Ped
                 return (
                   <li key={p.status} className={i < atual ? 'feito' : i === atual ? 'agora' : ''}>
                     <i aria-hidden />
-                    <span>{p.nome}{p.status === 'enviado' && pedido.rastreio && i <= atual && <small>Rastreio: <b>{pedido.rastreio}</b></small>}</span>
+                    <span>{p.nome}{p.status === 'enviado' && pedido.rastreio && i <= atual && <small>Rastreio: <b>{pedido.rastreio}</b>{ehCorreios(pedido.rastreio) && <> · <a href="https://rastreamento.correios.com.br/app/index.php" target="_blank" rel="noopener noreferrer" onClick={() => navigator.clipboard?.writeText(pedido.rastreio ?? '').catch(() => {})}>copiar e rastrear nos Correios</a></>}</small>}</span>
                     {em && i <= atual && <time>{dataHora(em)}</time>}
                   </li>
                 )

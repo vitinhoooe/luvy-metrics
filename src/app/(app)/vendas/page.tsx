@@ -35,8 +35,8 @@ export default async function Vendas({ searchParams }: { searchParams: Promise<{
   return (
     <>
       <div className="lv-top">
-        <div><h1>Vendas</h1><p>Balcão, WhatsApp, Instagram e vitrine num lugar só.</p></div>
-        <div className="lv-acoes"><Link href="/vendas/importar" className="lv-btn sec">Importar vendas antigas</Link></div>
+        <div><h1>Vendas</h1><p>Loja física, WhatsApp, Instagram e vitrine num lugar só.</p></div>
+        <div className="lv-acoes"><Link href="/vendas/historico" className="lv-btn">Histórico e estatísticas</Link><Link href="/vendas/importar" className="lv-btn sec">Importar vendas antigas</Link></div>
       </div>
       <div className="lv-chips" style={{ marginBottom: 14 }}>
         {PERIODOS.map((x) => <Link key={x.id} href={`/vendas?p=${x.id}`} className={`lv-chip${x.id === periodo.id ? ' on' : ''}`}>{x.nome}</Link>)}

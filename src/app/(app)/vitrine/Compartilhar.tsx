@@ -2,14 +2,14 @@
 import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
 
-/** O link da vitrine para a lojista mandar para as clientes: copiar, WhatsApp, Instagram e QR Code para o balcão. */
+/** O link da vitrine para a lojista mandar para as clientes: copiar, WhatsApp, Instagram e QR Code para a loja. */
 export function Compartilhar({ link, nomeLoja, abrir }: { link: string; nomeLoja: string; abrir?: string }) {
   const [copiado, setCopiado] = useState<string | null>(null)
   const [qr, setQr] = useState<string | null>(null)
   useEffect(() => { QRCode.toDataURL(link, { margin: 1, width: 520, color: { dark: '#1e1720', light: '#ffffff' } }).then(setQr).catch(() => setQr(null)) }, [link])
 
   const curto = link.replace(/^https?:\/\//, '')
-  const msgZap = `Oi! 💜 Agora a ${nomeLoja} tem loja online: veja os produtos, monte sua sacola e peça com discrição. ${link}`
+  const msgZap = `Oi! Agora a ${nomeLoja} tem loja online: veja os produtos, monte sua sacola e peça com discrição. ${link}`
   const msgBio = `🛍️ Loja online: ${curto}`
   const copiar = async (texto: string, qual: string) => {
     try { await navigator.clipboard.writeText(texto); setCopiado(qual); setTimeout(() => setCopiado(null), 2200) } catch {}
@@ -30,7 +30,7 @@ export function Compartilhar({ link, nomeLoja, abrir }: { link: string; nomeLoja
       </div>
       <div className="lv-share-qr">
         {qr ? <img src={qr} alt={`QR Code da loja ${nomeLoja}`} width={150} height={150} /> : <div className="lv-share-qr-vazio" />}
-        {qr && <a className="lv-btn fant pq" href={qr} download={`qr-${nomeLoja.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`}>Baixar QR para o balcão</a>}
+        {qr && <a className="lv-btn fant pq" href={qr} download={`qr-${nomeLoja.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`}>Baixar QR para a loja</a>}
       </div>
     </section>
   )

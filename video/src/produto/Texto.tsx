@@ -11,15 +11,16 @@ type Props = {
   passo?: number      // quadros entre uma palavra e outra
   cor?: string
   centro?: boolean
+  tamanho?: number    // sobrescreve o tamanho da fonte do estilo
 }
 
-export const Palavras: React.FC<Props> = ({ texto, de, ate, destaque = [], estilo = 'titulo', passo = 3, cor, centro }) => {
+export const Palavras: React.FC<Props> = ({ texto, de, ate, destaque = [], estilo = 'titulo', passo = 3, cor, centro, tamanho }) => {
   const frame = useCurrentFrame()
   if (frame < de - 1 || frame > ate + 1) return null
   const ps = texto.split(' ')
   const tipo = TIPO[estilo]
   return (
-    <div style={{ ...tipo, color: cor ?? (estilo === 'apoio' ? COR.apagado : COR.tinta), display: 'flex', flexWrap: 'wrap', columnGap: '0.24em', justifyContent: centro ? 'center' : 'flex-start' }}>
+    <div style={{ ...tipo, ...(tamanho ? { fontSize: tamanho } : {}), color: cor ?? (estilo === 'apoio' ? COR.apagado : COR.tinta), display: 'flex', flexWrap: 'wrap', columnGap: '0.24em', justifyContent: centro ? 'center' : 'flex-start' }}>
       {ps.map((p, i) => {
         const ini = de + i * passo
         const fimSaida = ate - (ps.length - 1 - i) * 1.5

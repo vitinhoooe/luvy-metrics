@@ -7,6 +7,7 @@ import { quadrosCena } from './ui'
 import { ProdutoLuvy } from './produto/ProdutoLuvy'
 import { DURACAO_TUTORIAL, TutorialLoja } from './tutorial/TutorialLoja'
 import { DURACAO, FPS as FPS_PRODUTO } from './produto/sistema'
+import { DURACAO_TOUR, TourLuvy } from './tour/TourLuvy'
 
 const CENAS_COMP: [string, React.FC][] = [
   ['abas', CenaAbas], ['caos', CenaCaos], ['umaTela', CenaUmaTela], ['ranking', CenaRanking],
@@ -15,6 +16,7 @@ const CENAS_COMP: [string, React.FC][] = [
 
 export const RemotionRoot: React.FC = () => (
   <>
+    <Composition id="TourLuvy" component={TourLuvy} durationInFrames={DURACAO_TOUR} fps={FPS_PRODUTO} width={1920} height={1080} />
     <Composition id="TutorialLoja" component={TutorialLoja} durationInFrames={DURACAO_TUTORIAL} fps={FPS_PRODUTO} width={1920} height={1080} />
     <Composition id="ProdutoLuvy" component={ProdutoLuvy} durationInFrames={DURACAO} fps={FPS_PRODUTO} width={1920} height={1080} />
     <Composition id="LuvyMetrics" component={LuvyVideo} durationInFrames={duracaoTotal()} fps={FPS} width={1920} height={1080} />

@@ -24,8 +24,8 @@ export const GRUPOS: Record<GrupoIntegracao, string> = {
 
 export const INTEGRACOES: Integracao[] = [
   // ---------- ligadas: funcionam hoje ----------
-  { id: 'balcao', nome: 'Balcão (PDV)', grupo: 'canais', estado: 'ligada', href: '/vender',
-    oQueFaz: 'Cada venda no balcão, no WhatsApp ou no Instagram baixa o estoque na hora.',
+  { id: 'balcao', nome: 'PDV da loja', grupo: 'canais', estado: 'ligada', href: '/vender',
+    oQueFaz: 'Cada venda na loja, no WhatsApp ou no Instagram baixa o estoque na hora.',
     dados: 'Produto, quantidade, canal e forma de pagamento (Pix, dinheiro, débito ou crédito).' },
   { id: 'vitrine', nome: 'Vitrine online (seu site)', grupo: 'canais', estado: 'ligada', href: '/vitrine',
     oQueFaz: 'A cliente compra no seu site e o pedido cai direto em Pedidos.',

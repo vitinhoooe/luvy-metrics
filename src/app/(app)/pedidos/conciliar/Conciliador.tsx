@@ -116,7 +116,7 @@ export function Conciliador({ podeEditar, exemplo, voltar = '/pedidos' }: { pode
               <div className="lv-lista" style={{ marginTop: 10 }}>
                 {res.sem_pedido.map((s, i) => <div key={i}><span>{s.data ? dataBr(s.data + 'T12:00:00') : ''} · {s.descricao || 'sem descrição'}</span><span className="fim">{brl(s.valor)}</span></div>)}
               </div>
-              <p style={{ color: 'var(--dim)', fontSize: 13, marginTop: 8 }}>Pode ser venda do balcão, transferência ou Pix pago com valor diferente. Confirme à mão, se for pedido.</p>
+              <p style={{ color: 'var(--dim)', fontSize: 13, marginTop: 8 }}>Pode ser venda da loja física, transferência ou Pix pago com valor diferente. Confirme à mão, se for pedido.</p>
             </details>
           )}
           <div className="lv-acoes">

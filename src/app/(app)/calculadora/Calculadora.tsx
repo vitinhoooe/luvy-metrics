@@ -8,7 +8,7 @@ type Campos = { custo: string; embalagem: string; frete: string; taxa: string; f
 
 // a lojista informa a taxa de cada canal; guardamos o que ela digitou neste navegador
 const CANAIS = [
-  { id: 'balcao', nome: 'Balcão (dinheiro / Pix)' },
+  { id: 'balcao', nome: 'Loja física (dinheiro / Pix)' },
   { id: 'maquininha', nome: 'Maquininha (cartão)' },
   { id: 'vitrine', nome: 'Vitrine online' },
   { id: 'mercadolivre', nome: 'Mercado Livre' },

@@ -45,8 +45,8 @@ export function LojaAoVivo() {
   return (
     <>
       <div className="lv-demo" onPointerDown={() => { tocou.current = true }}>
-        <section className="lv-demo-painel" aria-label="Balcão da loja (exemplo)">
-          <div className="lv-demo-cab"><strong>Balcão</strong><span>{vendas} {vendas === 1 ? 'venda' : 'vendas'} hoje</span></div>
+        <section className="lv-demo-painel" aria-label="Vendas na loja física (exemplo)">
+          <div className="lv-demo-cab"><strong>Sua loja</strong><span>{vendas} {vendas === 1 ? 'venda' : 'vendas'} hoje</span></div>
           {PRODUTOS.map((p, i) => (
             <div key={p.nome} className={`lv-demo-linha${flash === i ? ' vendeu' : ''}`}>
               <span style={{ minWidth: 0 }}><b>{p.nome}</b><small>{brl(p.preco)}</small></span>

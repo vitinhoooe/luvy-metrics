@@ -28,7 +28,7 @@ export function Integracoes({ status, simular }: { status: StatusLigada; simular
           <table className="lv-tabela">
             <thead><tr><th>Onde vendeu</th><th>Como entra no Luvy</th><th>Forma de pagamento</th></tr></thead>
             <tbody>
-              <tr><td><strong>Balcão</strong></td><td>Você registra no PDV (código de barras ou toque)</td><td>Você escolhe na hora: Pix, dinheiro, débito ou crédito</td></tr>
+              <tr><td><strong>Loja física</strong></td><td>Você registra no PDV (código de barras ou toque)</td><td>Você escolhe na hora: Pix, dinheiro, débito ou crédito</td></tr>
               <tr><td><strong>WhatsApp e Instagram</strong></td><td>Você registra no PDV com “Onde vendeu”</td><td>Você escolhe na hora</td></tr>
               <tr><td><strong>Seu site (vitrine)</strong></td><td>Sozinho: o pedido cai em Pedidos</td><td>Mercado Pago: automático (Pix ou cartão). Chave Pix: conferido pelo extrato</td></tr>
               <tr><td><strong>Mercado Livre e outros sites</strong></td><td>Registre no PDV ou importe os pedidos por planilha</td><td>Vem junto com o pedido</td></tr>

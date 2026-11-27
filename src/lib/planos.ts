@@ -14,7 +14,7 @@ export type Assinatura = {
 export const PLANOS: Record<Plano, { nome: string; preco: string; periodo: string; nota?: string }> = {
   starter: { nome: 'Starter', preco: '97', periodo: '/mês' },
   // preço de lançamento: R$ 197 garantido por 12 meses para quem assinar no lançamento; depois, R$ 297.
-  // quem assinar no lançamento mantém 197 por 12 meses (guardar a data da assinatura ao integrar o Asaas).
+  // quem assinar no lançamento mantém 197 por 12 meses (o preço fica no Payment Link da Stripe: quem assinou a R$ 197 continua nele).
   pro: { nome: 'Pro', preco: '197', periodo: '/mês', nota: 'Preço de lançamento (depois R$ 297). Garantido por 12 meses para quem assinar agora.' },
   business: { nome: 'Business', preco: '1.970', periodo: '/ano', nota: 'Equivale a R$ 164 por mês' },
 }

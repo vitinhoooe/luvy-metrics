@@ -5,7 +5,7 @@ export type Passo = { id: string; titulo: string; texto: string; href: string; a
 const PASSOS: Omit<Passo, 'feito'>[] = [
   { id: 'produtos', titulo: 'Trazer seus produtos', texto: 'Suba a planilha que você já usa. A IA entende as colunas.', href: '/produtos/importar', acao: 'Importar planilha' },
   { id: 'historico', titulo: 'Importar vendas antigas', texto: 'Com o histórico, o “O que repor” funciona desde hoje.', href: '/vendas/importar', acao: 'Importar vendas', opcional: true },
-  { id: 'venda', titulo: 'Fazer a 1ª venda no Luvy', texto: 'No balcão, ou registrando uma venda do WhatsApp ou Instagram.', href: '/vender', acao: 'Abrir o balcão' },
+  { id: 'venda', titulo: 'Fazer a 1ª venda no Luvy', texto: 'Na loja, ou registrando uma venda do WhatsApp ou Instagram.', href: '/vender', acao: 'Vender agora' },
   { id: 'vitrine', titulo: 'Ligar sua vitrine', texto: 'Seu site próprio, com Pix e entrega, sem comissão.', href: '/vitrine', acao: 'Configurar vitrine' },
   { id: 'fornecedores', titulo: 'Salvar seus fornecedores', texto: 'Contato, prazo e pedido mínimo para repor em um toque.', href: '/fornecedores', acao: 'Ver fornecedores', opcional: true },
 ]

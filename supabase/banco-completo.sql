@@ -1,0 +1,1669 @@
+-- =====================================================================
+-- LuvyMetrics — BANCO COMPLETO, num arquivo só (projeto Supabase NOVO)
+-- Supabase → SQL Editor → New query → cole TUDO → Run. Pode rodar de novo sem quebrar.
+-- Gerado juntando, na ordem: schema, vitrine, fornecedores, entrada, mercadopago, vitrine2, relatorio, stripe.
+-- =====================================================================
+
+
+-- >>>>>>>>>> schema.sql <<<<<<<<<<
+
+-- =====================================================================
+-- LuvyMetrics v2 — banco do zero (Fase 1)
+-- Como usar: Supabase → SQL Editor → New query → cole tudo → Run.
+-- Pode rodar de novo sem quebrar (usa "if not exists" / "or replace").
+-- =====================================================================
+
+create extension if not exists pg_trgm;
+
+-- ---------------------------------------------------------------------
+-- LOJAS: 1 por usuária (dona)
+-- ---------------------------------------------------------------------
+create table if not exists public.lojas (
+  id          uuid primary key default gen_random_uuid(),
+  dono        uuid not null unique references auth.users(id) on delete cascade,
+  nome        text not null check (length(trim(nome)) between 2 and 80),
+  slug        text not null unique check (slug ~ '^[a-z0-9]([a-z0-9-]{1,38}[a-z0-9])$'),
+  cidade      text not null,
+  uf          char(2) not null,
+  categorias  text[] not null default '{}',
+  whatsapp    text,
+  criado_em   timestamptz not null default now()
+);
+
+-- ---------------------------------------------------------------------
+-- ASSINATURAS: só o servidor (service role / webhook) altera
+-- ---------------------------------------------------------------------
+create table if not exists public.assinaturas (
+  loja_id           uuid primary key references public.lojas(id) on delete cascade,
+  plano             text not null default 'pro' check (plano in ('starter','pro','business')),
+  status            text not null default 'teste' check (status in ('teste','ativo','atrasado','cancelado')),
+  teste_ate         timestamptz not null default now() + interval '7 days',
+  pago_ate          timestamptz,
+  asaas_cliente     text,
+  asaas_assinatura  text,
+  atualizado_em     timestamptz not null default now()
+);
+
+-- toda loja nova já nasce com 7 dias de teste do Pro
+create or replace function public.criar_assinatura_teste() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.assinaturas (loja_id) values (new.id) on conflict do nothing;
+  return new;
+end $$;
+
+drop trigger if exists trg_loja_assinatura on public.lojas;
+create trigger trg_loja_assinatura after insert on public.lojas
+  for each row execute function public.criar_assinatura_teste();
+
+-- ---------------------------------------------------------------------
+-- PRODUTOS + ESTOQUE
+-- ---------------------------------------------------------------------
+create table if not exists public.importacoes (
+  id            uuid primary key default gen_random_uuid(),
+  loja_id       uuid not null references public.lojas(id) on delete cascade,
+  arquivo       text,
+  criados       int not null default 0,
+  atualizados   int not null default 0,
+  ignorados     int not null default 0,
+  mapeamento    jsonb,
+  desfeita      boolean not null default false,
+  criado_em     timestamptz not null default now()
+);
+
+create table if not exists public.produtos (
+  id              uuid primary key default gen_random_uuid(),
+  loja_id         uuid not null references public.lojas(id) on delete cascade,
+  nome            text not null check (length(trim(nome)) between 1 and 160),
+  categoria       text,
+  codigo_barras   text,
+  sku             text,
+  fornecedor      text,
+  custo           numeric(12,2) not null default 0 check (custo >= 0),
+  preco           numeric(12,2) not null default 0 check (preco >= 0),
+  quantidade      int not null default 0 check (quantidade >= 0),
+  estoque_minimo  int not null default 2 check (estoque_minimo >= 0),
+  foto_url        text,
+  na_vitrine      boolean not null default true,
+  ativo           boolean not null default true,
+  importacao_id   uuid references public.importacoes(id) on delete set null,
+  criado_em       timestamptz not null default now(),
+  atualizado_em   timestamptz not null default now()
+);
+create index if not exists produtos_loja_idx on public.produtos (loja_id) where ativo;
+create index if not exists produtos_nome_trgm on public.produtos using gin (nome gin_trgm_ops);
+create unique index if not exists produtos_codigo_uq on public.produtos (loja_id, codigo_barras)
+  where codigo_barras is not null and ativo;
+
+create table if not exists public.movimentos (
+  id             bigint generated always as identity primary key,
+  loja_id        uuid not null references public.lojas(id) on delete cascade,
+  produto_id     uuid not null references public.produtos(id) on delete cascade,
+  tipo           text not null check (tipo in ('entrada','saida','ajuste','venda','cancelamento','importacao')),
+  quantidade     int not null,               -- positivo entra, negativo sai
+  motivo         text,
+  venda_id       uuid,
+  importacao_id  uuid references public.importacoes(id) on delete set null,
+  criado_por     uuid default auth.uid(),
+  criado_em      timestamptz not null default now()
+);
+create index if not exists movimentos_produto_idx on public.movimentos (produto_id, criado_em desc);
+
+-- ---------------------------------------------------------------------
+-- CAIXA + VENDAS (balcão agora; vitrine e IA usam as mesmas tabelas depois)
+-- ---------------------------------------------------------------------
+create table if not exists public.caixas (
+  id             uuid primary key default gen_random_uuid(),
+  loja_id        uuid not null references public.lojas(id) on delete cascade,
+  status         text not null default 'aberto' check (status in ('aberto','fechado')),
+  troco_inicial  numeric(12,2) not null default 0,
+  valor_contado  numeric(12,2),
+  observacao     text,
+  aberto_em      timestamptz not null default now(),
+  fechado_em     timestamptz
+);
+create unique index if not exists caixa_aberto_uq on public.caixas (loja_id) where status = 'aberto';
+
+create table if not exists public.vendas (
+  id               uuid primary key default gen_random_uuid(),
+  numero           bigint generated always as identity,
+  loja_id          uuid not null references public.lojas(id) on delete cascade,
+  caixa_id         uuid references public.caixas(id) on delete set null,
+  canal            text not null default 'balcao' check (canal in ('balcao','vitrine','ia','manual')),
+  forma_pagamento  text not null check (forma_pagamento in ('dinheiro','pix','debito','credito','outro')),
+  subtotal         numeric(12,2) not null,
+  desconto         numeric(12,2) not null default 0,
+  total            numeric(12,2) not null,
+  custo_total      numeric(12,2) not null default 0,
+  status           text not null default 'concluida' check (status in ('concluida','cancelada')),
+  criado_em        timestamptz not null default now()
+);
+create index if not exists vendas_loja_data_idx on public.vendas (loja_id, criado_em desc);
+
+create table if not exists public.venda_itens (
+  id          bigint generated always as identity primary key,
+  venda_id    uuid not null references public.vendas(id) on delete cascade,
+  produto_id  uuid references public.produtos(id) on delete set null,
+  nome        text not null,
+  quantidade  int not null check (quantidade > 0),
+  preco_unit  numeric(12,2) not null,
+  custo_unit  numeric(12,2) not null default 0
+);
+
+-- uso de IA por mês (para os limites de cada plano)
+create table if not exists public.uso_ia (
+  loja_id     uuid not null references public.lojas(id) on delete cascade,
+  mes         date not null,
+  tipo        text not null,
+  quantidade  int not null default 0,
+  primary key (loja_id, mes, tipo)
+);
+
+-- ---------------------------------------------------------------------
+-- FUNÇÕES DE ACESSO
+-- ---------------------------------------------------------------------
+create or replace function public.minha_loja() returns uuid
+language sql stable security definer set search_path = public as $$
+  select id from public.lojas where dono = auth.uid()
+$$;
+
+-- pode editar = dona da loja E (teste no prazo OU ativo OU atrasado há no máx. 3 dias)
+create or replace function public.pode_editar(p_loja uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from public.lojas l join public.assinaturas a on a.loja_id = l.id
+    where l.id = p_loja and l.dono = auth.uid()
+      and (
+        (a.status = 'teste' and a.teste_ate > now())
+        or a.status = 'ativo'
+        or (a.status = 'atrasado' and coalesce(a.pago_ate, now()) + interval '3 days' > now())
+      )
+  )
+$$;
+
+-- ---------------------------------------------------------------------
+-- RLS
+-- ---------------------------------------------------------------------
+alter table public.lojas        enable row level security;
+alter table public.assinaturas  enable row level security;
+alter table public.importacoes  enable row level security;
+alter table public.produtos     enable row level security;
+alter table public.movimentos   enable row level security;
+alter table public.caixas       enable row level security;
+alter table public.vendas       enable row level security;
+alter table public.venda_itens  enable row level security;
+alter table public.uso_ia       enable row level security;
+
+do $$
+declare t text;
+begin
+  -- limpa políticas antigas para poder rodar o script de novo
+  for t in select unnest(array['lojas','assinaturas','importacoes','produtos','movimentos','caixas','vendas','venda_itens','uso_ia']) loop
+    execute (select coalesce(string_agg(format('drop policy if exists %I on public.%I;', policyname, t), ''), '')
+             from pg_policies where schemaname = 'public' and tablename = t);
+  end loop;
+end $$;
+
+-- lojas: dona lê/cria/edita a própria
+create policy lojas_ler    on public.lojas for select using (dono = auth.uid());
+create policy lojas_criar  on public.lojas for insert with check (dono = auth.uid());
+create policy lojas_editar on public.lojas for update using (dono = auth.uid()) with check (dono = auth.uid());
+
+-- assinaturas: só leitura (escrita só pelo servidor com service role)
+create policy assinaturas_ler on public.assinaturas for select using (loja_id = public.minha_loja());
+
+-- tabelas da operação: lê sempre; escreve só com plano em dia
+create policy importacoes_ler    on public.importacoes for select using (loja_id = public.minha_loja());
+create policy importacoes_editar on public.importacoes for all using (public.pode_editar(loja_id)) with check (public.pode_editar(loja_id));
+
+create policy produtos_ler    on public.produtos for select using (loja_id = public.minha_loja());
+create policy produtos_editar on public.produtos for all using (public.pode_editar(loja_id)) with check (public.pode_editar(loja_id));
+
+create policy movimentos_ler   on public.movimentos for select using (loja_id = public.minha_loja());
+create policy movimentos_criar on public.movimentos for insert with check (public.pode_editar(loja_id));
+
+create policy caixas_ler    on public.caixas for select using (loja_id = public.minha_loja());
+create policy caixas_editar on public.caixas for all using (public.pode_editar(loja_id)) with check (public.pode_editar(loja_id));
+
+create policy vendas_ler    on public.vendas for select using (loja_id = public.minha_loja());
+create policy vendas_editar on public.vendas for all using (public.pode_editar(loja_id)) with check (public.pode_editar(loja_id));
+
+create policy venda_itens_ler on public.venda_itens for select
+  using (exists (select 1 from public.vendas v where v.id = venda_id and v.loja_id = public.minha_loja()));
+create policy venda_itens_criar on public.venda_itens for insert
+  with check (exists (select 1 from public.vendas v where v.id = venda_id and public.pode_editar(v.loja_id)));
+
+create policy uso_ia_ler on public.uso_ia for select using (loja_id = public.minha_loja());
+
+-- ---------------------------------------------------------------------
+-- REGISTRAR VENDA (atômico: baixa estoque, grava itens e movimentos)
+-- itens = [{"produto_id": "...", "quantidade": 2, "preco_unit": 49.9}]
+-- ---------------------------------------------------------------------
+create or replace function public.registrar_venda(
+  p_itens jsonb, p_forma text, p_desconto numeric default 0, p_canal text default 'balcao'
+) returns uuid
+language plpgsql security invoker set search_path = public as $$
+declare
+  v_loja uuid := public.minha_loja();
+  v_venda uuid;
+  v_caixa uuid;
+  v_sub numeric := 0;
+  v_custo numeric := 0;
+  it jsonb;
+  p record;
+  q int;
+begin
+  if v_loja is null or not public.pode_editar(v_loja) then
+    raise exception 'SEM_ACESSO';
+  end if;
+  if jsonb_array_length(coalesce(p_itens, '[]')) = 0 then
+    raise exception 'VENDA_VAZIA';
+  end if;
+
+  select id into v_caixa from public.caixas where loja_id = v_loja and status = 'aberto';
+
+  insert into public.vendas (loja_id, caixa_id, canal, forma_pagamento, subtotal, desconto, total)
+  values (v_loja, v_caixa, p_canal, p_forma, 0, 0, 0) returning id into v_venda;
+
+  for it in select * from jsonb_array_elements(p_itens) loop
+    q := (it->>'quantidade')::int;
+    if q is null or q <= 0 then raise exception 'QUANTIDADE_INVALIDA'; end if;
+
+    select * into p from public.produtos
+      where id = (it->>'produto_id')::uuid and loja_id = v_loja and ativo
+      for update;
+    if not found then raise exception 'PRODUTO_NAO_ENCONTRADO'; end if;
+    if p.quantidade < q then
+      raise exception 'ESTOQUE_INSUFICIENTE:%', p.nome;
+    end if;
+
+    update public.produtos set quantidade = quantidade - q, atualizado_em = now() where id = p.id;
+
+    insert into public.venda_itens (venda_id, produto_id, nome, quantidade, preco_unit, custo_unit)
+    values (v_venda, p.id, p.nome, q, coalesce((it->>'preco_unit')::numeric, p.preco), p.custo);
+
+    insert into public.movimentos (loja_id, produto_id, tipo, quantidade, venda_id, motivo)
+    values (v_loja, p.id, 'venda', -q, v_venda, 'Venda');
+
+    v_sub := v_sub + q * coalesce((it->>'preco_unit')::numeric, p.preco);
+    v_custo := v_custo + q * p.custo;
+  end loop;
+
+  p_desconto := least(greatest(coalesce(p_desconto, 0), 0), v_sub);
+  update public.vendas
+     set subtotal = v_sub, desconto = p_desconto, total = v_sub - p_desconto, custo_total = v_custo
+   where id = v_venda;
+
+  return v_venda;
+end $$;
+
+-- cancelar venda: devolve o estoque
+create or replace function public.cancelar_venda(p_venda uuid) returns void
+language plpgsql security invoker set search_path = public as $$
+declare
+  v_loja uuid := public.minha_loja();
+  i record;
+begin
+  if v_loja is null or not public.pode_editar(v_loja) then raise exception 'SEM_ACESSO'; end if;
+  update public.vendas set status = 'cancelada'
+   where id = p_venda and loja_id = v_loja and status = 'concluida';
+  if not found then raise exception 'VENDA_NAO_ENCONTRADA'; end if;
+
+  for i in select * from public.venda_itens where venda_id = p_venda and produto_id is not null loop
+    update public.produtos set quantidade = quantidade + i.quantidade, atualizado_em = now() where id = i.produto_id;
+    insert into public.movimentos (loja_id, produto_id, tipo, quantidade, venda_id, motivo)
+    values (v_loja, i.produto_id, 'cancelamento', i.quantidade, p_venda, 'Venda cancelada');
+  end loop;
+end $$;
+
+-- ajuste manual de estoque (entrada / saída / contagem)
+create or replace function public.movimentar_estoque(p_produto uuid, p_qtd int, p_tipo text, p_motivo text default null)
+returns int
+language plpgsql security invoker set search_path = public as $$
+declare
+  v_loja uuid := public.minha_loja();
+  v_nova int;
+begin
+  if v_loja is null or not public.pode_editar(v_loja) then raise exception 'SEM_ACESSO'; end if;
+  if p_tipo not in ('entrada','saida','ajuste') then raise exception 'TIPO_INVALIDO'; end if;
+
+  update public.produtos
+     set quantidade = quantidade + p_qtd, atualizado_em = now()
+   where id = p_produto and loja_id = v_loja
+  returning quantidade into v_nova;
+  if not found then raise exception 'PRODUTO_NAO_ENCONTRADO'; end if;
+
+  insert into public.movimentos (loja_id, produto_id, tipo, quantidade, motivo)
+  values (v_loja, p_produto, p_tipo, p_qtd, p_motivo);
+  return v_nova;
+end $$;
+
+-- ---------------------------------------------------------------------
+-- IMPORTAR PLANILHA (atômico) e DESFAZER
+-- linhas = [{"nome","categoria","codigo_barras","sku","fornecedor","custo","preco","quantidade","estoque_minimo"}]
+-- modo_existente = 'somar' | 'substituir' | 'pular'
+-- ---------------------------------------------------------------------
+create or replace function public.importar_produtos(
+  p_linhas jsonb, p_modo text, p_arquivo text, p_mapeamento jsonb
+) returns jsonb
+language plpgsql security invoker set search_path = public as $$
+declare
+  v_loja uuid := public.minha_loja();
+  v_imp uuid;
+  l jsonb;
+  ex record;
+  v_novo uuid;
+  c_criados int := 0; c_atual int := 0; c_ign int := 0;
+  v_qtd int;
+  v_cod text;
+begin
+  if v_loja is null or not public.pode_editar(v_loja) then raise exception 'SEM_ACESSO'; end if;
+  if p_modo not in ('somar','substituir','pular') then raise exception 'MODO_INVALIDO'; end if;
+  if jsonb_array_length(coalesce(p_linhas,'[]')) > 5000 then raise exception 'LIMITE_5000_LINHAS'; end if;
+
+  insert into public.importacoes (loja_id, arquivo, mapeamento) values (v_loja, p_arquivo, p_mapeamento)
+  returning id into v_imp;
+
+  for l in select * from jsonb_array_elements(p_linhas) loop
+    v_qtd := greatest(coalesce((l->>'quantidade')::int, 0), 0);
+    v_cod := nullif(trim(l->>'codigo_barras'), '');
+
+    -- procura produto existente: primeiro pelo código de barras, depois pelo nome
+    select * into ex from public.produtos
+     where loja_id = v_loja and ativo
+       and ((v_cod is not null and codigo_barras = v_cod)
+            or (v_cod is null and lower(trim(nome)) = lower(trim(l->>'nome'))))
+     limit 1;
+
+    if found then
+      if p_modo = 'pular' then
+        c_ign := c_ign + 1;
+        continue;
+      end if;
+      update public.produtos set
+        custo = coalesce((l->>'custo')::numeric, custo),
+        preco = coalesce((l->>'preco')::numeric, preco),
+        categoria = coalesce(nullif(l->>'categoria',''), categoria),
+        fornecedor = coalesce(nullif(l->>'fornecedor',''), fornecedor),
+        quantidade = case when p_modo = 'somar' then quantidade + v_qtd else v_qtd end,
+        atualizado_em = now()
+      where id = ex.id;
+      insert into public.movimentos (loja_id, produto_id, tipo, quantidade, importacao_id, motivo)
+      values (v_loja, ex.id, 'importacao',
+              case when p_modo = 'somar' then v_qtd else v_qtd - ex.quantidade end,
+              v_imp, 'Importação de planilha');
+      c_atual := c_atual + 1;
+    else
+      insert into public.produtos (loja_id, nome, categoria, codigo_barras, sku, fornecedor, custo, preco, quantidade, estoque_minimo, importacao_id)
+      values (v_loja, trim(l->>'nome'), nullif(l->>'categoria',''), v_cod, nullif(l->>'sku',''),
+              nullif(l->>'fornecedor',''), coalesce((l->>'custo')::numeric, 0), coalesce((l->>'preco')::numeric, 0),
+              v_qtd, coalesce((l->>'estoque_minimo')::int, 2), v_imp)
+      returning id into v_novo;
+      if v_qtd <> 0 then
+        insert into public.movimentos (loja_id, produto_id, tipo, quantidade, importacao_id, motivo)
+        values (v_loja, v_novo, 'importacao', v_qtd, v_imp, 'Importação de planilha');
+      end if;
+      c_criados := c_criados + 1;
+    end if;
+  end loop;
+
+  update public.importacoes set criados = c_criados, atualizados = c_atual, ignorados = c_ign where id = v_imp;
+  return jsonb_build_object('id', v_imp, 'criados', c_criados, 'atualizados', c_atual, 'ignorados', c_ign);
+end $$;
+
+create or replace function public.desfazer_importacao(p_imp uuid) returns void
+language plpgsql security invoker set search_path = public as $$
+declare
+  v_loja uuid := public.minha_loja();
+  m record;
+begin
+  if v_loja is null or not public.pode_editar(v_loja) then raise exception 'SEM_ACESSO'; end if;
+  perform 1 from public.importacoes where id = p_imp and loja_id = v_loja and not desfeita;
+  if not found then raise exception 'IMPORTACAO_NAO_ENCONTRADA'; end if;
+
+  -- produtos criados por esta importação e que nunca venderam: remove
+  delete from public.produtos p
+   where p.importacao_id = p_imp and p.loja_id = v_loja
+     and not exists (select 1 from public.venda_itens vi where vi.produto_id = p.id);
+
+  -- produtos que já existiam (ou que já venderam): devolve a quantidade anterior
+  for m in select produto_id, sum(quantidade) as q from public.movimentos
+            where importacao_id = p_imp group by produto_id loop
+    update public.produtos set quantidade = greatest(quantidade - m.q, 0), atualizado_em = now()
+     where id = m.produto_id;
+    insert into public.movimentos (loja_id, produto_id, tipo, quantidade, motivo)
+    select v_loja, m.produto_id, 'ajuste', -m.q, 'Importação desfeita'
+     where exists (select 1 from public.produtos where id = m.produto_id);
+  end loop;
+
+  update public.importacoes set desfeita = true where id = p_imp;
+end $$;
+
+-- conta uso de IA do mês (chamada pelo servidor)
+create or replace function public.contar_uso_ia(p_tipo text) returns int
+language plpgsql security definer set search_path = public as $$
+declare v_loja uuid := public.minha_loja(); v int;
+begin
+  if v_loja is null then raise exception 'SEM_LOJA'; end if;
+  insert into public.uso_ia (loja_id, mes, tipo, quantidade)
+  values (v_loja, date_trunc('month', now())::date, p_tipo, 1)
+  on conflict (loja_id, mes, tipo) do update set quantidade = uso_ia.quantidade + 1
+  returning quantidade into v;
+  return v;
+end $$;
+
+-- permissões das funções
+revoke all on function public.criar_assinatura_teste() from public, anon, authenticated;
+grant execute on function public.minha_loja(), public.pode_editar(uuid),
+  public.registrar_venda(jsonb, text, numeric, text), public.cancelar_venda(uuid),
+  public.movimentar_estoque(uuid, int, text, text),
+  public.importar_produtos(jsonb, text, text, jsonb), public.desfazer_importacao(uuid),
+  public.contar_uso_ia(text)
+  to authenticated;
+revoke execute on function public.registrar_venda(jsonb, text, numeric, text), public.cancelar_venda(uuid),
+  public.movimentar_estoque(uuid, int, text, text), public.importar_produtos(jsonb, text, text, jsonb),
+  public.desfazer_importacao(uuid), public.contar_uso_ia(text) from public, anon;
+
+
+-- >>>>>>>>>> vitrine.sql <<<<<<<<<<
+
+-- =====================================================================
+-- LuvyMetrics v2 — VITRINE ONLINE (Fase 3)
+-- Rode DEPOIS do schema.sql. Pode rodar de novo sem quebrar.
+-- =====================================================================
+
+-- preço promocional (só na vitrine). Vazio = sem promoção.
+alter table public.produtos add column if not exists preco_promocional numeric(12,2);
+do $$ begin
+  alter table public.produtos add constraint produtos_promo_chk check (preco_promocional is null or (preco_promocional > 0 and preco_promocional < preco));
+exception when duplicate_object then null; end $$;
+
+-- configurações do atendente IA
+alter table public.lojas add column if not exists atendente_ativo boolean not null default false;
+alter table public.lojas add column if not exists atendente_nome  text not null default 'Lia';
+alter table public.lojas add column if not exists atendente_tom   text not null default 'acolhedor';
+alter table public.lojas add column if not exists atendente_info  text;
+
+-- configurações da vitrine, na própria loja
+alter table public.lojas add column if not exists vitrine_ativa      boolean not null default false;
+alter table public.lojas add column if not exists vitrine_cor        text not null default 'rosa';
+alter table public.lojas add column if not exists vitrine_descricao  text;
+alter table public.lojas add column if not exists pix_chave          text;
+alter table public.lojas add column if not exists pix_nome           text;
+alter table public.lojas add column if not exists entrega_retirada   boolean not null default true;
+alter table public.lojas add column if not exists endereco_retirada  text;
+alter table public.lojas add column if not exists entrega_local      boolean not null default false;
+alter table public.lojas add column if not exists entrega_local_taxa numeric(10,2) not null default 0;
+alter table public.lojas add column if not exists entrega_combinar   boolean not null default true;
+
+do $$ begin
+  alter table public.lojas add constraint lojas_vitrine_cor_chk check (vitrine_cor in ('rosa','vinho','violeta','noite'));
+exception when duplicate_object then null; end $$;
+
+-- ---------------------------------------------------------------------
+-- PEDIDOS da vitrine (a cliente final cria; a lojista confirma)
+-- ---------------------------------------------------------------------
+create table if not exists public.pedidos (
+  id               uuid primary key default gen_random_uuid(),
+  token            uuid not null unique default gen_random_uuid(),  -- link público do pedido para a cliente
+  numero           bigint generated always as identity,
+  loja_id          uuid not null references public.lojas(id) on delete cascade,
+  cliente_nome     text not null check (length(trim(cliente_nome)) between 2 and 80),
+  cliente_whatsapp text not null check (cliente_whatsapp ~ '^[0-9]{10,13}$'),
+  entrega          text not null check (entrega in ('retirada','local','combinar')),
+  endereco         text,
+  observacao       text,
+  pagamento        text not null check (pagamento in ('pix','combinar')),
+  subtotal         numeric(12,2) not null,
+  frete            numeric(12,2) not null default 0,
+  total            numeric(12,2) not null,
+  status           text not null default 'novo' check (status in ('novo','pago','separado','enviado','entregue','cancelado')),
+  venda_id         uuid references public.vendas(id) on delete set null,
+  criado_em        timestamptz not null default now(),
+  atualizado_em    timestamptz not null default now()
+);
+create index if not exists pedidos_loja_idx on public.pedidos (loja_id, criado_em desc);
+
+-- (operação em escala) valor do Pix com centavos de identificação e prazos
+alter table public.pedidos add column if not exists valor_pix numeric(12,2);
+create unique index if not exists pedidos_pix_aberto_uq on public.pedidos (loja_id, valor_pix) where status = 'novo' and valor_pix is not null;
+
+-- menor desconto (1 a 99 centavos) que deixa o valor único entre os pedidos ainda não pagos da loja
+create or replace function public.proximo_valor_pix(p_loja uuid, p_total numeric) returns numeric
+language plpgsql volatile security definer set search_path = public as $$
+declare c int; v numeric;
+begin
+  for c in 1..99 loop
+    v := p_total - c / 100.0;
+    exit when v <= 0;
+    if not exists (select 1 from public.pedidos where loja_id = p_loja and status = 'novo' and valor_pix = v) then
+      return v;
+    end if;
+  end loop;
+  return null; -- sem centavo livre: o pedido fica para confirmar à mão
+end $$;
+revoke execute on function public.proximo_valor_pix(uuid, numeric) from public, anon, authenticated;
+
+create table if not exists public.pedido_itens (
+  id          bigint generated always as identity primary key,
+  pedido_id   uuid not null references public.pedidos(id) on delete cascade,
+  produto_id  uuid references public.produtos(id) on delete set null,
+  nome        text not null,
+  quantidade  int not null check (quantidade > 0),
+  preco_unit  numeric(12,2) not null
+);
+
+alter table public.pedidos      enable row level security;
+alter table public.pedido_itens enable row level security;
+drop policy if exists pedidos_ler on public.pedidos;
+drop policy if exists pedidos_editar on public.pedidos;
+drop policy if exists pedido_itens_ler on public.pedido_itens;
+create policy pedidos_ler    on public.pedidos for select using (loja_id = public.minha_loja());
+create policy pedidos_editar on public.pedidos for update using (public.pode_editar(loja_id)) with check (public.pode_editar(loja_id));
+create policy pedido_itens_ler on public.pedido_itens for select
+  using (exists (select 1 from public.pedidos p where p.id = pedido_id and p.loja_id = public.minha_loja()));
+-- inserir pedido: só pela função criar_pedido (abaixo)
+
+-- a loja pode ter vitrine? (plano com vitrine e em dia)
+create or replace function public.vitrine_liberada(p_loja uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from public.assinaturas a
+    where a.loja_id = p_loja and a.plano in ('pro','business')
+      and ((a.status = 'teste' and a.teste_ate > now()) or a.status = 'ativo'
+           or (a.status = 'atrasado' and coalesce(a.pago_ate, now()) + interval '3 days' > now()))
+  )
+$$;
+
+-- ---------------------------------------------------------------------
+-- LEITURA PÚBLICA: dados da vitrine (sem custo, sem dados internos)
+-- ---------------------------------------------------------------------
+create or replace function public.vitrine_publica(p_slug text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare l record;
+begin
+  select * into l from public.lojas where slug = lower(p_slug);
+  if not found then return null; end if;
+  if not l.vitrine_ativa or not public.vitrine_liberada(l.id) then
+    return jsonb_build_object('fechada', true, 'nome', l.nome);
+  end if;
+  return jsonb_build_object(
+    'fechada', false,
+    'nome', l.nome, 'slug', l.slug, 'cidade', l.cidade, 'uf', l.uf,
+    'cor', l.vitrine_cor, 'descricao', l.vitrine_descricao, 'whatsapp', l.whatsapp,
+    'atendente', jsonb_build_object('ativo', l.atendente_ativo, 'nome', l.atendente_nome, 'tom', l.atendente_tom, 'info', l.atendente_info),
+    'pix', l.pix_chave is not null and length(l.pix_chave) > 0,
+    'entrega', jsonb_build_object(
+      'retirada', l.entrega_retirada, 'endereco_retirada', l.endereco_retirada,
+      'local', l.entrega_local, 'local_taxa', l.entrega_local_taxa, 'combinar', l.entrega_combinar),
+    'produtos', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'id', p.id, 'nome', p.nome, 'categoria', p.categoria,
+        'preco', coalesce(p.preco_promocional, p.preco), 'preco_de', case when p.preco_promocional is not null then p.preco end,
+        'disponivel', least(p.quantidade, 20), 'foto', p.foto_url) order by p.categoria nulls last, p.nome)
+      from public.produtos p
+      where p.loja_id = l.id and p.ativo and p.na_vitrine and p.preco > 0
+    ), '[]'::jsonb)
+  );
+end $$;
+
+-- ---------------------------------------------------------------------
+-- CRIAR PEDIDO (chamado pela vitrine pública)
+-- O preço vem SEMPRE do banco. Não baixa estoque aqui: só confere.
+-- O estoque baixa quando a lojista confirma o pagamento.
+-- ---------------------------------------------------------------------
+create or replace function public.criar_pedido(
+  p_slug text, p_itens jsonb, p_nome text, p_whatsapp text,
+  p_entrega text, p_endereco text, p_pagamento text, p_obs text
+) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  l record; it jsonb; p record; q int;
+  v_ped uuid; v_tok uuid; v_num bigint;
+  v_sub numeric := 0; v_frete numeric := 0;
+  v_zap text := regexp_replace(coalesce(p_whatsapp, ''), '\D', '', 'g');
+begin
+  select * into l from public.lojas where slug = lower(p_slug);
+  if not found or not l.vitrine_ativa or not public.vitrine_liberada(l.id) then raise exception 'LOJA_FECHADA'; end if;
+  if jsonb_typeof(p_itens) <> 'array' or jsonb_array_length(p_itens) not between 1 and 30 then raise exception 'CARRINHO_INVALIDO'; end if;
+  if p_entrega not in ('retirada','local','combinar') then raise exception 'ENTREGA_INVALIDA'; end if;
+  if (p_entrega = 'retirada' and not l.entrega_retirada) or (p_entrega = 'local' and not l.entrega_local)
+     or (p_entrega = 'combinar' and not l.entrega_combinar) then raise exception 'ENTREGA_INVALIDA'; end if;
+  if p_entrega = 'local' and length(trim(coalesce(p_endereco, ''))) < 8 then raise exception 'ENDERECO_OBRIGATORIO'; end if;
+  if p_pagamento not in ('pix','combinar') then raise exception 'PAGAMENTO_INVALIDO'; end if;
+  if p_pagamento = 'pix' and coalesce(l.pix_chave, '') = '' then raise exception 'PAGAMENTO_INVALIDO'; end if;
+
+  -- freio contra abuso: no máximo 5 pedidos do mesmo número em 10 minutos
+  if (select count(*) from public.pedidos where loja_id = l.id and cliente_whatsapp = v_zap and criado_em > now() - interval '10 minutes') >= 5 then
+    raise exception 'MUITOS_PEDIDOS';
+  end if;
+
+  if p_entrega = 'local' then v_frete := l.entrega_local_taxa; end if;
+
+  insert into public.pedidos (loja_id, cliente_nome, cliente_whatsapp, entrega, endereco, observacao, pagamento, subtotal, frete, total)
+  values (l.id, trim(p_nome), v_zap, p_entrega, nullif(trim(coalesce(p_endereco, '')), ''), nullif(left(trim(coalesce(p_obs, '')), 300), ''), p_pagamento, 0, v_frete, 0)
+  returning id, token, numero into v_ped, v_tok, v_num;
+
+  for it in select * from jsonb_array_elements(p_itens) loop
+    q := (it->>'quantidade')::int;
+    if q is null or q < 1 or q > 20 then raise exception 'QUANTIDADE_INVALIDA'; end if;
+    select * into p from public.produtos
+      where id = (it->>'produto_id')::uuid and loja_id = l.id and ativo and na_vitrine and preco > 0;
+    if not found then raise exception 'PRODUTO_INDISPONIVEL'; end if;
+    if p.quantidade < q then raise exception 'ESTOQUE_INSUFICIENTE:%', p.nome; end if;
+    insert into public.pedido_itens (pedido_id, produto_id, nome, quantidade, preco_unit) values (v_ped, p.id, p.nome, q, coalesce(p.preco_promocional, p.preco));
+    v_sub := v_sub + q * coalesce(p.preco_promocional, p.preco);
+  end loop;
+
+  update public.pedidos set subtotal = v_sub, total = v_sub + v_frete,
+    valor_pix = case when p_pagamento = 'pix' then public.proximo_valor_pix(l.id, v_sub + v_frete) end
+  where id = v_ped;
+  return jsonb_build_object('token', v_tok, 'numero', v_num, 'total', v_sub + v_frete);
+end $$;
+
+-- pedido visto pela cliente (pelo link com token)
+create or replace function public.pedido_publico(p_token uuid) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'numero', pe.numero, 'status', pe.status, 'total', pe.total, 'subtotal', pe.subtotal, 'frete', pe.frete,
+    'entrega', pe.entrega, 'pagamento', pe.pagamento, 'cliente', pe.cliente_nome, 'criado_em', pe.criado_em,
+    'loja', jsonb_build_object('nome', l.nome, 'slug', l.slug, 'cidade', l.cidade, 'cor', l.vitrine_cor, 'whatsapp', l.whatsapp,
+                               'pix_chave', l.pix_chave, 'pix_nome', coalesce(l.pix_nome, l.nome), 'endereco_retirada', l.endereco_retirada),
+    'itens', (select jsonb_agg(jsonb_build_object('nome', i.nome, 'quantidade', i.quantidade, 'preco', i.preco_unit)) from public.pedido_itens i where i.pedido_id = pe.id)
+  )
+  from public.pedidos pe join public.lojas l on l.id = pe.loja_id
+  where pe.token = p_token
+$$;
+
+-- ---------------------------------------------------------------------
+-- LOJISTA: confirmar pagamento (baixa estoque e vira venda "vitrine")
+-- ---------------------------------------------------------------------
+create or replace function public.confirmar_pedido(p_pedido uuid) returns uuid
+language plpgsql security invoker set search_path = public as $$
+declare pe record; v_venda uuid;
+begin
+  select * into pe from public.pedidos where id = p_pedido and loja_id = public.minha_loja() for update;
+  if not found then raise exception 'PEDIDO_NAO_ENCONTRADO'; end if;
+  if pe.status <> 'novo' then raise exception 'PEDIDO_JA_CONFIRMADO'; end if;
+
+  v_venda := public.registrar_venda(
+    (select jsonb_agg(jsonb_build_object('produto_id', produto_id, 'quantidade', quantidade, 'preco_unit', preco_unit))
+       from public.pedido_itens where pedido_id = pe.id and produto_id is not null),
+    case when pe.pagamento = 'pix' then 'pix' else 'outro' end, 0, 'vitrine');
+
+  update public.pedidos set status = 'pago', venda_id = v_venda, atualizado_em = now() where id = pe.id;
+  return v_venda;
+end $$;
+
+create or replace function public.cancelar_pedido(p_pedido uuid) returns void
+language plpgsql security invoker set search_path = public as $$
+declare pe record;
+begin
+  select * into pe from public.pedidos where id = p_pedido and loja_id = public.minha_loja() for update;
+  if not found then raise exception 'PEDIDO_NAO_ENCONTRADO'; end if;
+  if pe.status = 'cancelado' then return; end if;
+  if pe.venda_id is not null then perform public.cancelar_venda(pe.venda_id); end if;  -- devolve o estoque
+  update public.pedidos set status = 'cancelado', atualizado_em = now() where id = pe.id;
+end $$;
+
+grant execute on function public.vitrine_publica(text), public.pedido_publico(uuid),
+  public.criar_pedido(text, jsonb, text, text, text, text, text, text) to anon, authenticated;
+-- funções novas nascem executáveis por PUBLIC: tira de todos e libera só para quem deve
+revoke execute on function public.confirmar_pedido(uuid), public.cancelar_pedido(uuid), public.vitrine_liberada(uuid) from public, anon;
+grant execute on function public.confirmar_pedido(uuid), public.cancelar_pedido(uuid) to authenticated;
+
+-- =====================================================================
+-- ACOMPANHAMENTO DO PEDIDO: histórico de status e rastreio
+-- =====================================================================
+alter table public.pedidos add column if not exists codigo_rastreio text;
+
+create table if not exists public.pedido_eventos (
+  id         bigint generated always as identity primary key,
+  pedido_id  uuid not null references public.pedidos(id) on delete cascade,
+  status     text not null,
+  criado_em  timestamptz not null default now()
+);
+create index if not exists pedido_eventos_idx on public.pedido_eventos (pedido_id, criado_em);
+alter table public.pedido_eventos enable row level security;
+drop policy if exists pedido_eventos_ler on public.pedido_eventos;
+create policy pedido_eventos_ler on public.pedido_eventos for select
+  using (exists (select 1 from public.pedidos p where p.id = pedido_id and p.loja_id = public.minha_loja()));
+
+-- registra cada mudança de status automaticamente (inclusive a criação)
+create or replace function public.registrar_evento_pedido() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'INSERT' or new.status is distinct from old.status then
+    insert into public.pedido_eventos (pedido_id, status) values (new.id, new.status);
+  end if;
+  return new;
+end $$;
+drop trigger if exists trg_pedido_evento on public.pedidos;
+create trigger trg_pedido_evento after insert or update of status on public.pedidos
+  for each row execute function public.registrar_evento_pedido();
+revoke execute on function public.registrar_evento_pedido() from public, anon, authenticated;
+
+-- pedido visto pela cliente: agora com histórico e rastreio
+create or replace function public.pedido_publico(p_token uuid) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'numero', pe.numero, 'status', pe.status, 'total', pe.total, 'subtotal', pe.subtotal, 'frete', pe.frete,
+    'entrega', pe.entrega, 'pagamento', pe.pagamento, 'cliente', pe.cliente_nome, 'criado_em', pe.criado_em,
+    'rastreio', pe.codigo_rastreio, 'valor_pix', pe.valor_pix,
+    'loja', jsonb_build_object('nome', l.nome, 'slug', l.slug, 'cidade', l.cidade, 'cor', l.vitrine_cor, 'whatsapp', l.whatsapp,
+                               'pix_chave', l.pix_chave, 'pix_nome', coalesce(l.pix_nome, l.nome), 'endereco_retirada', l.endereco_retirada),
+    'itens', (select jsonb_agg(jsonb_build_object('nome', i.nome, 'quantidade', i.quantidade, 'preco', i.preco_unit)) from public.pedido_itens i where i.pedido_id = pe.id),
+    'eventos', (select jsonb_agg(jsonb_build_object('status', e.status, 'em', e.criado_em) order by e.criado_em) from public.pedido_eventos e where e.pedido_id = pe.id)
+  )
+  from public.pedidos pe join public.lojas l on l.id = pe.loja_id
+  where pe.token = p_token
+$$;
+grant execute on function public.pedido_publico(uuid) to anon, authenticated;
+
+
+-- =====================================================================
+-- OPERAÇÃO EM ESCALA: prazos, cancelamento automático e conciliação
+-- =====================================================================
+alter table public.lojas add column if not exists prazo_pagamento_h int not null default 2;
+alter table public.lojas add column if not exists prazo_separar_h   int not null default 24;
+alter table public.lojas add column if not exists prazo_entrega_h   int not null default 72;
+alter table public.lojas add column if not exists cancelar_apos_h   int not null default 24;
+
+-- cancela os pedidos não pagos depois do prazo (chamado ao abrir a tela de pedidos)
+create or replace function public.expirar_pedidos() returns int
+language plpgsql security invoker set search_path = public as $$
+declare v_loja uuid := public.minha_loja(); n int;
+begin
+  if v_loja is null or not public.pode_editar(v_loja) then return 0; end if;
+  update public.pedidos pe set status = 'cancelado', atualizado_em = now()
+   from public.lojas l
+   where l.id = pe.loja_id and pe.loja_id = v_loja and pe.status = 'novo'
+     and l.cancelar_apos_h > 0 and pe.criado_em < now() - make_interval(hours => l.cancelar_apos_h);
+  get diagnostics n = row_count;
+  return n;
+end $$;
+
+-- lançamentos do extrato já usados (para não confirmar duas vezes)
+create table if not exists public.conciliacoes (
+  id         bigint generated always as identity primary key,
+  loja_id    uuid not null references public.lojas(id) on delete cascade,
+  chave      text not null,            -- id do lançamento no banco (FITID) ou data+valor+descrição
+  valor      numeric(12,2) not null,
+  data       date,
+  pedido_id  uuid references public.pedidos(id) on delete set null,
+  criado_em  timestamptz not null default now(),
+  unique (loja_id, chave)
+);
+alter table public.conciliacoes enable row level security;
+drop policy if exists conciliacoes_ler on public.conciliacoes;
+create policy conciliacoes_ler on public.conciliacoes for select using (loja_id = public.minha_loja());
+drop policy if exists conciliacoes_criar on public.conciliacoes;
+create policy conciliacoes_criar on public.conciliacoes for insert with check (public.pode_editar(loja_id));
+
+-- recebe os créditos do extrato e confirma os pedidos cujo valor do Pix bate exatamente
+-- lancamentos = [{"chave":"...","valor":124.67,"data":"2026-11-16","descricao":"PIX RECEBIDO ..."}]
+create or replace function public.conciliar_pix(p_lancamentos jsonb) returns jsonb
+language plpgsql security invoker set search_path = public as $$
+declare
+  v_loja uuid := public.minha_loja();
+  l jsonb; pe record; v numeric; k text;
+  confirmados jsonb := '[]'; sem_pedido jsonb := '[]'; repetidos int := 0; falhas jsonb := '[]';
+begin
+  if v_loja is null or not public.pode_editar(v_loja) then raise exception 'SEM_ACESSO'; end if;
+  if jsonb_array_length(coalesce(p_lancamentos, '[]')) > 3000 then raise exception 'EXTRATO_GRANDE'; end if;
+
+  for l in select * from jsonb_array_elements(p_lancamentos) loop
+    v := round((l->>'valor')::numeric, 2);
+    k := left(coalesce(l->>'chave', ''), 120);
+    continue when v is null or v <= 0 or k = '';
+    if exists (select 1 from public.conciliacoes where loja_id = v_loja and chave = k) then
+      repetidos := repetidos + 1; continue;
+    end if;
+
+    select * into pe from public.pedidos
+     where loja_id = v_loja and status = 'novo' and pagamento = 'pix' and valor_pix = v
+     order by criado_em limit 1;
+
+    if found then
+      begin
+        perform public.confirmar_pedido(pe.id);
+        insert into public.conciliacoes (loja_id, chave, valor, data, pedido_id) values (v_loja, k, v, (l->>'data')::date, pe.id);
+        confirmados := confirmados || jsonb_build_object('numero', pe.numero, 'cliente', pe.cliente_nome, 'valor', v);
+      exception when others then
+        falhas := falhas || jsonb_build_object('numero', pe.numero, 'motivo', sqlerrm);
+      end;
+    else
+      sem_pedido := sem_pedido || jsonb_build_object('valor', v, 'data', l->>'data', 'descricao', left(coalesce(l->>'descricao', ''), 80));
+    end if;
+  end loop;
+
+  return jsonb_build_object('confirmados', confirmados, 'sem_pedido', sem_pedido, 'repetidos', repetidos, 'falhas', falhas,
+    'pendentes', (select count(*) from public.pedidos where loja_id = v_loja and status = 'novo'));
+end $$;
+
+revoke execute on function public.expirar_pedidos(), public.conciliar_pix(jsonb) from public, anon;
+grant execute on function public.expirar_pedidos(), public.conciliar_pix(jsonb) to authenticated;
+
+
+-- =====================================================================
+-- INTELIGÊNCIA DO ESTOQUE: o que repor e o que está parado
+-- Usa só as vendas da própria loja (balcão + vitrine), nada inventado.
+-- =====================================================================
+create or replace function public.giro_estoque(p_dias int default 30, p_cobertura int default 30) returns jsonb
+language sql stable security invoker set search_path = public as $$
+  with vendido as (
+    select vi.produto_id,
+           sum(vi.quantidade) filter (where v.criado_em >= now() - make_interval(days => p_dias)) as qtd_periodo,
+           max(v.criado_em) as ultima_venda
+      from public.venda_itens vi join public.vendas v on v.id = vi.venda_id
+     where v.loja_id = public.minha_loja() and v.status = 'concluida'
+     group by vi.produto_id
+  )
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'id', p.id, 'nome', p.nome, 'categoria', p.categoria, 'fornecedor', p.fornecedor,
+    'quantidade', p.quantidade, 'custo', p.custo, 'preco', p.preco, 'preco_promocional', p.preco_promocional,
+    'vendidos', coalesce(vd.qtd_periodo, 0),
+    'por_dia', round(coalesce(vd.qtd_periodo, 0)::numeric / p_dias, 3),
+    'dias_restantes', case when coalesce(vd.qtd_periodo, 0) > 0 then floor(p.quantidade / (vd.qtd_periodo::numeric / p_dias)) end,
+    'sugestao', greatest(ceil(coalesce(vd.qtd_periodo, 0)::numeric / p_dias * p_cobertura) - p.quantidade, 0),
+    'ultima_venda', vd.ultima_venda,
+    'dias_sem_vender', floor(extract(epoch from now() - coalesce(vd.ultima_venda, p.criado_em)) / 86400),
+    'valor_parado', p.custo * p.quantidade
+  ) order by p.nome), '[]'::jsonb)
+  from public.produtos p left join vendido vd on vd.produto_id = p.id
+  where p.loja_id = public.minha_loja() and p.ativo
+$$;
+revoke execute on function public.giro_estoque(int, int) from public, anon;
+grant execute on function public.giro_estoque(int, int) to authenticated;
+
+
+-- =====================================================================
+-- ATENDENTE IA: conversas da vitrine, com limite por plano
+-- =====================================================================
+create table if not exists public.conversas (
+  id            uuid primary key default gen_random_uuid(),   -- fica só no navegador da cliente
+  loja_id       uuid not null references public.lojas(id) on delete cascade,
+  mensagens     int not null default 0,
+  chamou_loja   boolean not null default false,
+  sugeriu_sacola boolean not null default false,
+  criada_em     timestamptz not null default now(),
+  atualizada_em timestamptz not null default now()
+);
+create index if not exists conversas_loja_idx on public.conversas (loja_id, atualizada_em desc);
+
+create table if not exists public.conversa_mensagens (
+  id          bigint generated always as identity primary key,
+  conversa_id uuid not null references public.conversas(id) on delete cascade,
+  papel       text not null check (papel in ('cliente','atendente')),
+  texto       text not null,
+  criado_em   timestamptz not null default now()
+);
+create index if not exists conversa_mensagens_idx on public.conversa_mensagens (conversa_id, id);
+
+alter table public.conversas enable row level security;
+alter table public.conversa_mensagens enable row level security;
+drop policy if exists conversas_ler on public.conversas;
+drop policy if exists conversa_mensagens_ler on public.conversa_mensagens;
+create policy conversas_ler on public.conversas for select using (loja_id = public.minha_loja());
+create policy conversa_mensagens_ler on public.conversa_mensagens for select
+  using (exists (select 1 from public.conversas c where c.id = conversa_id and c.loja_id = public.minha_loja()));
+
+-- abre (ou continua) uma conversa. Confere plano, atendente ligado e o limite do mês.
+create or replace function public.abrir_conversa(p_slug text, p_conversa uuid) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare l record; a record; v_id uuid; v_limite int; v_usadas int; v_msgs int;
+begin
+  select * into l from public.lojas where slug = lower(p_slug);
+  if not found or not l.vitrine_ativa or not l.atendente_ativo or not public.vitrine_liberada(l.id) then
+    raise exception 'ATENDENTE_DESLIGADO';
+  end if;
+
+  if p_conversa is not null then
+    select id, mensagens into v_id, v_msgs from public.conversas where id = p_conversa and loja_id = l.id;
+    if found then
+      if v_msgs >= 40 then raise exception 'CONVERSA_LONGA'; end if;
+      return jsonb_build_object('id', v_id, 'nova', false,
+        'historico', coalesce((select jsonb_agg(jsonb_build_object('papel', papel, 'texto', texto) order by id)
+                               from (select * from public.conversa_mensagens where conversa_id = v_id order by id desc limit 20) m), '[]'::jsonb));
+    end if;
+  end if;
+
+  select * into a from public.assinaturas where loja_id = l.id;
+  v_limite := case a.plano when 'business' then 4000 when 'pro' then 1500 else 0 end;
+  select count(*) into v_usadas from public.conversas where loja_id = l.id and criada_em >= date_trunc('month', now());
+  if v_usadas >= v_limite then raise exception 'LIMITE_MES'; end if;
+
+  insert into public.conversas (loja_id) values (l.id) returning id into v_id;
+  return jsonb_build_object('id', v_id, 'nova', true, 'historico', '[]'::jsonb);
+end $$;
+
+-- guarda a pergunta e a resposta
+create or replace function public.salvar_mensagens(p_conversa uuid, p_cliente text, p_atendente text, p_chamou boolean, p_sacola boolean) returns void
+language plpgsql volatile security definer set search_path = public as $$
+begin
+  perform 1 from public.conversas where id = p_conversa and mensagens < 40;
+  if not found then raise exception 'CONVERSA_NAO_ENCONTRADA'; end if;
+  insert into public.conversa_mensagens (conversa_id, papel, texto) values
+    (p_conversa, 'cliente', left(coalesce(p_cliente, ''), 600)),
+    (p_conversa, 'atendente', left(coalesce(p_atendente, ''), 4000));
+  update public.conversas set mensagens = mensagens + 2, atualizada_em = now(),
+    chamou_loja = chamou_loja or coalesce(p_chamou, false), sugeriu_sacola = sugeriu_sacola or coalesce(p_sacola, false)
+   where id = p_conversa;
+end $$;
+
+revoke execute on function public.abrir_conversa(text, uuid), public.salvar_mensagens(uuid, text, text, boolean, boolean) from public;
+grant execute on function public.abrir_conversa(text, uuid), public.salvar_mensagens(uuid, text, text, boolean, boolean) to anon, authenticated;
+
+
+-- >>>>>>>>>> fornecedores.sql <<<<<<<<<<
+
+-- =====================================================================
+-- LuvyMetrics v2 — MEUS FORNECEDORES (CRM da lojista)
+-- Rode DEPOIS do schema.sql e do vitrine.sql. Pode rodar de novo sem quebrar.
+-- Liga com os produtos pelo nome do fornecedor (produtos.fornecedor), sem migração.
+-- =====================================================================
+
+create table if not exists public.fornecedores (
+  id             uuid primary key default gen_random_uuid(),
+  loja_id        uuid not null references public.lojas(id) on delete cascade,
+  nome           text not null check (char_length(nome) between 1 and 80),
+  contato        text check (char_length(contato) <= 80),           -- nome da pessoa/vendedor
+  whatsapp       text check (whatsapp ~ '^[0-9]{10,11}$'),
+  email          text check (char_length(email) <= 120),
+  site           text check (char_length(site) <= 200),
+  cidade         text check (char_length(cidade) <= 80),
+  prazo_dias     int  check (prazo_dias between 0 and 120),           -- entrega média
+  pedido_minimo  numeric(12,2) check (pedido_minimo >= 0),
+  pagamento      text check (char_length(pagamento) <= 120),         -- ex.: "Pix à vista 5%, boleto 30 dias"
+  nota           int  check (nota between 1 and 5),
+  obs            text check (char_length(obs) <= 1000),
+  diretorio_id   text,                                               -- veio do diretório do Luvy (id em src/lib/fornecedores.ts)
+  ultimo_pedido  date,
+  criado_em      timestamptz not null default now(),
+  atualizado_em  timestamptz not null default now()
+);
+
+create unique index if not exists fornecedores_loja_nome_uq on public.fornecedores (loja_id, lower(nome));
+
+alter table public.fornecedores enable row level security;
+drop policy if exists fornecedores_ler on public.fornecedores;
+drop policy if exists fornecedores_editar on public.fornecedores;
+create policy fornecedores_ler    on public.fornecedores for select using (loja_id = public.minha_loja());
+create policy fornecedores_editar on public.fornecedores for all using (public.pode_editar(loja_id)) with check (public.pode_editar(loja_id));
+
+revoke all on public.fornecedores from anon;
+grant select, insert, update, delete on public.fornecedores to authenticated;
+
+
+-- >>>>>>>>>> entrada.sql <<<<<<<<<<
+
+-- =====================================================================
+-- LuvyMetrics v2 — ENTRADA DO CLIENTE NOVO
+-- 1) canal da venda: balcão, WhatsApp, Instagram (além de vitrine/ia/manual)
+-- 2) histórico de vendas importado (alimenta relatórios e "o que repor",
+--    sem mexer no estoque atual nem no caixa)
+-- Rode DEPOIS de schema.sql e vitrine.sql. Pode rodar de novo sem quebrar.
+-- =====================================================================
+
+alter table public.vendas drop constraint if exists vendas_canal_check;
+alter table public.vendas add constraint vendas_canal_check
+  check (canal in ('balcao','vitrine','ia','manual','whatsapp','instagram','historico'));
+
+alter table public.vendas add column if not exists historico_lote uuid;
+create index if not exists vendas_historico_lote_idx on public.vendas (historico_lote) where historico_lote is not null;
+
+-- cancelar venda: histórico importado não se cancela (não baixou estoque); use "desfazer importação"
+create or replace function public.cancelar_venda(p_venda uuid) returns void
+language plpgsql security invoker set search_path = public as $$
+declare
+  v_loja uuid := public.minha_loja();
+  i record;
+begin
+  if v_loja is null or not public.pode_editar(v_loja) then raise exception 'SEM_ACESSO'; end if;
+  update public.vendas set status = 'cancelada'
+   where id = p_venda and loja_id = v_loja and status = 'concluida' and canal <> 'historico';
+  if not found then raise exception 'VENDA_NAO_ENCONTRADA'; end if;
+
+  for i in select * from public.venda_itens where venda_id = p_venda and produto_id is not null loop
+    update public.produtos set quantidade = quantidade + i.quantidade, atualizado_em = now() where id = i.produto_id;
+    insert into public.movimentos (loja_id, produto_id, tipo, quantidade, venda_id, motivo)
+    values (v_loja, i.produto_id, 'cancelamento', i.quantidade, p_venda, 'Venda cancelada');
+  end loop;
+end $$;
+
+-- importar histórico: linhas = [{"data":"AAAA-MM-DD","produto":"...","codigo":"...","quantidade":2,"valor":49.8}]
+-- "valor" é o total da linha (quantidade x preço). Liga ao produto por código de barras/SKU ou pelo nome.
+create or replace function public.importar_historico(p_linhas jsonb) returns jsonb
+language plpgsql security invoker set search_path = public as $$
+declare
+  v_loja uuid := public.minha_loja();
+  v_lote uuid := gen_random_uuid();
+  v_venda uuid;
+  l jsonb;
+  v_data date;
+  v_qtd int;
+  v_valor numeric;
+  v_nome text;
+  v_cod text;
+  v_pid uuid;
+  v_pnome text;
+  v_pcusto numeric;
+  n_vendas int := 0;
+  n_ligados int := 0;
+  n_ignoradas int := 0;
+begin
+  if v_loja is null or not public.pode_editar(v_loja) then raise exception 'SEM_ACESSO'; end if;
+  if jsonb_typeof(p_linhas) <> 'array' or jsonb_array_length(p_linhas) = 0 then raise exception 'PLANILHA_VAZIA'; end if;
+  if jsonb_array_length(p_linhas) > 20000 then raise exception 'PLANILHA_GRANDE'; end if;
+
+  for l in select * from jsonb_array_elements(p_linhas) loop
+    begin
+      v_data := (l->>'data')::date;
+    exception when others then v_data := null; end;
+    v_qtd := coalesce(nullif(l->>'quantidade','')::numeric, 1)::int;
+    v_valor := nullif(l->>'valor','')::numeric;
+    v_nome := nullif(trim(left(l->>'produto', 160)), '');
+    v_cod := nullif(trim(left(l->>'codigo', 40)), '');
+
+    -- linha sem data válida, sem produto, quantidade ou valor estranhos: ignora (não trava a importação)
+    if v_data is null or v_data > current_date or v_data < current_date - 1100
+       or v_nome is null or v_qtd is null or v_qtd <= 0 or v_qtd > 100000
+       or v_valor is null or v_valor < 0 or v_valor > 10000000 then
+      n_ignoradas := n_ignoradas + 1;
+      continue;
+    end if;
+
+    v_pid := null; v_pnome := null; v_pcusto := null;
+    if v_cod is not null then
+      select id, nome, custo into v_pid, v_pnome, v_pcusto from public.produtos
+       where loja_id = v_loja and (codigo_barras = v_cod or sku = v_cod) limit 1;
+    end if;
+    if v_pid is null then
+      select id, nome, custo into v_pid, v_pnome, v_pcusto from public.produtos
+       where loja_id = v_loja and lower(trim(nome)) = lower(v_nome) limit 1;
+    end if;
+    if v_pid is not null then n_ligados := n_ligados + 1; end if;
+
+    insert into public.vendas (loja_id, caixa_id, canal, forma_pagamento, subtotal, desconto, total, custo_total, status, criado_em, historico_lote)
+    values (v_loja, null, 'historico', 'outro', v_valor, 0, v_valor, coalesce(v_pcusto, 0) * v_qtd, 'concluida',
+            (v_data + time '12:00') at time zone 'America/Sao_Paulo', v_lote)
+    returning id into v_venda;
+
+    insert into public.venda_itens (venda_id, produto_id, nome, quantidade, preco_unit, custo_unit)
+    values (v_venda, v_pid, coalesce(v_pnome, v_nome), v_qtd, round(v_valor / v_qtd, 2), coalesce(v_pcusto, 0));
+    n_vendas := n_vendas + 1;
+  end loop;
+
+  if n_vendas = 0 then raise exception 'NENHUMA_LINHA_VALIDA'; end if;
+  return jsonb_build_object('lote', v_lote, 'vendas', n_vendas, 'ligados', n_ligados, 'sem_produto', n_vendas - n_ligados, 'ignoradas', n_ignoradas);
+end $$;
+
+create or replace function public.desfazer_historico(p_lote uuid) returns int
+language plpgsql security invoker set search_path = public as $$
+declare
+  v_loja uuid := public.minha_loja();
+  n int;
+begin
+  if v_loja is null or not public.pode_editar(v_loja) then raise exception 'SEM_ACESSO'; end if;
+  delete from public.vendas where loja_id = v_loja and historico_lote = p_lote and canal = 'historico';
+  get diagnostics n = row_count;
+  return n;
+end $$;
+
+-- lotes importados (para a tela mostrar e permitir desfazer)
+create or replace function public.lotes_historico() returns jsonb
+language sql stable security invoker set search_path = public as $$
+  select coalesce(jsonb_agg(x order by x->>'ate' desc), '[]'::jsonb) from (
+    select jsonb_build_object('lote', historico_lote, 'vendas', count(*), 'total', sum(total),
+                              'de', min(criado_em), 'ate', max(criado_em)) x
+      from public.vendas
+     where loja_id = public.minha_loja() and historico_lote is not null
+     group by historico_lote
+  ) t
+$$;
+
+revoke execute on function public.importar_historico(jsonb), public.desfazer_historico(uuid), public.lotes_historico() from public, anon;
+grant execute on function public.importar_historico(jsonb), public.desfazer_historico(uuid), public.lotes_historico() to authenticated;
+
+
+-- >>>>>>>>>> mercadopago.sql <<<<<<<<<<
+
+-- =====================================================================
+-- LuvyMetrics v2 — MERCADO PAGO NA VITRINE + VITRINE COMPLETA
+-- A lojista conecta a PRÓPRIA conta do Mercado Pago. O dinheiro cai direto
+-- na conta dela; o Luvy só cria a cobrança e recebe o aviso de pago.
+-- Rode DEPOIS de schema.sql e vitrine.sql. Pode rodar de novo sem quebrar.
+-- =====================================================================
+
+-- ---------- vitrine: mais cores e mais informações ----------
+alter table public.lojas drop constraint if exists lojas_vitrine_cor_chk;
+alter table public.lojas add constraint lojas_vitrine_cor_chk
+  check (vitrine_cor in ('rosa','vinho','violeta','noite','nude','esmeralda','coral','oceano'));
+alter table public.lojas add column if not exists vitrine_instagram text check (vitrine_instagram ~ '^[A-Za-z0-9._]{1,30}$');
+alter table public.lojas add column if not exists vitrine_horario   text check (char_length(vitrine_horario) <= 80);
+alter table public.lojas add column if not exists vitrine_sobre     text check (char_length(vitrine_sobre) <= 400);
+
+-- ---------- Mercado Pago: estado visível da conexão ----------
+alter table public.lojas add column if not exists mp_ativo     boolean not null default false;
+alter table public.lojas add column if not exists mp_conta     text;   -- apelido da conta conectada (só para mostrar)
+alter table public.lojas add column if not exists mp_descritor text check (mp_descritor ~ '^[A-Za-z0-9 ]{1,13}$'); -- nome na fatura do cartão
+
+-- o token fica numa tabela que NINGUÉM lê pelo app: RLS ligado e sem políticas.
+-- só o servidor (service role) grava e lê, e o token vai criptografado.
+create table if not exists public.loja_segredos (
+  loja_id        uuid primary key references public.lojas(id) on delete cascade,
+  mp_token       text not null,
+  mp_usuario     text,
+  atualizado_em  timestamptz not null default now()
+);
+alter table public.loja_segredos enable row level security;
+revoke all on public.loja_segredos from public, anon, authenticated;
+
+-- ---------- pedidos pagos pelo Mercado Pago ----------
+alter table public.pedidos drop constraint if exists pedidos_pagamento_check;
+alter table public.pedidos add constraint pedidos_pagamento_check check (pagamento in ('pix','combinar','mercadopago'));
+alter table public.pedidos add column if not exists mp_link      text;   -- página de pagamento do Mercado Pago
+alter table public.pedidos add column if not exists mp_pagamento text;   -- id do pagamento aprovado
+alter table public.pedidos add column if not exists pago_por     text;   -- como a cliente pagou de fato: pix, credito, debito, outro
+
+-- ---------- vitrine pública: inclui Mercado Pago e os campos novos ----------
+create or replace function public.vitrine_publica(p_slug text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare l record;
+begin
+  select * into l from public.lojas where slug = lower(p_slug);
+  if not found then return null; end if;
+  if not l.vitrine_ativa or not public.vitrine_liberada(l.id) then
+    return jsonb_build_object('fechada', true, 'nome', l.nome);
+  end if;
+  return jsonb_build_object(
+    'fechada', false,
+    'nome', l.nome, 'slug', l.slug, 'cidade', l.cidade, 'uf', l.uf,
+    'cor', l.vitrine_cor, 'descricao', l.vitrine_descricao, 'whatsapp', l.whatsapp,
+    'instagram', l.vitrine_instagram, 'horario', l.vitrine_horario, 'sobre', l.vitrine_sobre,
+    'atendente', jsonb_build_object('ativo', l.atendente_ativo, 'nome', l.atendente_nome, 'tom', l.atendente_tom, 'info', l.atendente_info),
+    'pix', l.pix_chave is not null and length(l.pix_chave) > 0,
+    'mercadopago', l.mp_ativo,
+    'entrega', jsonb_build_object(
+      'retirada', l.entrega_retirada, 'endereco_retirada', l.endereco_retirada,
+      'local', l.entrega_local, 'local_taxa', l.entrega_local_taxa, 'combinar', l.entrega_combinar),
+    'produtos', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'id', p.id, 'nome', p.nome, 'categoria', p.categoria,
+        'preco', coalesce(p.preco_promocional, p.preco), 'preco_de', case when p.preco_promocional is not null then p.preco end,
+        'disponivel', least(p.quantidade, 20), 'foto', p.foto_url) order by p.categoria nulls last, p.nome)
+      from public.produtos p
+      where p.loja_id = l.id and p.ativo and p.na_vitrine and p.preco > 0
+    ), '[]'::jsonb)
+  );
+end $$;
+
+-- ---------- criar pedido: aceita "mercadopago" quando a loja conectou ----------
+create or replace function public.criar_pedido(
+  p_slug text, p_itens jsonb, p_nome text, p_whatsapp text,
+  p_entrega text, p_endereco text, p_pagamento text, p_obs text
+) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  l record; it jsonb; p record; q int;
+  v_ped uuid; v_tok uuid; v_num bigint;
+  v_sub numeric := 0; v_frete numeric := 0;
+  v_zap text := regexp_replace(coalesce(p_whatsapp, ''), '\D', '', 'g');
+begin
+  select * into l from public.lojas where slug = lower(p_slug);
+  if not found or not l.vitrine_ativa or not public.vitrine_liberada(l.id) then raise exception 'LOJA_FECHADA'; end if;
+  if jsonb_typeof(p_itens) <> 'array' or jsonb_array_length(p_itens) not between 1 and 30 then raise exception 'CARRINHO_INVALIDO'; end if;
+  if p_entrega not in ('retirada','local','combinar') then raise exception 'ENTREGA_INVALIDA'; end if;
+  if (p_entrega = 'retirada' and not l.entrega_retirada) or (p_entrega = 'local' and not l.entrega_local)
+     or (p_entrega = 'combinar' and not l.entrega_combinar) then raise exception 'ENTREGA_INVALIDA'; end if;
+  if p_entrega = 'local' and length(trim(coalesce(p_endereco, ''))) < 8 then raise exception 'ENDERECO_OBRIGATORIO'; end if;
+  if p_pagamento not in ('pix','combinar','mercadopago') then raise exception 'PAGAMENTO_INVALIDO'; end if;
+  if p_pagamento = 'pix' and coalesce(l.pix_chave, '') = '' then raise exception 'PAGAMENTO_INVALIDO'; end if;
+  if p_pagamento = 'mercadopago' and not l.mp_ativo then raise exception 'PAGAMENTO_INVALIDO'; end if;
+
+  if (select count(*) from public.pedidos where loja_id = l.id and cliente_whatsapp = v_zap and criado_em > now() - interval '10 minutes') >= 5 then
+    raise exception 'MUITOS_PEDIDOS';
+  end if;
+
+  if p_entrega = 'local' then v_frete := l.entrega_local_taxa; end if;
+
+  insert into public.pedidos (loja_id, cliente_nome, cliente_whatsapp, entrega, endereco, observacao, pagamento, subtotal, frete, total)
+  values (l.id, trim(p_nome), v_zap, p_entrega, nullif(trim(coalesce(p_endereco, '')), ''), nullif(left(trim(coalesce(p_obs, '')), 300), ''), p_pagamento, 0, v_frete, 0)
+  returning id, token, numero into v_ped, v_tok, v_num;
+
+  for it in select * from jsonb_array_elements(p_itens) loop
+    q := (it->>'quantidade')::int;
+    if q is null or q < 1 or q > 20 then raise exception 'QUANTIDADE_INVALIDA'; end if;
+    select * into p from public.produtos
+      where id = (it->>'produto_id')::uuid and loja_id = l.id and ativo and na_vitrine and preco > 0;
+    if not found then raise exception 'PRODUTO_INDISPONIVEL'; end if;
+    if p.quantidade < q then raise exception 'ESTOQUE_INSUFICIENTE:%', p.nome; end if;
+    insert into public.pedido_itens (pedido_id, produto_id, nome, quantidade, preco_unit) values (v_ped, p.id, p.nome, q, coalesce(p.preco_promocional, p.preco));
+    v_sub := v_sub + q * coalesce(p.preco_promocional, p.preco);
+  end loop;
+
+  update public.pedidos set subtotal = v_sub, total = v_sub + v_frete,
+    valor_pix = case when p_pagamento = 'pix' then public.proximo_valor_pix(l.id, v_sub + v_frete) end
+  where id = v_ped;
+  return jsonb_build_object('token', v_tok, 'numero', v_num, 'total', v_sub + v_frete);
+end $$;
+
+-- ---------- pedido visto pela cliente: link do Mercado Pago enquanto não pagou ----------
+create or replace function public.pedido_publico(p_token uuid) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'numero', pe.numero, 'status', pe.status, 'total', pe.total, 'subtotal', pe.subtotal, 'frete', pe.frete,
+    'entrega', pe.entrega, 'pagamento', pe.pagamento, 'cliente', pe.cliente_nome, 'criado_em', pe.criado_em,
+    'rastreio', pe.codigo_rastreio, 'valor_pix', pe.valor_pix,
+    'mp_link', case when pe.status = 'novo' then pe.mp_link end, 'pago_por', pe.pago_por,
+    'loja', jsonb_build_object('nome', l.nome, 'slug', l.slug, 'cidade', l.cidade, 'cor', l.vitrine_cor, 'whatsapp', l.whatsapp,
+                               'pix_chave', l.pix_chave, 'pix_nome', coalesce(l.pix_nome, l.nome), 'endereco_retirada', l.endereco_retirada),
+    'itens', (select jsonb_agg(jsonb_build_object('nome', i.nome, 'quantidade', i.quantidade, 'preco', i.preco_unit)) from public.pedido_itens i where i.pedido_id = pe.id),
+    'eventos', (select jsonb_agg(jsonb_build_object('status', e.status, 'em', e.criado_em) order by e.criado_em) from public.pedido_eventos e where e.pedido_id = pe.id)
+  )
+  from public.pedidos pe join public.lojas l on l.id = pe.loja_id
+  where pe.token = p_token
+$$;
+grant execute on function public.pedido_publico(uuid) to anon, authenticated;
+
+-- ---------- confirmação automática (chamada só pelo servidor, depois de consultar o Mercado Pago) ----------
+-- Idempotente: se o pedido já foi pago, não faz nada. Baixa o estoque e registra a venda "vitrine".
+create or replace function public.confirmar_pedido_mp(p_token uuid, p_pagamento text, p_valor numeric, p_forma text) returns text
+language plpgsql security definer set search_path = public as $$
+declare pe record; i record; v_venda uuid; v_custo numeric := 0; v_pid uuid; v_cu numeric;
+begin
+  select * into pe from public.pedidos where token = p_token for update;
+  if not found then return 'PEDIDO_NAO_ENCONTRADO'; end if;
+  if pe.status <> 'novo' then return 'JA_CONFIRMADO'; end if;
+  if pe.pagamento <> 'mercadopago' then return 'NAO_E_MERCADOPAGO'; end if;
+  if p_valor + 0.009 < pe.total then return 'VALOR_MENOR'; end if;
+
+  insert into public.vendas (loja_id, caixa_id, canal, forma_pagamento, subtotal, desconto, total, custo_total)
+  values (pe.loja_id, null, 'vitrine', case when p_forma in ('pix','credito','debito') then p_forma else 'outro' end, pe.total, 0, pe.total, 0)
+  returning id into v_venda;
+
+  for i in select * from public.pedido_itens where pedido_id = pe.id loop
+    v_pid := null; v_cu := 0;
+    select id, custo into v_pid, v_cu from public.produtos where id = i.produto_id and loja_id = pe.loja_id for update;
+    if v_pid is not null then
+      -- já está pago: baixa mesmo que alguém tenha vendido no balcão no meio do caminho (nunca abaixo de zero)
+      update public.produtos set quantidade = greatest(quantidade - i.quantidade, 0), atualizado_em = now() where id = v_pid;
+      insert into public.movimentos (loja_id, produto_id, tipo, quantidade, venda_id, motivo)
+      values (pe.loja_id, v_pid, 'venda', -i.quantidade, v_venda, 'Pedido da vitrine pago no Mercado Pago');
+    end if;
+    insert into public.venda_itens (venda_id, produto_id, nome, quantidade, preco_unit, custo_unit)
+    values (v_venda, i.produto_id, i.nome, i.quantidade, i.preco_unit, coalesce(v_cu, 0));
+    v_custo := v_custo + i.quantidade * coalesce(v_cu, 0);
+  end loop;
+  update public.vendas set custo_total = v_custo where id = v_venda;
+
+  update public.pedidos set status = 'pago', venda_id = v_venda, mp_pagamento = left(p_pagamento, 40),
+    pago_por = case when p_forma in ('pix','credito','debito') then p_forma else 'outro' end, atualizado_em = now()
+  where id = pe.id;
+  return 'CONFIRMADO';
+end $$;
+revoke execute on function public.confirmar_pedido_mp(uuid, text, numeric, text) from public, anon, authenticated;
+grant execute on function public.confirmar_pedido_mp(uuid, text, numeric, text) to service_role;
+
+
+-- >>>>>>>>>> vitrine2.sql <<<<<<<<<<
+
+-- =====================================================================
+-- LuvyMetrics v2 — VITRINE PERSONALIZÁVEL + ENTREGA PARA O BRASIL TODO
+-- Logo, foto de capa, fotos e descrição dos produtos, destaques,
+-- prazos de entrega e frete por região (com frete grátis acima de um valor).
+-- Rode DEPOIS de mercadopago.sql. Pode rodar de novo sem quebrar.
+-- =====================================================================
+
+-- ---------- produtos: fotos, descrição e destaque ----------
+alter table public.produtos add column if not exists descricao text check (char_length(descricao) <= 1000);
+alter table public.produtos add column if not exists fotos     jsonb not null default '[]'::jsonb;
+alter table public.produtos add column if not exists destaque  boolean not null default false;
+do $$ begin
+  alter table public.produtos add constraint produtos_fotos_chk check (jsonb_typeof(fotos) = 'array' and jsonb_array_length(fotos) <= 4);
+exception when duplicate_object then null; end $$;
+
+-- ---------- loja: identidade visual e entrega ----------
+alter table public.lojas add column if not exists vitrine_logo       text;
+alter table public.lojas add column if not exists vitrine_capa       text;
+alter table public.lojas add column if not exists entrega_brasil     boolean not null default false;
+-- {"N":{"valor":30,"prazo":"8 a 12 dias úteis"}, "NE":..., "CO":..., "SE":..., "S":...}  (região sem valor = não atende)
+alter table public.lojas add column if not exists frete_regioes      jsonb not null default '{}'::jsonb;
+alter table public.lojas add column if not exists frete_gratis_acima numeric(10,2) check (frete_gratis_acima is null or frete_gratis_acima > 0);
+alter table public.lojas add column if not exists prazo_retirada     text check (char_length(prazo_retirada) <= 60);
+alter table public.lojas add column if not exists prazo_local        text check (char_length(prazo_local) <= 60);
+
+-- ---------- pedido: CEP e estado de destino ----------
+alter table public.pedidos drop constraint if exists pedidos_entrega_check;
+alter table public.pedidos add constraint pedidos_entrega_check check (entrega in ('retirada','local','combinar','brasil'));
+alter table public.pedidos add column if not exists cep text check (cep ~ '^[0-9]{8}$');
+alter table public.pedidos add column if not exists uf  text;
+
+-- ---------- imagens: pasta pública "vitrine" (só o servidor grava) ----------
+do $$ begin
+  if exists (select 1 from information_schema.schemata where schema_name = 'storage') then
+    insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+    values ('vitrine', 'vitrine', true, 3145728, array['image/webp'])
+    on conflict (id) do nothing;
+  end if;
+end $$;
+
+-- ---------- CEP → estado → região (faixas oficiais de CEP) ----------
+create or replace function public.cep_uf(p_cep text) returns text
+language sql immutable set search_path = public as $$
+  select case
+    when n between 1000000 and 19999999 then 'SP'
+    when n between 20000000 and 28999999 then 'RJ'
+    when n between 29000000 and 29999999 then 'ES'
+    when n between 30000000 and 39999999 then 'MG'
+    when n between 40000000 and 48999999 then 'BA'
+    when n between 49000000 and 49999999 then 'SE'
+    when n between 50000000 and 56999999 then 'PE'
+    when n between 57000000 and 57999999 then 'AL'
+    when n between 58000000 and 58999999 then 'PB'
+    when n between 59000000 and 59999999 then 'RN'
+    when n between 60000000 and 63999999 then 'CE'
+    when n between 64000000 and 64999999 then 'PI'
+    when n between 65000000 and 65999999 then 'MA'
+    when n between 66000000 and 68899999 then 'PA'
+    when n between 68900000 and 68999999 then 'AP'
+    when n between 69000000 and 69299999 then 'AM'
+    when n between 69300000 and 69399999 then 'RR'
+    when n between 69400000 and 69899999 then 'AM'
+    when n between 69900000 and 69999999 then 'AC'
+    when n between 70000000 and 72799999 then 'DF'
+    when n between 72800000 and 72999999 then 'GO'
+    when n between 73000000 and 73699999 then 'DF'
+    when n between 73700000 and 76799999 then 'GO'
+    when n between 76800000 and 76999999 then 'RO'
+    when n between 77000000 and 77999999 then 'TO'
+    when n between 78000000 and 78899999 then 'MT'
+    when n between 79000000 and 79999999 then 'MS'
+    when n between 80000000 and 87999999 then 'PR'
+    when n between 88000000 and 89999999 then 'SC'
+    when n between 90000000 and 99999999 then 'RS'
+  end
+  from (select case when p_cep ~ '^[0-9]{8}$' then p_cep::int end as n) c
+$$;
+
+create or replace function public.uf_regiao(p_uf text) returns text
+language sql immutable set search_path = public as $$
+  select case
+    when p_uf in ('AC','AP','AM','PA','RO','RR','TO') then 'N'
+    when p_uf in ('AL','BA','CE','MA','PB','PE','PI','RN','SE') then 'NE'
+    when p_uf in ('DF','GO','MT','MS') then 'CO'
+    when p_uf in ('ES','MG','RJ','SP') then 'SE'
+    when p_uf in ('PR','RS','SC') then 'S'
+  end
+$$;
+grant execute on function public.cep_uf(text), public.uf_regiao(text) to anon, authenticated;
+
+-- ---------- vitrine pública: tudo que a vitrine mostra ----------
+create or replace function public.vitrine_publica(p_slug text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare l record;
+begin
+  select * into l from public.lojas where slug = lower(p_slug);
+  if not found then return null; end if;
+  if not l.vitrine_ativa or not public.vitrine_liberada(l.id) then
+    return jsonb_build_object('fechada', true, 'nome', l.nome);
+  end if;
+  return jsonb_build_object(
+    'fechada', false,
+    'nome', l.nome, 'slug', l.slug, 'cidade', l.cidade, 'uf', l.uf,
+    'cor', l.vitrine_cor, 'descricao', l.vitrine_descricao, 'whatsapp', l.whatsapp,
+    'instagram', l.vitrine_instagram, 'horario', l.vitrine_horario, 'sobre', l.vitrine_sobre,
+    'logo', l.vitrine_logo, 'capa', l.vitrine_capa,
+    'atendente', jsonb_build_object('ativo', l.atendente_ativo, 'nome', l.atendente_nome, 'tom', l.atendente_tom, 'info', l.atendente_info),
+    'pix', l.pix_chave is not null and length(l.pix_chave) > 0,
+    'mercadopago', l.mp_ativo,
+    'entrega', jsonb_build_object(
+      'retirada', l.entrega_retirada, 'endereco_retirada', l.endereco_retirada, 'prazo_retirada', l.prazo_retirada,
+      'local', l.entrega_local, 'local_taxa', l.entrega_local_taxa, 'prazo_local', l.prazo_local,
+      'combinar', l.entrega_combinar,
+      'brasil', l.entrega_brasil, 'regioes', l.frete_regioes, 'gratis_acima', l.frete_gratis_acima),
+    'produtos', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'id', p.id, 'nome', p.nome, 'categoria', p.categoria, 'descricao', p.descricao,
+        'preco', coalesce(p.preco_promocional, p.preco), 'preco_de', case when p.preco_promocional is not null then p.preco end,
+        'disponivel', least(p.quantidade, 20), 'foto', coalesce(p.fotos->>0, p.foto_url), 'fotos', p.fotos, 'destaque', p.destaque)
+        order by p.destaque desc, p.categoria nulls last, p.nome)
+      from public.produtos p
+      where p.loja_id = l.id and p.ativo and p.na_vitrine and p.preco > 0
+    ), '[]'::jsonb)
+  );
+end $$;
+
+-- ---------- criar pedido: entrega "brasil" com frete pela região do CEP ----------
+drop function if exists public.criar_pedido(text, jsonb, text, text, text, text, text, text);
+create or replace function public.criar_pedido(
+  p_slug text, p_itens jsonb, p_nome text, p_whatsapp text,
+  p_entrega text, p_endereco text, p_pagamento text, p_obs text, p_cep text default null
+) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  l record; it jsonb; p record; q int;
+  v_ped uuid; v_tok uuid; v_num bigint;
+  v_sub numeric := 0; v_frete numeric := 0;
+  v_zap text := regexp_replace(coalesce(p_whatsapp, ''), '\D', '', 'g');
+  v_cep text := nullif(regexp_replace(coalesce(p_cep, ''), '\D', '', 'g'), '');
+  v_uf text; v_reg jsonb;
+begin
+  select * into l from public.lojas where slug = lower(p_slug);
+  if not found or not l.vitrine_ativa or not public.vitrine_liberada(l.id) then raise exception 'LOJA_FECHADA'; end if;
+  if jsonb_typeof(p_itens) <> 'array' or jsonb_array_length(p_itens) not between 1 and 30 then raise exception 'CARRINHO_INVALIDO'; end if;
+  if p_entrega not in ('retirada','local','combinar','brasil') then raise exception 'ENTREGA_INVALIDA'; end if;
+  if (p_entrega = 'retirada' and not l.entrega_retirada) or (p_entrega = 'local' and not l.entrega_local)
+     or (p_entrega = 'combinar' and not l.entrega_combinar) or (p_entrega = 'brasil' and not l.entrega_brasil) then raise exception 'ENTREGA_INVALIDA'; end if;
+  if p_entrega in ('local','brasil') and length(trim(coalesce(p_endereco, ''))) < 8 then raise exception 'ENDERECO_OBRIGATORIO'; end if;
+  if p_entrega = 'brasil' then
+    v_uf := public.cep_uf(v_cep);
+    if v_uf is null then raise exception 'CEP_INVALIDO'; end if;
+    v_reg := l.frete_regioes -> public.uf_regiao(v_uf);
+    if v_reg is null or jsonb_typeof(v_reg -> 'valor') <> 'number' then raise exception 'REGIAO_NAO_ATENDIDA'; end if;
+  end if;
+  if p_pagamento not in ('pix','combinar','mercadopago') then raise exception 'PAGAMENTO_INVALIDO'; end if;
+  if p_pagamento = 'pix' and coalesce(l.pix_chave, '') = '' then raise exception 'PAGAMENTO_INVALIDO'; end if;
+  if p_pagamento = 'mercadopago' and not l.mp_ativo then raise exception 'PAGAMENTO_INVALIDO'; end if;
+
+  if (select count(*) from public.pedidos where loja_id = l.id and cliente_whatsapp = v_zap and criado_em > now() - interval '10 minutes') >= 5 then
+    raise exception 'MUITOS_PEDIDOS';
+  end if;
+
+  insert into public.pedidos (loja_id, cliente_nome, cliente_whatsapp, entrega, endereco, observacao, pagamento, subtotal, frete, total, cep, uf)
+  values (l.id, trim(p_nome), v_zap, p_entrega, nullif(trim(coalesce(p_endereco, '')), ''), nullif(left(trim(coalesce(p_obs, '')), 300), ''), p_pagamento, 0, 0, 0,
+          case when p_entrega = 'brasil' then v_cep end, v_uf)
+  returning id, token, numero into v_ped, v_tok, v_num;
+
+  for it in select * from jsonb_array_elements(p_itens) loop
+    q := (it->>'quantidade')::int;
+    if q is null or q < 1 or q > 20 then raise exception 'QUANTIDADE_INVALIDA'; end if;
+    select * into p from public.produtos
+      where id = (it->>'produto_id')::uuid and loja_id = l.id and ativo and na_vitrine and preco > 0;
+    if not found then raise exception 'PRODUTO_INDISPONIVEL'; end if;
+    if p.quantidade < q then raise exception 'ESTOQUE_INSUFICIENTE:%', p.nome; end if;
+    insert into public.pedido_itens (pedido_id, produto_id, nome, quantidade, preco_unit) values (v_ped, p.id, p.nome, q, coalesce(p.preco_promocional, p.preco));
+    v_sub := v_sub + q * coalesce(p.preco_promocional, p.preco);
+  end loop;
+
+  -- frete depois do subtotal (por causa do frete grátis)
+  if p_entrega = 'local' then v_frete := l.entrega_local_taxa;
+  elsif p_entrega = 'brasil' then v_frete := (v_reg ->> 'valor')::numeric;
+  end if;
+  if p_entrega in ('local','brasil') and l.frete_gratis_acima is not null and v_sub >= l.frete_gratis_acima then v_frete := 0; end if;
+  v_frete := greatest(coalesce(v_frete, 0), 0);
+
+  update public.pedidos set subtotal = v_sub, frete = v_frete, total = v_sub + v_frete,
+    valor_pix = case when p_pagamento = 'pix' then public.proximo_valor_pix(l.id, v_sub + v_frete) end
+  where id = v_ped;
+  return jsonb_build_object('token', v_tok, 'numero', v_num, 'total', v_sub + v_frete, 'frete', v_frete);
+end $$;
+grant execute on function public.criar_pedido(text, jsonb, text, text, text, text, text, text, text) to anon, authenticated;
+
+
+-- >>>>>>>>>> relatorio.sql <<<<<<<<<<
+
+-- LuvyMetrics · Histórico de vendas (rodar depois de entrada.sql)
+-- Uma consulta só, que devolve tudo que a tela /vendas/historico precisa:
+--   períodos (hoje, semana, mês, ano) comparados com o mesmo trecho do período anterior,
+--   faturamento mês a mês (24 meses), dias da semana, horários e produtos por temporada.
+-- Roda como a própria lojista (security invoker): a RLS de vendas continua valendo.
+-- Horário de Brasília. Vendas importadas do histórico entram em tudo, menos nos horários
+-- (a planilha não traz hora, elas ficam todas ao meio-dia).
+
+create or replace function public.relatorio_vendas()
+returns jsonb
+language sql
+stable
+security invoker
+set search_path = public
+as $$
+with agora as (
+  select (now() at time zone 'America/Sao_Paulo') as n
+), lim as (
+  select n,
+         least(date_trunc('year', n) - interval '1 year', date_trunc('month', n) - interval '23 months') as desde
+  from agora
+), base as (
+  select v.id, v.total::numeric as total, v.custo_total::numeric as custo, v.canal,
+         (v.criado_em at time zone 'America/Sao_Paulo') as t
+  from vendas v, lim
+  where v.loja_id = public.minha_loja()
+    and v.status = 'concluida'
+    and v.criado_em >= (lim.desde at time zone 'America/Sao_Paulo')
+), periodos as (
+  select p.id, p.ini, p.fim, p.ini_ant, p.fim_ant
+  from lim, lateral (values
+    ('hoje',   date_trunc('day', n),   n, date_trunc('day', n) - interval '1 day',    n - interval '1 day'),
+    ('semana', date_trunc('week', n),  n, date_trunc('week', n) - interval '7 days',  n - interval '7 days'),
+    ('mes',    date_trunc('month', n), n, date_trunc('month', n) - interval '1 month', n - interval '1 month'),
+    ('ano',    date_trunc('year', n),  n, date_trunc('year', n) - interval '1 year',  n - interval '1 year')
+  ) as p(id, ini, fim, ini_ant, fim_ant)
+), resumo as (
+  select jsonb_object_agg(p.id, jsonb_build_object(
+    'total',      coalesce((select sum(total) from base where t >= p.ini and t <= p.fim), 0),
+    'lucro',      coalesce((select sum(total - custo) from base where t >= p.ini and t <= p.fim), 0),
+    'vendas',     (select count(*) from base where t >= p.ini and t <= p.fim),
+    'anterior',   coalesce((select sum(total) from base where t >= p.ini_ant and t <= p.fim_ant), 0)
+  )) as j
+  from periodos p
+), meses as (
+  select jsonb_agg(jsonb_build_object(
+    'mes', to_char(m, 'YYYY-MM'),
+    'total', coalesce(x.total, 0), 'lucro', coalesce(x.lucro, 0), 'vendas', coalesce(x.vendas, 0)
+  ) order by m) as j
+  from lim, generate_series(date_trunc('month', lim.n) - interval '23 months', date_trunc('month', lim.n), interval '1 month') m
+  left join (
+    select date_trunc('month', t) as mm, sum(total) as total, sum(total - custo) as lucro, count(*) as vendas
+    from base group by 1
+  ) x on x.mm = m
+), semana as (
+  -- últimas 52 semanas fechadas (segunda a domingo)
+  select jsonb_build_object(
+    'semanas', (select count(distinct date_trunc('week', t)) from base, lim
+                where t >= date_trunc('week', lim.n) - interval '52 weeks' and t < date_trunc('week', lim.n)),
+    'dias', coalesce(jsonb_agg(jsonb_build_object('dia', d.dia, 'total', d.total, 'vendas', d.vendas) order by d.dia), '[]')
+  ) as j
+  from (
+    select extract(isodow from t)::int as dia, sum(total) as total, count(*) as vendas
+    from base, lim
+    where t >= date_trunc('week', lim.n) - interval '52 weeks' and t < date_trunc('week', lim.n)
+    group by 1
+  ) d
+), horas as (
+  -- últimos 180 dias, só vendas com hora de verdade
+  select coalesce(jsonb_agg(jsonb_build_object('dia', h.dia, 'hora', h.hora, 'total', h.total, 'vendas', h.vendas)), '[]') as j
+  from (
+    select extract(isodow from t)::int as dia, extract(hour from t)::int as hora, sum(total) as total, count(*) as vendas
+    from base, lim
+    where t >= lim.n - interval '180 days' and canal <> 'historico'
+    group by 1, 2
+  ) h
+), temporadas as (
+  -- produtos por trimestre (jan–mar, abr–jun, jul–set, out–dez), últimos 24 meses
+  select coalesce(jsonb_agg(jsonb_build_object('tri', q.tri, 'nome', q.nome, 'qtd', q.qtd, 'total', q.total)), '[]') as j
+  from (
+    select extract(quarter from b.t)::int as tri, min(i.nome) as nome, sum(i.quantidade) as qtd,
+           sum(i.quantidade * i.preco_unit) as total
+    from base b, lim, venda_itens i
+    where i.venda_id = b.id and b.t >= date_trunc('month', lim.n) - interval '23 months'
+    group by 1, coalesce(i.produto_id::text, lower(trim(i.nome)))
+  ) q
+)
+select jsonb_build_object(
+  'agora', (select to_char(n, 'YYYY-MM-DD"T"HH24:MI:SS') from agora),
+  'primeira', (select to_char(min(t), 'YYYY-MM-DD') from base),
+  'resumo', (select j from resumo),
+  'meses', (select j from meses),
+  'semana', (select j from semana),
+  'horas', (select j from horas),
+  'temporadas', (select j from temporadas)
+)
+$$;
+
+revoke all on function public.relatorio_vendas() from public, anon;
+grant execute on function public.relatorio_vendas() to authenticated;
+
+
+-- >>>>>>>>>> stripe.sql <<<<<<<<<<
+
+-- =====================================================================
+-- LuvyMetrics — assinatura pela Stripe (8º SQL, rode depois dos outros)
+-- Compra na Stripe → webhook → conta criada + e-mail para a cliente criar a senha.
+-- Pode rodar de novo sem quebrar.
+-- =====================================================================
+
+-- ids da Stripe na assinatura da loja
+alter table public.assinaturas add column if not exists stripe_cliente text;
+alter table public.assinaturas add column if not exists stripe_assinatura text;
+create index if not exists assinaturas_stripe_cliente on public.assinaturas (stripe_cliente);
+
+-- compras feitas na Stripe, por e-mail. Serve para quem pagou ANTES de criar a loja:
+-- quando a loja nasce, o plano pago já entra no lugar do teste.
+create table if not exists public.compras (
+  email             text primary key check (email = lower(email)),
+  plano             text not null check (plano in ('starter','pro','business')),
+  status            text not null check (status in ('ativo','atrasado','cancelado')),
+  pago_ate          timestamptz,
+  stripe_cliente    text,
+  stripe_assinatura text,
+  criado_em         timestamptz not null default now(),
+  atualizado_em     timestamptz not null default now()
+);
+create index if not exists compras_stripe_cliente on public.compras (stripe_cliente);
+
+-- avisos da Stripe já processados (a Stripe pode mandar o mesmo aviso mais de uma vez)
+create table if not exists public.stripe_eventos (
+  id        text primary key,
+  tipo      text not null,
+  criado_em timestamptz not null default now()
+);
+
+-- só o servidor (service role) mexe nessas tabelas
+alter table public.compras enable row level security;
+alter table public.stripe_eventos enable row level security;
+revoke all on public.compras, public.stripe_eventos from anon, authenticated;
+
+-- toda loja nova nasce com 7 dias de teste do Pro... a menos que a dona já tenha comprado na Stripe
+create or replace function public.criar_assinatura_teste() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare c record;
+begin
+  insert into public.assinaturas (loja_id) values (new.id) on conflict do nothing;
+  select co.* into c from public.compras co join auth.users u on lower(u.email) = co.email where u.id = new.dono;
+  if found then
+    update public.assinaturas set plano = c.plano, status = c.status, pago_ate = c.pago_ate,
+      stripe_cliente = c.stripe_cliente, stripe_assinatura = c.stripe_assinatura, atualizado_em = now()
+    where loja_id = new.id;
+  end if;
+  return new;
+end $$;
+revoke all on function public.criar_assinatura_teste() from public, anon, authenticated;
+
+-- loja de quem tem esse e-mail (usado pelo webhook, só service role)
+create or replace function public.loja_por_email(p_email text) returns uuid
+language sql stable security definer set search_path = public as $$
+  select l.id from public.lojas l join auth.users u on u.id = l.dono where lower(u.email) = lower(p_email) limit 1
+$$;
+revoke execute on function public.loja_por_email(text) from public, anon, authenticated;
+grant execute on function public.loja_por_email(text) to service_role;

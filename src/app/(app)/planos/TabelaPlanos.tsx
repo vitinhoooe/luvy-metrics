@@ -2,7 +2,7 @@ import { PLANOS, type Assinatura, type Plano } from '@/lib/planos'
 
 const ITENS: Record<Plano, { sim: string[]; nao: string[] }> = {
   starter: {
-    sim: ['Produtos e estoque sem limite', 'Importação de planilha com IA', 'Balcão (PDV) e caixa do dia', 'Preço certo por canal', 'Lucro real de cada venda'],
+    sim: ['Produtos e estoque sem limite', 'Importação de planilha com IA', 'PDV da loja e caixa do dia', 'Preço certo por canal', 'Lucro real de cada venda'],
     nao: ['Site próprio', 'Atendente IA 24h'],
   },
   pro: {
@@ -18,7 +18,8 @@ const ITENS: Record<Plano, { sim: string[]; nao: string[] }> = {
 // preço ÷ 30 dias (mensal) ou ÷ 365 (anual), arredondado ao centavo
 const POR_DIA: Record<Plano, string> = { starter: 'R$ 3,23', pro: 'R$ 6,57', business: 'R$ 5,40' }
 
-export function TabelaPlanos({ assinatura, loja, wpp }: { assinatura: Assinatura; loja: string; wpp?: string }) {
+export function TabelaPlanos({ assinatura, loja, wpp, stripe }: { assinatura: Assinatura; loja: string; wpp?: string; stripe?: Partial<Record<Plano, string | null>> }) {
+  const temStripe = !!(stripe?.starter || stripe?.pro || stripe?.business)
   const ativo = assinatura.status === 'ativo' || assinatura.status === 'atrasado'
   return (
     <>
@@ -40,6 +41,8 @@ export function TabelaPlanos({ assinatura, loja, wpp }: { assinatura: Assinatura
               </ul>
               {atual ? (
                 <span className="lv-btn sec" aria-disabled>Seu plano atual</span>
+              ) : stripe?.[id] ? (
+                <a className="lv-btn" href={stripe[id]!}>Assinar {p.nome}</a>
               ) : wpp ? (
                 <a className="lv-btn" href={`https://wa.me/${wpp}?text=${msg}`} target="_blank" rel="noopener noreferrer">Assinar {p.nome}</a>
               ) : (
@@ -50,7 +53,9 @@ export function TabelaPlanos({ assinatura, loja, wpp }: { assinatura: Assinatura
         })}
       </div>
       <p style={{ color: 'var(--dim)', fontSize: 13, marginTop: 14 }}>
-        A assinatura é feita com a nossa equipe pelo WhatsApp: você escolhe o plano e paga por Pix. Sem fidelidade no mensal.
+        {temStripe
+          ? 'Pagamento seguro pela Stripe, com cartão. O plano libera na hora, sem perder nada do que você já cadastrou. Sem fidelidade no mensal: cancele quando quiser.'
+          : 'A assinatura é feita com a nossa equipe pelo WhatsApp: você escolhe o plano e paga por Pix. Sem fidelidade no mensal.'}
       </p>
     </>
   )

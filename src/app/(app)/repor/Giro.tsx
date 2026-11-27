@@ -82,7 +82,7 @@ export function Giro({ itens, vista, diasParado, podeEditar, base, simular }: Pr
 
       {semHistorico && (
         <p className="lv-msg info" style={{ marginBottom: 14 }}>
-          As sugestões usam as suas vendas reais (balcão e vitrine). Com algumas semanas de vendas registradas, esta tela fica bem mais precisa.
+          As sugestões usam as suas vendas reais (loja física e vitrine). Com algumas semanas de vendas registradas, esta tela fica bem mais precisa.
         </p>
       )}
       {msg?.ok && <p className="lv-msg ok" style={{ marginBottom: 12 }}>{msg.ok}</p>}

@@ -30,21 +30,24 @@ type Dados = {
   link?: string
 }
 
-/** Mensagem que a lojista manda para a cliente (abre o WhatsApp com o texto pronto). */
+/** Código no padrão dos Correios (ex.: AB123456789BR). */
+export const ehCorreios = (c: string) => /^[A-Z]{2}\d{9}[A-Z]{2}$/.test(c.trim().toUpperCase())
+
+/** Mensagem que a lojista manda para a cliente (sem emoji: o WhatsApp para computador estraga emoji vindo de link) */
 export function mensagemCliente(d: Dados) {
   const nome = d.cliente.split(' ')[0]
   const acompanhe = d.link ? `\nAcompanhe aqui: ${d.link}` : ''
   switch (d.status) {
     case 'novo':
-      return `Oi, ${nome}! Recebemos seu pedido #${d.numero} na ${d.loja} 💜 ${d.pagamento === 'pix' ? 'Assim que o Pix cair, a gente separa.' : 'Vamos combinar o pagamento?'}${acompanhe}`
+      return `Oi, ${nome}! Recebemos seu pedido #${d.numero} na ${d.loja}. ${d.pagamento === 'pix' ? 'Assim que o Pix cair, a gente separa.' : 'Vamos combinar o pagamento?'}${acompanhe}`
     case 'pago':
-      return `Oi, ${nome}! Pagamento do pedido #${d.numero} confirmado ✅ Já vamos separar tudo com carinho.${acompanhe}`
+      return `Oi, ${nome}! Pagamento do pedido #${d.numero} confirmado! Já vamos separar tudo com carinho.${acompanhe}`
     case 'separado':
-      return `Oi, ${nome}! Seu pedido #${d.numero} está separado e embalado com discrição 📦 ${d.entrega === 'retirada' ? `Pode retirar${d.enderecoRetirada ? ` em ${d.enderecoRetirada}` : ''}.` : 'Logo sai para entrega.'}${acompanhe}`
+      return `Oi, ${nome}! Seu pedido #${d.numero} está separado e embalado com discrição. ${d.entrega === 'retirada' ? `Pode retirar${d.enderecoRetirada ? ` em ${d.enderecoRetirada}` : ''}.` : 'Logo sai para entrega.'}${acompanhe}`
     case 'enviado':
-      return `Oi, ${nome}! Seu pedido #${d.numero} está a caminho 🚚${d.rastreio ? `\nCódigo de rastreio: ${d.rastreio}` : ''}${acompanhe}`
+      return `Oi, ${nome}! Seu pedido #${d.numero} está a caminho!${d.rastreio ? `\nCódigo de rastreio: ${d.rastreio}${ehCorreios(d.rastreio) ? '\nRastreie nos Correios: rastreamento.correios.com.br' : ''}` : ''}${acompanhe}`
     case 'entregue':
-      return `Oi, ${nome}! Seu pedido #${d.numero} foi entregue 💜 Obrigada pela compra! Qualquer coisa, é só chamar.`
+      return `Oi, ${nome}! Seu pedido #${d.numero} foi entregue. Obrigada pela compra! Qualquer coisa, é só chamar.`
     case 'cancelado':
       return `Oi, ${nome}. Seu pedido #${d.numero} foi cancelado. Se foi engano, é só responder esta mensagem.`
   }

@@ -54,7 +54,7 @@ export function MercadoPago({ conectado, conta, descritor, podeEditar, simular }
 
       {ajuda && !conectado && (
         <ol className="lv-mp-ajuda">
-          <li>Entre em <b>mercadopago.com.br/developers</b> com a conta da sua loja.</li>
+          <li>Entre em <a href="https://www.mercadopago.com.br/developers/panel/app" target="_blank" rel="noopener noreferrer"><b>mercadopago.com.br/developers</b></a> com a conta da sua loja.</li>
           <li>Abra <b>Suas integrações</b> e clique em <b>Criar aplicação</b> (nome: o da sua loja; produto: <b>Checkout Pro</b>).</li>
           <li>Dentro da aplicação, vá em <b>Credenciais de produção</b> e ative, se pedir.</li>
           <li>Copie o <b>Access Token</b> (começa com <b>APP_USR-</b>) e cole aqui.</li>

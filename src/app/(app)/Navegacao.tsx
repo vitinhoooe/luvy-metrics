@@ -29,7 +29,7 @@ const BAIXO = [
   { href: '/conta', nome: 'Mais', icone: 'conta' },
 ]
 const ACOES = [
-  { href: '/vender', nome: 'Nova venda no balcão', icone: 'vender', dica: 'balcão pdv vender' },
+  { href: '/vender', nome: 'Nova venda na loja', icone: 'vender', dica: 'balcão pdv vender caixa loja física' },
   { href: '/produtos/novo', nome: 'Cadastrar produto', icone: 'mais', dica: 'novo produto cadastro' },
   { href: '/produtos/importar', nome: 'Importar planilha', icone: 'importar', dica: 'excel csv planilha' },
   { href: '/caixa', nome: 'Abrir ou fechar o caixa', icone: 'caixa', dica: 'caixa troco gaveta' },
@@ -43,7 +43,7 @@ const ACOES = [
   { href: '/atendente', nome: 'Atendente IA e conversas', icone: 'atendente', dica: 'ia bot chat conversa robô' },
   { href: '/vendas/importar', nome: 'Importar vendas antigas', icone: 'importar', dica: 'histórico vendas antigas sistema anterior relatório' },
   { href: '/integracoes', nome: 'Integrações', icone: 'integracoes', dica: 'api integração maquininha pix mercado livre nuvemshop shopify nota fiscal conectar' },
-  { href: '/vendas', nome: 'Relatório de vendas', icone: 'vendas', dica: 'faturamento lucro' },
+  { href: '/vendas/historico', nome: 'Histórico e estatísticas de vendas', icone: 'vendas', dica: 'relatório faturamento lucro mês ano semana comparar crescimento dia horário temporada gráfico' },
   { href: '/ajuda', nome: 'Ajuda e tutoriais', icone: 'ajuda', dica: 'ajuda tutorial como fazer passo a passo video mercado pago conectar frete fotos' },
   { href: '/planos', nome: 'Planos e pagamento', icone: 'planos', dica: 'assinar plano pro' },
   { href: '/conta', nome: 'Minha conta', icone: 'conta', dica: 'loja dados sair senha' },
@@ -52,7 +52,7 @@ const ACOES = [
 // na prévia (sem login) os links apontam para as telas de exemplo
 const PREVIA: Record<string, string> = {
   '/painel': '/previa', '/vender': '/previa/vender', '/produtos': '/previa/produtos', '/caixa': '/previa/caixa',
-  '/vendas': '/previa/vendas', '/calculadora': '/previa/calculadora', '/planos': '/previa/planos',
+  '/vendas': '/previa/vendas', '/vendas/historico': '/previa/vendas/historico', '/calculadora': '/previa/calculadora', '/planos': '/previa/planos',
   '/produtos/importar': '/previa/importar', '/vitrine': '/previa/vitrine', '/pedidos': '/previa/pedidos', '/repor': '/previa/repor', '/repor?v=parado': '/previa/repor?v=parado', '/clientes': '/previa/clientes', '/fornecedores': '/previa/fornecedores', '/vendas/importar': '/previa/importar-vendas', '/integracoes': '/previa/integracoes', '/ajuda': '/previa/ajuda','/atendente': '/previa/atendente', '/produtos/novo': '/previa/produtos', '/produtos?filtro=baixo': '/previa/produtos', '/conta': '/previa/planos',
 }
 const rota = (href: string, previa?: boolean) => (previa ? PREVIA[href] ?? '/previa' : href)

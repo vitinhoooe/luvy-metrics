@@ -19,10 +19,10 @@ export function LadoConta() {
         <>
           <div className="lv-conta-titulo">
             <h2>
-              Vendeu no balcão.
-              <span>A vitrine já sabe.</span>
+              O estoque que
+              <span>se atualiza sozinho.</span>
             </h2>
-            <p>Um estoque só para a loja física e a online. Experimente: venda um produto e veja a vitrine atualizar.</p>
+            <p>Vendeu na loja, sai do seu site na hora. Toque em “Vender” e veja.</p>
           </div>
           <LojaAoVivo />
           <p className="lv-demo-nota">Loja de exemplo, com produtos e valores fictícios.</p>
@@ -34,10 +34,10 @@ export function LadoConta() {
             <span className="lv-chao-grade" aria-hidden />
           </div>
           <div className="lv-conta-titulo centro">
-            <h2>Estoque, balcão, vitrine e pedidos da sua loja num controle só.</h2>
+            <h2>Estoque, vendas, vitrine e pedidos da sua loja num controle só.</h2>
           </div>
           <ul className="lv-conta-recursos" aria-label="O que tem no LuvyMetrics">
-            <li>Estoque</li><li>Balcão</li><li>Site próprio</li><li>Pedidos</li><li>Atendente IA</li><li>Lucro real</li>
+            <li>Estoque</li><li>PDV</li><li>Site próprio</li><li>Pedidos</li><li>Atendente IA</li><li>Lucro real</li>
           </ul>
         </>
       )}

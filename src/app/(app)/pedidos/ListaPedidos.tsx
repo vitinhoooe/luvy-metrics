@@ -161,7 +161,8 @@ export function ListaPedidos({ pedidos, acao, acaoMassa, rastreiosMassa, podeEdi
               )}
 
               <footer>
-                <a className="lv-btn lv-btn-zap pq" href={linkWhatsApp(p.cliente_whatsapp, texto)} target="_blank" rel="noopener noreferrer">
+                <a className="lv-btn lv-btn-zap pq" href={linkWhatsApp(p.cliente_whatsapp, texto)} target="_blank" rel="noopener noreferrer"
+                  title="Abre o WhatsApp deste aparelho já na conversa com a cliente, com a mensagem pronta. É só enviar.">
                   Avisar cliente: “{st.cliente}”
                 </a>
                 {podeEditar && p.status !== 'cancelado' && p.status !== 'entregue' && (

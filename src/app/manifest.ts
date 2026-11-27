@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'LuvyMetrics',
     short_name: 'Luvy',
-    description: 'Estoque, balcão, vitrine e pedidos da sua loja num controle só.',
+    description: 'Estoque, vendas, vitrine e pedidos da sua loja num controle só.',
     start_url: '/painel',
     scope: '/',
     display: 'standalone',

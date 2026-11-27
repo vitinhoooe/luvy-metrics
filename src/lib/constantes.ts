@@ -16,10 +16,10 @@ export type FormaPagamento = (typeof FORMAS_PAGAMENTO)[number]['id']
 
 // onde a venda aconteceu (o PDV registra balcão, WhatsApp e Instagram; vitrine e histórico entram sozinhos)
 export const CANAIS_PDV = [
-  { id: 'balcao', nome: 'Balcão' },
+  { id: 'balcao', nome: 'Loja física' },
   { id: 'whatsapp', nome: 'WhatsApp' },
   { id: 'instagram', nome: 'Instagram' },
 ] as const
 export const NOME_CANAL: Record<string, string> = {
-  balcao: 'Balcão', vitrine: 'Vitrine', ia: 'Atendente IA', manual: 'Manual', whatsapp: 'WhatsApp', instagram: 'Instagram', historico: 'Histórico',
+  balcao: 'Loja física', vitrine: 'Vitrine', ia: 'Atendente IA', manual: 'Manual', whatsapp: 'WhatsApp', instagram: 'Instagram', historico: 'Histórico',
 }

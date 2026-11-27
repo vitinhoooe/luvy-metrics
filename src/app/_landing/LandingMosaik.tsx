@@ -5,6 +5,12 @@ import VideoReal from './VideoReal'
 import './mosaik.css'
 
 const SIGNUP_URL = '/criar-conta'
+// links de pagamento da Stripe (aparecem só quando configurados): quem já decidiu assina direto
+const ASSINAR: Record<string, string | undefined> = {
+  Starter: process.env.NEXT_PUBLIC_STRIPE_LINK_STARTER,
+  Pro: process.env.NEXT_PUBLIC_STRIPE_LINK_PRO,
+  Business: process.env.NEXT_PUBLIC_STRIPE_LINK_BUSINESS,
+}
 // WhatsApp e Instagram de suporte: aparecem só quando configurados (variáveis de ambiente)
 const WPP = (process.env.NEXT_PUBLIC_WPP_SUPORTE ?? '').replace(/\D/g, '')
 const WHATSAPP = WPP ? `https://wa.me/${WPP.startsWith('55') ? WPP : '55' + WPP}` : null
@@ -26,6 +32,15 @@ const P: Record<string, React.ReactNode> = {
   cadeado: <><rect x="5" y="11" width="14" height="10" rx="2.5" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>,
   insta: <><rect x="4" y="4" width="16" height="16" rx="5" /><circle cx="12" cy="12" r="3.6" /><path d="M16.8 7.2h.01" /></>,
   chat: <><path d="M4 12a8 8 0 1 1 3.3 6.5L4 20l1.4-3.4A8 8 0 0 1 4 12z" /></>,
+  caixa: <><path d="M4 8l8-4 8 4v8l-8 4-8-4z" /><path d="M4 8l8 4 8-4M12 12v8" /></>,
+  loja: <><path d="M4 9l1.5-5h13L20 9" /><path d="M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9" /><path d="M5.5 11.5V20h13v-8.5" /></>,
+  cartao: <><rect x="3" y="6" width="18" height="13" rx="2.5" /><path d="M3 10.5h18M7 15h4" /></>,
+  entrega: <><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7" /><circle cx="7" cy="17.5" r="1.8" /><circle cx="17.5" cy="17.5" r="1.8" /></>,
+  grafico: <><path d="M4 20V4M4 20h16" /><rect x="7.5" y="11" width="3" height="6" rx=".8" /><rect x="12.5" y="7" width="3" height="10" rx=".8" /><rect x="17" y="13" width="2.5" height="4" rx=".8" /></>,
+  planilha: <><rect x="4" y="3" width="16" height="18" rx="2.5" /><path d="M4 9h16M4 15h16M10 3v18" /></>,
+  play: <><circle cx="12" cy="12" r="9" /><path d="M10 8.5v7l6-3.5z" /></>,
+  relogio: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>,
+  pessoas: <><circle cx="9" cy="9" r="3.2" /><path d="M3.5 19a5.5 5.5 0 0 1 11 0" /><path d="M15.5 6.2a3 3 0 0 1 0 5.6M17.5 19a5.5 5.5 0 0 0-2.4-4.5" /></>,
 }
 const I = ({ n, s = 20 }: { n: string; s?: number }) => (
   <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{P[n]}</svg>
@@ -86,44 +101,47 @@ function BtnVidro({ href, children }: { href: string; children: React.ReactNode 
 // as tarefas que o Luvy tira do dia da lojista (o que ela para de fazer, sem prometer horas)
 const TAREFAS: [string, string][] = [
   ['Conferir Pix pedido por pedido', 'Com o Mercado Pago, o pedido vira “pago” sozinho. Sem ele, o extrato confirma todos de uma vez.'],
-  ['Vender no site o que já acabou no balcão', 'Estoque único: vendeu na loja, some do site na mesma hora.'],
+  ['Vender no site o que já acabou na loja', 'Estoque único: vendeu na loja, some do site na mesma hora.'],
   ['Perder a cliente que chamou às 23h', 'A atendente virtual responde de madrugada, só com o que tem em estoque.'],
   ['Contar no olho o que repor', 'A lista de compras sai pronta, separada por fornecedor.'],
   ['Mandar o status do pedido um por um', 'Um toque avisa a cliente no WhatsApp. Rastreio colado em lote.'],
-  ['Fechar o caixa na calculadora', 'O fechamento mostra na hora se sobrou ou faltou.'],
+  ['Adivinhar o que vende mais no fim do ano', 'O histórico mostra o que saiu em cada época, e os dias e horários de pico.'],
 ]
 // telas reais do app (dados de exemplo)
 const TELAS: [string, string, string][] = [
   ['hoje', 'Hoje', 'Quanto vendeu, quanto lucrou e o que precisa de você.'],
-  ['vender', 'Balcão', 'Toca no produto, escolhe o Pix, pronto. O estoque baixa na hora.'],
+  ['vender', 'Venda na loja', 'Toca no produto, escolhe o Pix, pronto. O estoque baixa na hora.'],
   ['pedidos', 'Pedidos do site', 'Do Pix à entrega, com prazo de cada etapa e aviso para a cliente.'],
   ['repor', 'Estoque inteligente', 'O que comprar e o que pôr em promoção, pela sua venda real.'],
+  ['historico', 'Histórico de vendas', 'Semana, mês e ano comparados, os dias e horários que mais vendem e o que sai em cada época.'],
+  ['loja', 'Sua vitrine online', 'Seu logo, sua cor, fotos dos produtos e frete para todo o Brasil.'],
 ]
 const PASSOS = [
   ['01', 'Importe sua planilha', 'Seu estoque entra em minutos. A IA entende suas colunas.'],
-  ['02', 'Venda no balcão e no site', 'Um estoque só. Esgotou num lugar, sai de todos.'],
+  ['02', 'Venda na loja e no site', 'Um estoque só. Esgotou num lugar, sai de todos.'],
   ['03', 'Veja o lucro de cada venda', 'Preço menos o custo do produto, no dia em que a venda acontece.'],
-  ['04', 'Reponha o que gira', 'Alerta de estoque baixo antes de faltar.'],
+  ['04', 'Reponha o que mais vende', 'O histórico mostra o que sai em cada época. O alerta avisa antes de faltar.'],
 ]
 
 const ANTES_DEPOIS: [string, string, string][] = [
   ['Seu tempo', 'Pulando entre planilha, caderno, calculadora e WhatsApp o dia todo', 'Tudo numa tela só: o Luvy faz a conta e te avisa'],
   ['Receber do site', 'Comprovante no WhatsApp e conferência no banco, um por um', 'Pix ou cartão pelo Mercado Pago, confirmado sozinho e direto na sua conta'],
-  ['Vender o que não tem', 'Vende no site o que já saiu no balcão', 'Estoque único: esgotou, sai de todo lugar'],
+  ['Vender o que não tem', 'Vende no site o que já saiu na loja', 'Estoque único: esgotou, sai de todo lugar'],
   ['O preço de venda', 'Copiado do concorrente', 'Calculado com custo, frete, taxa do canal e a sua margem'],
   ['O lucro de verdade', 'Você só descobre no fim do mês, se descobrir', 'Lucro de cada venda, no dia em que ela acontece'],
   ['O seu site', 'Pagar webdesigner ou depender só de marketplace', 'Site pronto, sem comissão, com atendente IA'],
+  ['O que mais vende', 'Na memória e no achismo', 'Dias, horários e épocas que mais vendem, mês a mês'],
   ['O caixa do dia', 'Conta de cabeça e diferença na gaveta', 'Fechamento que mostra se sobrou ou faltou'],
 ]
 
 const PLANOS = [
   {
     nome: 'Starter', para: 'Para controlar estoque, caixa e preço da loja.', preco: '97', periodo: '/mês', dia: 'R$ 3,23', nota: 'Cobrado por mês, sem fidelidade.',
-    cta: 'Testar o Starter', itens: ['Estoque e catálogo sem limite de produtos', 'Balcão (PDV) e caixa do dia', 'Importação de planilha com IA', 'Calculadora de preço por canal (balcão, maquininha, site e marketplaces)', 'Lucro real de cada venda'],
+    cta: 'Testar o Starter', itens: ['Estoque e catálogo sem limite de produtos', 'PDV da loja e caixa do dia', 'Importação de planilha com IA', 'Calculadora de preço por canal (loja, maquininha, site e marketplaces)', 'Lucro real de cada venda', 'Histórico de vendas: mês a mês, dias e horários de pico'],
     sem: 'Sem site próprio e sem atendente IA', destaque: false, selo: '',
   },
   {
-    nome: 'Pro', para: 'Para vender no balcão e na internet sem perder o controle.', preco: '197', depois: '297', periodo: '/mês', dia: 'R$ 6,57',
+    nome: 'Pro', para: 'Para vender na loja e na internet sem perder o controle.', preco: '197', depois: '297', periodo: '/mês', dia: 'R$ 6,57',
     nota: 'Preço de lançamento garantido por 12 meses. Sem fidelidade.',
     cta: 'Testar o Pro grátis', itens: ['Tudo do Starter', 'Seu site próprio com logo, fotos e frete para todo o Brasil, sem comissão por venda', 'Atendente IA 24h que só oferece o que tem em estoque', 'Pix e cartão pelo Mercado Pago da sua conta, com o pedido confirmado sozinho', 'Estoque inteligente: o que repor e o que pôr em promoção', 'Clientes e fornecedores'],
     sem: '', destaque: true, selo: 'Preço de lançamento',
@@ -135,31 +153,38 @@ const PLANOS = [
   },
 ]
 
-// tudo que o Luvy entrega hoje (só o que já funciona)
-const ENTREGAS: { icone: string; t: string; x: string; pronto: boolean }[] = [
-  { icone: 'tendencia', t: 'Estoque único', x: 'Um cadastro para balcão e catálogo. Vendeu, baixou na hora. Seu site entra no mesmo estoque.', pronto: true },
-  { icone: 'calc', t: 'Lucro real de cada venda', x: 'Preço menos o custo do produto. Você vê o lucro do dia, não só o faturamento.', pronto: true },
-  { icone: 'comparar', t: 'Preço certo em cada canal', x: 'A calculadora soma custo, frete, imposto e a taxa do balcão, da maquininha, do site, do Mercado Livre ou da Shopee.', pronto: true },
-  { icone: 'busca', t: 'Sua planilha em minutos', x: 'Arraste o Excel. A IA entende as colunas e você confere antes de importar.', pronto: true },
-  { icone: 'sino', t: 'Alerta antes de faltar', x: 'Estoque baixo e produto esgotado aparecem assim que acontecem.', pronto: true },
-  { icone: 'cadeado', t: 'Caixa que fecha', x: 'Abre com o troco, mostra quanto deve ter na gaveta e se sobrou ou faltou.', pronto: true },
-  { icone: 'pino', t: 'Seu site próprio', x: 'Sua loja online com seu logo, sua cor e fotos dos produtos, com aviso de maioridade. Frete por região para todo o Brasil e sem comissão por venda.', pronto: true },
-  { icone: 'chat', t: 'Atendente IA 24h', x: 'Responde suas clientes de madrugada, só oferece o que tem em estoque e coloca na sacola.', pronto: true },
-  { icone: 'sino', t: 'Pix e cartão no seu site', x: 'Conecte o seu Mercado Pago: a cliente paga com Pix ou cartão, o dinheiro cai na sua conta e o pedido vira “pago” sozinho.', pronto: true },
-  { icone: 'sino', t: 'Pedidos até a entrega', x: 'Aviso com som a cada pedido, prazos com alerta de atraso e rastreio colado de uma vez.', pronto: true },
-  { icone: 'tendencia', t: 'O que repor', x: 'Quanto comprar de cada produto antes de acabar, pela sua venda real. Lista pronta para o fornecedor.', pronto: true },
-  { icone: 'calc', t: 'Dinheiro parado vira promoção', x: 'Veja o que está encalhado e coloque em promoção na vitrine com um clique.', pronto: true },
-  { icone: 'busca', t: 'Fornecedores do nicho', x: 'Contatos oficiais de distribuidoras e fabricantes, e os seus fornecedores com prazo e pedido mínimo.', pronto: true },
-
+// tudo que o Luvy entrega hoje (só o que já funciona), agrupado pelo que a lojista faz no dia
+const GRUPOS: { g: string; itens: { icone: string; t: string; x: string }[] }[] = [
+  { g: 'Vender e atender', itens: [
+    { icone: 'caixa', t: 'Estoque único', x: 'Um cadastro só para a loja física e o site. Vendeu, baixou na hora nos dois.' },
+    { icone: 'loja', t: 'Seu site próprio', x: 'Sua loja online com seu logo, sua cor e fotos dos produtos, com aviso de maioridade. Frete por região para todo o Brasil e sem comissão por venda.' },
+    { icone: 'cartao', t: 'Pix e cartão no seu site', x: 'Conecte o seu Mercado Pago: a cliente paga com Pix ou cartão, o dinheiro cai na sua conta e o pedido vira “pago” sozinho.' },
+    { icone: 'chat', t: 'Atendente IA 24h', x: 'Responde suas clientes de madrugada, só oferece o que tem em estoque e coloca na sacola.' },
+    { icone: 'entrega', t: 'Pedidos até a entrega', x: 'Aviso com som a cada pedido, prazos com alerta de atraso e rastreio colado de uma vez.' },
+    { icone: 'cadeado', t: 'Caixa que fecha', x: 'Abre com o troco, mostra quanto deve ter na gaveta e se sobrou ou faltou.' },
+  ] },
+  { g: 'Controlar e repor', itens: [
+    { icone: 'calc', t: 'Lucro real de cada venda', x: 'Preço menos o custo do produto. Você vê o lucro do dia, não só o faturamento.' },
+    { icone: 'comparar', t: 'Preço certo em cada canal', x: 'A calculadora soma custo, frete, imposto e a taxa da maquininha, do site, do Mercado Livre ou da Shopee.' },
+    { icone: 'sino', t: 'Alerta antes de faltar', x: 'Estoque baixo e produto esgotado aparecem assim que acontecem.' },
+    { icone: 'tendencia', t: 'O que repor', x: 'Quanto comprar de cada produto antes de acabar, pela sua venda real. Lista pronta para o fornecedor.' },
+    { icone: 'relogio', t: 'Dinheiro parado vira promoção', x: 'Veja o que está encalhado e coloque em promoção na vitrine com um clique.' },
+    { icone: 'pessoas', t: 'Fornecedores do nicho', x: 'Contatos oficiais de distribuidoras e fabricantes, e os seus fornecedores com prazo e pedido mínimo.' },
+  ] },
+  { g: 'Entender e começar', itens: [
+    { icone: 'grafico', t: 'Histórico de vendas', x: 'Hoje, semana, mês e ano comparados com o período anterior, os dias e horários de pico e o que vende mais em cada época do ano.' },
+    { icone: 'planilha', t: 'Sua planilha em minutos', x: 'Arraste o Excel. A IA entende as colunas e você confere antes de importar.' },
+    { icone: 'play', t: 'Tutoriais em vídeo', x: 'Central de Ajuda dentro do app, com passo a passo e vídeo de cada tela. Sem depender de ninguém para configurar.' },
+  ] },
 ]
 
 const FAQ = [
-  ['Vendo mais pela internet. Serve pra mim?', 'Se você vende pelo seu site, pelo WhatsApp ou pelo Instagram, serve desde o primeiro dia: o site próprio do Luvy usa o mesmo estoque do balcão, e o link vai na bio e no status. Se a maior parte das suas vendas vem do Mercado Livre ou de outra plataforma, o Luvy não puxa esses pedidos sozinho: dá para importar por planilha.'],
+  ['Vendo mais pela internet. Serve pra mim?', 'Se você vende pelo seu site, pelo WhatsApp ou pelo Instagram, serve desde o primeiro dia: o site próprio do Luvy usa o mesmo estoque da sua loja física, e o link vai na bio e no status. Se a maior parte das suas vendas vem do Mercado Livre ou de outra plataforma, o Luvy não puxa esses pedidos sozinho: dá para importar por planilha.'],
   ['Como recebo o dinheiro das vendas do site?', 'Direto na sua conta. Conectando o seu Mercado Pago, a cliente paga com Pix ou cartão e o pedido vira “pago” sozinho. Ou pela sua chave Pix, conferida pelo extrato. O LuvyMetrics não segura o seu dinheiro e não cobra taxa por venda. As taxas do Mercado Pago são as do seu contrato com eles.'],
-  ['Vocês fazem o site da minha loja?', 'Sim. No Pro, sua loja online fica pronta usando o mesmo estoque do balcão: com seu logo, sua cor e as fotos dos produtos, aviso de maioridade, frete para todo o Brasil e Pix ou cartão pelo Mercado Pago, sem comissão por venda. No Business, a gente monta com você e cadastra seus produtos.'],
+  ['Vocês fazem o site da minha loja?', 'Sim. No Pro, sua loja online fica pronta usando o mesmo estoque da loja física: com seu logo, sua cor e as fotos dos produtos, aviso de maioridade, frete para todo o Brasil e Pix ou cartão pelo Mercado Pago, sem comissão por venda. Você mesma deixa tudo pronto em 6 passos, com tutorial em vídeo. No Business, a gente monta com você e cadastra seus produtos.'],
   ['Como funciona a atendente IA?', 'Ela conversa com suas clientes na vitrine, 24 horas. Só fala dos produtos que você tem em estoque, ajuda a escolher, coloca na sacola e passa para você no WhatsApp quando é troca, reclamação ou pedido já feito. Ela se apresenta como atendente virtual, nunca como pessoa.'],
   ['Quanto vou vender a mais?', 'Depende da sua loja, e a gente não promete número. O que entregamos é controle: você vai saber todo dia o que vendeu, quanto lucrou, o que está acabando e o que está parado.'],
-  ['Não manjo de tecnologia. Vou conseguir usar?', 'Se você usa o WhatsApp, usa o LuvyMetrics. Arraste sua planilha e o estoque entra sozinho. Vender no balcão é tocar no produto e finalizar.'],
+  ['Não manjo de tecnologia. Vou conseguir usar?', 'Se você usa o WhatsApp, usa o LuvyMetrics. Arraste sua planilha e o estoque entra sozinho. Vender na loja é tocar no produto e finalizar. E dentro do app tem a Central de Ajuda, com passo a passo e vídeo de cada tela.'],
   ['Quanto tempo leva para começar?', 'Se você já tem planilha de estoque, dá para começar no mesmo dia: arraste o arquivo, confira as colunas e pronto. Dá também para importar as vendas antigas, para o “O que repor” funcionar desde o primeiro dia.'],
   ['Já uso planilha. Qual a diferença?', 'A planilha não baixa o estoque quando você vende, não calcula a taxa de cada canal e não avisa quando algo está acabando. O LuvyMetrics faz tudo isso, e você importa a sua planilha no primeiro dia.'],
   ['Por que o Pro está R$ 197?', 'É o preço de lançamento para quem entra agora. Quem assina no lançamento paga R$ 197 por 12 meses, mesmo que o preço suba depois para R$ 297.'],
@@ -203,6 +228,13 @@ function CalcTempo() {
     </div>
   )
 }
+
+// capítulos do tour (segundos no vídeo)
+const CAPITULOS: [string, number][] = [
+  ['Painel do dia', 4], ['Venda na loja', 12.5], ['Vitrine online', 21], ['Produtos', 29.5], ['Pedidos do site', 35.5],
+  ['Estoque inteligente', 44], ['Histórico de vendas', 52.5], ['Atendente IA', 66], ['Primeiro dia', 72],
+]
+const irPara = (t: number) => window.dispatchEvent(new CustomEvent('luvy-video-play', { detail: { t } }))
 
 const tocarVideo = (e: React.MouseEvent) => {
   e.preventDefault()
@@ -328,18 +360,21 @@ export default function LandingMosaik() {
         </nav>
 
         <div className="mk-hero-copy">
-          <p className="mk-hero-tag reveal" style={d(0)}>Para lojas de bem-estar íntimo que vendem no balcão e na internet</p>
+          <p className="mk-hero-tag reveal" style={d(0)}>Para lojas de bem-estar íntimo que vendem na loja e na internet</p>
           <h1 className="reveal" style={d(60)}>
             <span>Menos tempo na planilha.</span>
             <strong>Mais tempo vendendo.</strong>
           </h1>
           <p className="mk-hero-sub reveal" style={d(150)}>
-            Seu site próprio vende 24 horas com a atendente virtual. O Pix e o cartão caem direto na sua conta pelo Mercado Pago, e o pedido vira “pago” sozinho. Vendeu no balcão, some do site na hora. Sem comissão por venda.
+            Seu site próprio vende 24 horas com a atendente virtual. O dinheiro do Pix e do cartão cai direto na sua conta pelo Mercado Pago, e o pedido vira “pago” sozinho. Vendeu na loja, some do site na hora. Sem comissão por venda.
           </p>
           <div className="mk-hero-btns reveal" style={d(250)}>
             <BtnClaro href={SIGNUP_URL}>Testar 7 dias grátis</BtnClaro>
             <a href="#video" className="mk-btn-glass glass mk-btn-video" onClick={tocarVideo}><i aria-hidden>▶</i> Ver por dentro</a>
           </div>
+          <ul className="mk-hero-chips reveal" style={d(320)} aria-label="O que vem no LuvyMetrics">
+            {['PDV da loja', 'Vitrine online', 'Pix e cartão', 'Estoque inteligente', 'Histórico de vendas', 'Atendente IA'].map((c) => <li key={c}>{c}</li>)}
+          </ul>
         </div>
 
         <div className="mk-stage" ref={metal} aria-hidden><MarcaMetal /></div>
@@ -353,8 +388,14 @@ export default function LandingMosaik() {
       {/* VÍDEO */}
       <section className="mk-video mk-sec">
         <span className="mk-label reveal">Por dentro</span>
-        <h2 className="reveal" style={d(100)}><span>Telas reais do app.</span> <strong>Em 44 segundos.</strong></h2>
+        <h2 className="reveal" style={d(100)}><span>Um tour completo pelo app.</span> <strong>Em menos de um minuto e meio.</strong></h2>
         <div className="mk-video-box reveal" style={d(200)}><VideoReal /></div>
+        <div className="mk-capitulos reveal" style={d(260)} aria-label="Capítulos do vídeo">
+          <span>Pule para:</span>
+          {CAPITULOS.map(([nome, t], i) => (
+            <button key={nome} type="button" onClick={() => irPara(t)}><b>{String(i + 1).padStart(2, '0')}</b>{nome}</button>
+          ))}
+        </div>
       </section>
 
       {/* SEU TEMPO */}
@@ -377,15 +418,20 @@ export default function LandingMosaik() {
       <section className="mk-tudo mk-sec" id="tudo">
         <span className="mk-label reveal">O que vem no LuvyMetrics</span>
         <h2 className="reveal" style={d(100)}><span>Sua loja inteira,</span> <strong>num controle só.</strong></h2>
-        <div className="mk-tudo-grade">
-          {ENTREGAS.map((e, i) => (
-            <article key={e.t} className="mk-tudo-item glass reveal" style={d(80 + (i % 3) * 80)}>
-              <span className="mk-tudo-ico"><I n={e.icone} s={18} /></span>
-              <h3>{e.t}{!e.pronto && <em>em breve</em>}</h3>
-              <p>{e.x}</p>
-            </article>
-          ))}
-        </div>
+        {GRUPOS.map((gr) => (
+          <div key={gr.g} className="mk-tudo-grupo">
+            <h3 className="mk-tudo-g reveal"><span>{gr.g}</span><small>{gr.itens.length} recursos</small></h3>
+            <div className="mk-tudo-grade">
+              {gr.itens.map((e, i) => (
+                <article key={e.t} className="mk-tudo-item glass reveal" style={d(80 + (i % 3) * 80)}>
+                  <span className="mk-tudo-ico"><I n={e.icone} s={18} /></span>
+                  <h4>{e.t}</h4>
+                  <p>{e.x}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        ))}
       </section>
 
       {/* TELAS REAIS */}
@@ -439,8 +485,8 @@ export default function LandingMosaik() {
         <h2 className="reveal" style={d(100)}><span>Escolha o plano.</span> <strong>Teste 7 dias antes de pagar.</strong></h2>
         <div className="mk-dia reveal" style={d(150)}>
           <strong className="grad">R$ 6,57 por dia.</strong>
-          <p>É o que custa o Pro para largar a planilha, o caderno e a conferência de Pix um por um. <b>Balcão, site próprio, Pix e cartão pelo Mercado Pago, estoque inteligente, clientes, fornecedores e atendente IA</b> num lugar só.</p>
-          <p className="mk-dia-conta">Faça a conta: se ele salvar <b>2 vendas no mês</b> que você perderia por demora para responder ou por estoque errado, o Pro já se pagou. O resultado depende da sua loja.</p>
+          <p>É o que custa o Pro para largar a planilha, o caderno e a conferência de Pix um por um. <b>PDV da loja, site próprio, Pix e cartão pelo Mercado Pago, estoque inteligente, clientes, fornecedores e atendente IA</b> num lugar só.</p>
+          <p className="mk-dia-conta">Faça a conta: se o lucro de uma venda sua é R$ 50, <b>4 vendas no mês</b> que você deixaria de perder por demora para responder ou por estoque errado já pagam o Pro. O resultado depende da sua loja.</p>
         </div>
         <div className="mk-planos">
           {PLANOS.map((p, i) => (
@@ -457,6 +503,7 @@ export default function LandingMosaik() {
               <a className={p.destaque ? 'mk-btn-light mk-plano-cta' : 'mk-btn-glass glass mk-plano-cta'} href={SIGNUP_URL}>
                 <span>{p.cta}</span>{p.destaque && <i><I n="seta" s={16} /></i>}
               </a>
+              {ASSINAR[p.nome] && <a className="mk-plano-assinar" href={ASSINAR[p.nome]}>ou assinar agora com cartão</a>}
               <ul>
                 {p.itens.map(it => <li key={it}><I n="tendencia" s={15} />{it.replace(/^~/, '')}{it.startsWith('~') && <em className="mk-breve">em breve</em>}</li>)}
                 {p.sem && <li className="sem">{p.sem}</li>}
@@ -476,7 +523,7 @@ export default function LandingMosaik() {
       {/* OBJEÇÕES */}
       <section className="mk-faq mk-sec" id="duvidas">
         <span className="mk-label reveal">Dúvidas</span>
-        <h2 className="reveal" style={d(100)}><span>Antes de testar,</span> <strong>você deve estar pensando.</strong></h2>
+        <h2 className="reveal" style={d(100)}><span>Antes de testar,</span> <strong>tire suas dúvidas.</strong></h2>
         <div className="mk-faq-list reveal" style={d(200)}>
           {FAQ.map(([p, r]) => (
             <details key={p}><summary>{p}<i aria-hidden /></summary><p>{r}</p></details>
@@ -487,10 +534,10 @@ export default function LandingMosaik() {
       {/* MANIFESTO */}
       <section className="mk-why mk-sec" ref={why}>
         <div className="mk-why-txt">
-          <h2 className="mk-shine reveal"><span data-t="Venda em todo lugar.">Venda em todo lugar.</span><span data-t="Controle num só." className="g">Controle num só.</span></h2>
-          <p className="reveal" style={d(150)}>Quem vende no balcão, no site e no WhatsApp não tem tempo a perder com planilha. Precisa de um estoque só, do Pix conferido e do lucro de verdade no fim do dia.</p>
+          <h2 className="mk-shine reveal"><span data-t="Venda em todo lugar.">Venda em todo lugar.</span><span data-t="Controle de um lugar só." className="g">Controle de um lugar só.</span></h2>
+          <p className="reveal" style={d(150)}>Quem vende na loja, no site e no WhatsApp não tem tempo a perder com planilha. Precisa de um estoque só, do Pix conferido e do lucro de verdade no fim do dia.</p>
           <div className="mk-princ reveal" style={d(250)}>
-            <div><I n="pino" /><h4>Todos os canais</h4><p>Balcão, site, WhatsApp e Instagram.</p></div>
+            <div><I n="pino" /><h4>Todos os canais</h4><p>Loja física, site, WhatsApp e Instagram.</p></div>
             <div><I n="calc" /><h4>Com todas as taxas</h4><p>Preço que fecha a conta.</p></div>
             <div><I n="cadeado" /><h4>Privado</h4><p>Ninguém vê os números da sua loja.</p></div>
           </div>

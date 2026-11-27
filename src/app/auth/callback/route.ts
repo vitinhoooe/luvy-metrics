@@ -13,5 +13,13 @@ export async function GET(request: NextRequest) {
     const { error } = await supabase.auth.exchangeCodeForSession(code)
     if (!error) return NextResponse.redirect(new URL(next, url.origin))
   }
+  // convite (compra pela Stripe) e links com token_hash no modelo de e-mail do Supabase
+  const tokenHash = url.searchParams.get('token_hash')
+  const tipo = url.searchParams.get('type')
+  if (tokenHash && (tipo === 'invite' || tipo === 'recovery' || tipo === 'signup' || tipo === 'email' || tipo === 'magiclink')) {
+    const supabase = await createClient()
+    const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: tipo })
+    if (!error) return NextResponse.redirect(new URL(next, url.origin))
+  }
   return NextResponse.redirect(new URL('/entrar?erro=link', url.origin))
 }

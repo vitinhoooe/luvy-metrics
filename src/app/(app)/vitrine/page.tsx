@@ -17,7 +17,7 @@ export default async function PaginaVitrine() {
   if (!liberada) {
     return (
       <>
-        <div className="lv-top"><div><h1>Vitrine online</h1><p>Sua loja na internet, ligada ao mesmo estoque do balcão.</p></div></div>
+        <div className="lv-top"><div><h1>Vitrine online</h1><p>Sua loja na internet, ligada ao mesmo estoque da loja física.</p></div></div>
         <div className="lv-card" style={{ maxWidth: 620 }}>
           <p style={{ marginBottom: 14 }}>A vitrine faz parte do plano <strong>Pro</strong>: site próprio sem comissão, pedidos com Pix direto na sua conta e estoque atualizado sozinho.</p>
           <Link href="/planos" className="lv-btn">Ver o plano Pro</Link>

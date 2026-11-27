@@ -31,7 +31,7 @@ export const GUIAS: Guia[] = [
       { titulo: 'Traga seus produtos', texto: 'Suba a planilha que você já usa (Excel ou CSV). A IA entende as colunas e você confere antes de gravar. Veja o tutorial “Importar sua planilha”.' },
       { titulo: 'Deixe a vitrine com a cara da loja', texto: 'Logo, capa, cor e fotos dos produtos. Veja “Deixar a vitrine com a cara da loja”.' },
       { titulo: 'Escolha como receber', texto: 'Conecte o seu Mercado Pago (Pix e cartão, pedido confirmado sozinho) ou use a sua chave Pix. Veja “Conectar o Mercado Pago”.' },
-      { titulo: 'Ligue a vitrine e mande o link', texto: 'Em Vitrine online, ligue “Vitrine no ar” e use os botões de compartilhar: WhatsApp, bio do Instagram e QR Code para o balcão.' },
+      { titulo: 'Ligue a vitrine e mande o link', texto: 'Em Vitrine online, ligue “Vitrine no ar” e use os botões de compartilhar: WhatsApp, bio do Instagram e QR Code para a loja.' },
     ],
   },
   {
@@ -94,11 +94,11 @@ export const GUIAS: Guia[] = [
   },
   {
     slug: 'compartilhar-link', grupo: 'vitrine', tempo: '2 min', titulo: 'Divulgar o link da sua loja',
-    resumo: 'WhatsApp, bio do Instagram e QR Code impresso no balcão.',
+    resumo: 'WhatsApp, bio do Instagram e QR Code impresso na loja.',
     tela: { href: '/vitrine', nome: 'Abrir Vitrine online' },
     passos: [
       { titulo: 'Copie ou mande o link', texto: 'No topo de Vitrine online: “Copiar link”, “Mandar no WhatsApp” (com mensagem pronta) e “Texto para a bio”.', img: '/ajuda/compartilhar.webp' },
-      { titulo: 'Imprima o QR Code', texto: 'Toque em “Baixar QR para o balcão” e imprima. A cliente aponta a câmera e abre a sua loja online.' },
+      { titulo: 'Imprima o QR Code', texto: 'Toque em “Baixar QR para a loja” e imprima. A cliente aponta a câmera e abre a sua loja online.' },
       { titulo: 'Use no dia a dia', texto: 'Link na bio, no status do WhatsApp e na resposta de quem pergunta “tem esse?”. Quem abrir vê os produtos e faz o pedido sozinha.' },
     ],
   },
@@ -113,12 +113,12 @@ export const GUIAS: Guia[] = [
     ],
   },
   {
-    slug: 'balcao-caixa', grupo: 'vender', tempo: '3 min', titulo: 'Vender no balcão e fechar o caixa',
+    slug: 'balcao-caixa', grupo: 'vender', tempo: '3 min', titulo: 'Vender na loja e fechar o caixa',
     resumo: 'Cada venda baixa o estoque na hora, também no site.',
-    tela: { href: '/vender', nome: 'Abrir o Balcão' },
+    tela: { href: '/vender', nome: 'Abrir o PDV' },
     passos: [
       { titulo: 'Toque nos produtos', texto: 'Em Vender, toque no produto ou passe o leitor de código de barras. Ajuste a quantidade na venda atual.', img: '/ajuda/vender.webp' },
-      { titulo: 'Diga onde vendeu e como pagou', texto: 'Escolha Balcão, WhatsApp ou Instagram e a forma de pagamento (Pix, dinheiro, débito, crédito). Finalize.' },
+      { titulo: 'Diga onde vendeu e como pagou', texto: 'Escolha Loja física, WhatsApp ou Instagram e a forma de pagamento (Pix, dinheiro, débito, crédito). Finalize.' },
       { titulo: 'Feche o caixa no fim do dia', texto: 'Em Caixa, informe quanto tem de dinheiro na gaveta. O Luvy mostra na hora se sobrou ou faltou.', img: '/ajuda/caixa.webp' },
     ],
   },

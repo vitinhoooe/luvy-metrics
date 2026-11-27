@@ -6,7 +6,7 @@ const sora = Sora({ subsets: ['latin'], weight: ['400', '500', '600', '700'], va
 
 export const metadata: Metadata = {
   title: { default: 'LuvyMetrics', template: '%s · LuvyMetrics' },
-  description: 'Estoque, balcão e loja online da sua loja de bem-estar íntimo num controle só.',
+  description: 'Estoque, vendas e loja online da sua loja de bem-estar íntimo num controle só.',
   icons: { apple: '/apple-icone.png' },
   appleWebApp: { capable: true, title: 'Luvy', statusBarStyle: 'black-translucent' },
 }

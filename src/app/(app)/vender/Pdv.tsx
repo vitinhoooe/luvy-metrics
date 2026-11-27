@@ -91,7 +91,7 @@ export function Pdv({ produtos, caixaAberto, podeEditar, simular }: { produtos: 
     return (
       <div className="lv-card lv-vazio">
         <h3>Cadastre produtos para vender</h3>
-        <p>O balcão usa o mesmo estoque do catálogo.</p>
+        <p>A loja física usa o mesmo estoque do site.</p>
         <div className="lv-acoes"><Link href="/produtos/importar" className="lv-btn">Importar planilha</Link><Link href="/produtos/novo" className="lv-btn sec">Cadastrar produto</Link></div>
       </div>
     )

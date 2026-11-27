@@ -12,7 +12,7 @@ const PASSOS: Passo[] = [
   { img: 'fotos', titulo: 'Coloque fotos nos produtos.', texto: 'Até 4 por produto, direto do celular.', destaque: ['fotos'] },
   { img: 'frete', titulo: 'Defina o frete por região.', texto: 'A cliente vê o valor ao digitar o CEP.', destaque: ['frete'] },
   { img: 'mp-conectar', titulo: 'Conecte o Mercado Pago.', texto: 'Cole o Access Token: Pix e cartão, pedido pago sozinho.', destaque: ['Mercado', 'Pago'] },
-  { img: 'compartilhar', titulo: 'Ligue e mande o link.', texto: 'WhatsApp, bio do Instagram e QR no balcão.', destaque: ['link'] },
+  { img: 'compartilhar', titulo: 'Ligue e mande o link.', texto: 'WhatsApp, bio do Instagram e QR na loja.', destaque: ['link'] },
 ]
 const INI = b(8)          // abertura: 4 s
 const PASSO = b(12)       // cada passo: 6 s

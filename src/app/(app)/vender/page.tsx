@@ -15,7 +15,7 @@ export default async function Vender() {
     <>
       <div className="lv-top">
         <div>
-          <h1>Vender no balcão</h1>
+          <h1>Vender na loja</h1>
           <p>Cada venda baixa o estoque na hora.</p>
         </div>
       </div>
