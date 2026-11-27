@@ -107,7 +107,7 @@ export function PedidoConfirmado({ pedido, simulado, token = '' }: { pedido: Ped
                 <span className="vt-passo">Passo 1</span>
                 <h2>Pague com Pix</h2>
                 <p>Valor exato: <strong>{brl(valorPix)}</strong> · para {pedido.loja.pix_nome}</p>
-                {valorPix < Number(pedido.total) && <p className="vt-pix-dica">Os {Math.round((Number(pedido.total) - valorPix) * 100)} centavos de desconto identificam o seu pagamento. Pague o valor exato.</p>}
+                {valorPix < Number(pedido.total) && <p className="vt-pix-dica">{(() => { const c = Math.round((Number(pedido.total) - valorPix) * 100); return c === 1 ? 'O 1 centavo de desconto identifica' : `Os ${c} centavos de desconto identificam` })()} o seu pagamento. Pague o valor exato.</p>}
                 {qr ? <img src={qr} alt="QR Code do Pix" width={220} height={220} /> : <div className="vt-pix-qr-vazio" />}
                 <button className="vt-btn cheio" onClick={copiar}>{copiado ? 'Código copiado ✓' : 'Copiar código Pix'}</button>
                 <p className="vt-pix-dica">No app do banco, escolha Pix copia e cola e cole o código.</p>

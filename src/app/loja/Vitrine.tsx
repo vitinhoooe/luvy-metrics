@@ -213,7 +213,8 @@ export function Vitrine({ loja, simular }: { loja: LojaVitrine; simular?: boolea
         </button>
       )}
 
-      {loja.atendente?.ativo && (
+      {/* a atendente só aparece depois de a cliente confirmar que tem 18 anos */}
+      {loja.atendente?.ativo && maior === true && (
         <ChatAtendente slug={loja.slug} nomeAtendente={loja.atendente.nome || 'Lia'} nomeLoja={loja.nome} whatsapp={loja.whatsapp} aoAdicionar={adicionarVarios} />
       )}
 
