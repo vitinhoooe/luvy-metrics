@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 import { exigirLoja } from '@/lib/sessao'
 import { Diretorio } from './Diretorio'
 import { AbasFornecedores } from './Abas'
-import { MeusFornecedores, resumirProdutos, type MeuFornecedor } from './MeusFornecedores'
+import { MeusFornecedores, type MeuFornecedor } from './MeusFornecedores'
+import { resumirProdutos } from './resumo'
 
 export const metadata: Metadata = { title: 'Fornecedores' }
 

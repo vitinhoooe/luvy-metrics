@@ -11,25 +11,8 @@ export type MeuFornecedor = {
   cidade: string | null; prazo_dias: number | null; pedido_minimo: number | null; pagamento: string | null
   nota: number | null; obs: string | null; ultimo_pedido: string | null; diretorio_id: string | null
 }
-/** O que os produtos da loja dizem de cada fornecedor (ligação pelo nome em produtos.fornecedor). */
-export type ResumoFornecedor = { nome: string; produtos: number; valor: number; repor: number }
-
-const chave = (s: string) => s.trim().toLowerCase()
-
-/** Agrupa produtos ativos pelo nome do fornecedor. */
-export function resumirProdutos(produtos: { fornecedor: string | null; quantidade: number; custo: number; estoque_minimo: number }[]) {
-  const m = new Map<string, ResumoFornecedor>()
-  for (const p of produtos) {
-    if (!p.fornecedor?.trim()) continue
-    const k = chave(p.fornecedor)
-    const r = m.get(k) ?? { nome: p.fornecedor.trim(), produtos: 0, valor: 0, repor: 0 }
-    r.produtos++
-    r.valor += Math.max(0, p.quantidade) * Number(p.custo)
-    if (p.quantidade <= p.estoque_minimo) r.repor++
-    m.set(k, r)
-  }
-  return [...m.values()]
-}
+import { chave, type ResumoFornecedor } from './resumo'
+export type { ResumoFornecedor } from './resumo'
 
 const VAZIO: Omit<MeuFornecedor, 'id'> & { id: string } = {
   id: '', nome: '', contato: null, whatsapp: null, email: null, site: null, cidade: null, prazo_dias: null,
