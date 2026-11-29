@@ -7,6 +7,8 @@ const PROTEGIDAS = ['/painel', '/produtos', '/vender', '/caixa', '/vendas', '/ca
 const SO_DESLOGADO = ['/entrar', '/criar-conta']
 
 export async function proxy(request: NextRequest) {
+  // caminho atual para as páginas do servidor (bloqueio de plano vencido em exigirLoja); sempre sobrescreve o que vier do navegador
+  request.headers.set('x-caminho', request.nextUrl.pathname)
   let resposta = NextResponse.next({ request })
 
   const supabase = createServerClient(

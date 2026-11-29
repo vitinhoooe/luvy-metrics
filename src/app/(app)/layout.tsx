@@ -14,7 +14,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!podeEditar) {
     aviso = (
       <div className="lv-aviso bloqueio" role="status">
-        <span><strong>{assinatura.status === 'teste' ? 'Seu teste terminou.' : 'Seu plano está inativo.'}</strong> Seus dados estão guardados. Para voltar a vender e editar, escolha um plano.</span>
+        <span><strong>{assinatura.status === 'teste' ? 'Seu teste terminou.' : 'Seu plano está inativo.'}</strong> Seus dados estão guardados. Para voltar a usar o LuvyMetrics, escolha um plano.</span>
         <Link href="/planos" className="lv-btn pq">Escolher plano</Link>
       </div>
     )

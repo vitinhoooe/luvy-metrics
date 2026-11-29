@@ -1,6 +1,7 @@
 import 'server-only'
 import { cache } from 'react'
 import { redirect } from 'next/navigation'
+import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
 import { emDia, pode, type Assinatura, type Recurso } from '@/lib/planos'
 
@@ -40,11 +41,18 @@ export const contexto = cache(async () => {
   return { supabase, user, loja, assinatura } as const
 })
 
+const LIVRES = ['/planos', '/conta', '/ajuda']
+
 /** Para páginas do app: exige login e loja criada. */
 export async function exigirLoja() {
   const c = await contexto()
   if (!c.user) redirect('/entrar')
   if (!c.loja || !c.assinatura) redirect('/comecar')
+  // teste ou plano acabou: só Planos, Minha conta e Ajuda ficam abertos (os dados continuam guardados)
+  if (!emDia(c.assinatura)) {
+    const caminho = (await headers()).get('x-caminho') ?? ''
+    if (!LIVRES.some((p) => caminho === p || caminho.startsWith(p + '/'))) redirect('/planos')
+  }
   return { ...c, user: c.user, loja: c.loja, assinatura: c.assinatura, podeEditar: emDia(c.assinatura) }
 }
 
