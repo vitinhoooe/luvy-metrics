@@ -1,5 +1,6 @@
 'use server'
 import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
 import { exigirEdicao, mensagemErro } from '@/lib/sessao'
 import { paraNumero } from '@/lib/formato'
 import { FORNECEDORES } from '@/lib/fornecedores'
@@ -63,6 +64,8 @@ export async function salvarDoDiretorio(fd: FormData) {
     cidade: f.cidade ? `${f.cidade}/${f.uf}` : null, diretorio_id: f.id,
   })
   revalidatePath('/fornecedores')
+  // continua no diretório (sem isso, a página pulava para "Meus fornecedores" ao salvar o primeiro)
+  redirect('/fornecedores?aba=diretorio')
 }
 
 export async function excluirFornecedor(fd: FormData) {
