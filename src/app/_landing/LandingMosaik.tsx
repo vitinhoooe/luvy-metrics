@@ -577,7 +577,7 @@ export default function LandingMosaik() {
             <div><h6>Produto</h6><a href="#video">Vídeo</a><a href="#tudo">O que vem</a><a href="#tempo">Seu tempo</a><a href="#precos">Preços</a></div>
             <div><h6>Conta</h6><a href="/entrar">Entrar</a><a href={SIGNUP_URL}>Testar grátis</a></div>
             <div><h6>Ajuda</h6><a href="#duvidas">Dúvidas</a>{WHATSAPP && <a href={WHATSAPP} target="_blank" rel="noopener noreferrer">WhatsApp</a>}</div>
-            {/* Termos e Privacidade (LGPD): ligar quando as páginas existirem — bloqueia o lançamento público */}
+            <div><h6>Legal</h6><a href="/termos">Termos de Uso</a><a href="/privacidade">Privacidade</a></div>
           </div>
         </div>
         <div className="mk-foot-line">© {new Date().getFullYear()} LuvyMetrics</div>

@@ -40,7 +40,7 @@ export function FormCriar() {
       </div>
       <label className="lv-check">
         <input type="checkbox" name="termos" required />
-        <span>Tenho 18 anos ou mais e aceito os termos de uso.</span>
+        <span>Tenho 18 anos ou mais e aceito os <a href="/termos" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a>.</span>
       </label>
       <Mensagem estado={estado} />
       <Enviar className="lv-btn grande cheio" enviando="Criando conta…">Começar teste grátis</Enviar>
