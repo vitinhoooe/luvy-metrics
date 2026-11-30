@@ -1,5 +1,6 @@
 // Canal de contato mostrado nos Termos e na Política de Privacidade.
-const EMAIL = process.env.NEXT_PUBLIC_EMAIL_CONTATO?.trim()
+export const EMAIL_CONTATO = process.env.NEXT_PUBLIC_EMAIL_CONTATO?.trim() || 'luvymetrics@gmail.com'
+const EMAIL = EMAIL_CONTATO
 const WPP = (process.env.NEXT_PUBLIC_WPP_SUPORTE ?? '').replace(/\D/g, '')
 
 export function Contato() {
