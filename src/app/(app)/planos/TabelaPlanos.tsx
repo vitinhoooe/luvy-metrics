@@ -10,7 +10,7 @@ const ITENS: Record<Plano, { sim: string[]; nao: string[] }> = {
     nao: [],
   },
   business: {
-    sim: ['Tudo do Pro, por 1 ano', 'A gente monta seu site com você', 'Cobrado 1 vez por ano (2 meses grátis), com renovação automática'],
+    sim: ['Tudo do Pro, por 1 ano','Cobrado 1 vez por ano (2 meses grátis), com renovação automática'],
     nao: [],
   },
 }

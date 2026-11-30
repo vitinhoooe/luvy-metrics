@@ -147,8 +147,8 @@ const PLANOS = [
     sem: '', destaque: true, selo: 'Preço de lançamento',
   },
   {
-    nome: 'Business', para: 'Para quem quer tudo pronto, com a gente do lado.', preco: '1.970', periodo: '/ano', dia: 'R$ 5,40', nota: 'Equivale a R$ 164 por mês. 2 meses grátis.',
-    cta: 'Quero o anual', itens: ['Tudo do Pro, por 1 ano', 'A gente monta seu site e cadastra seus produtos com você', 'Cobrado 1 vez por ano, com renovação automática'],
+    nome: 'Business', para: 'Para quem já decidiu: 1 ano de Pro pagando menos.', preco: '1.970', periodo: '/ano', dia: 'R$ 5,40', nota: 'Equivale a R$ 164 por mês. 2 meses grátis.',
+    cta: 'Quero o anual', itens: ['Tudo do Pro, por 1 ano', '2 meses grátis em relação ao Pro mensal','Cobrado 1 vez por ano, com renovação automática'],
     sem: '', destaque: false, selo: '2 meses grátis',
   },
 ]
@@ -181,7 +181,7 @@ const GRUPOS: { g: string; itens: { icone: string; t: string; x: string }[] }[] 
 const FAQ = [
   ['Vendo mais pela internet. Serve pra mim?', 'Se você vende pelo seu site, pelo WhatsApp ou pelo Instagram, serve desde o primeiro dia: o site próprio do Luvy usa o mesmo estoque da sua loja física, e o link vai na bio e no status. Se a maior parte das suas vendas vem do Mercado Livre ou de outra plataforma, o Luvy não puxa esses pedidos sozinho: dá para importar por planilha.'],
   ['Como recebo o dinheiro das vendas do site?', 'Direto na sua conta. Conectando o seu Mercado Pago, a cliente paga com Pix ou cartão e o pedido vira “pago” sozinho. Ou pela sua chave Pix, conferida pelo extrato. O LuvyMetrics não segura o seu dinheiro e não cobra taxa por venda. As taxas do Mercado Pago são as do seu contrato com eles.'],
-  ['Vocês fazem o site da minha loja?', 'Sim. No Pro, sua loja online fica pronta usando o mesmo estoque da loja física: com seu logo, sua cor e as fotos dos produtos, aviso de maioridade, frete para todo o Brasil e Pix ou cartão pelo Mercado Pago, sem comissão por venda. Você mesma deixa tudo pronto em 6 passos, com tutorial e vídeo. No Business, a gente monta com você e cadastra seus produtos.'],
+  ['Vocês fazem o site da minha loja?', 'Sim. No Pro, sua loja online fica pronta usando o mesmo estoque da loja física: com seu logo, sua cor e as fotos dos produtos, aviso de maioridade, frete para todo o Brasil e Pix ou cartão pelo Mercado Pago, sem comissão por venda. Você mesma deixa tudo pronto em 6 passos, com tutorial e vídeo.'],
   ['Como funciona a atendente IA?', 'Ela conversa com suas clientes na vitrine, 24 horas. Só fala dos produtos que você tem em estoque, ajuda a escolher, coloca na sacola e passa para você no WhatsApp quando é troca, reclamação ou pedido já feito. Ela se apresenta como atendente virtual, nunca como pessoa. Nos planos Pro e Business são até 500 conversas por mês, com até 10 perguntas cada. Quando passa disso, a cliente é levada para o seu WhatsApp.'],
   ['Quanto vou vender a mais?', 'Depende da sua loja, e a gente não promete número. O que entregamos é controle: você vai saber todo dia o que vendeu, quanto lucrou, o que está acabando e o que está parado.'],
   ['Não manjo de tecnologia. Vou conseguir usar?', 'Se você usa o WhatsApp, usa o LuvyMetrics. Arraste sua planilha e o estoque entra sozinho. Vender na loja é tocar no produto e finalizar. E dentro do app tem a Central de Ajuda, com o passo a passo de cada tela.'],
