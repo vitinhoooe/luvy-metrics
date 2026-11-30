@@ -5,6 +5,7 @@ import './globals.css'
 const sora = Sora({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-sans' })
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://luvymetrics.com.br'),
   title: { default: 'LuvyMetrics', template: '%s · LuvyMetrics' },
   description: 'Estoque, vendas e loja online da sua loja de bem-estar íntimo num controle só.',
   icons: { apple: '/apple-icone.png' },
