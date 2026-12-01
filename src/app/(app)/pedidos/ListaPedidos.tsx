@@ -131,7 +131,7 @@ export function ListaPedidos({ pedidos, acao, acaoMassa, rastreiosMassa, podeEdi
                 )}
                 <div>
                   <strong>#{p.numero} · {p.cliente_nome}</strong>
-                  <small>{dataHora(p.criado_em)} · {ENTREGA[p.entrega] ?? p.entrega} · {p.pagamento === 'pix' ? `Pix ${p.valor_pix ? brl(p.valor_pix) : ''}` : 'Pagamento a combinar'}</small>
+                  <small>{dataHora(p.criado_em)} · {ENTREGA[p.entrega] ?? p.entrega} · {p.pagamento === 'pix' ? `Pix ${p.valor_pix ? brl(p.valor_pix) : ''}` : p.pagamento === 'mercadopago' ? 'Mercado Pago (Pix ou cartão)' : 'Pagamento a combinar'}</small>
                 </div>
                 <span className="lv-pedido-selos">
                   {p.prazo && <span className={`lv-semaforo ${p.prazo.atrasado ? 'vermelho' : 'verde'}`}>{p.prazo.texto}</span>}

@@ -39,7 +39,7 @@ export function mensagemCliente(d: Dados) {
   const acompanhe = d.link ? `\nAcompanhe aqui: ${d.link}` : ''
   switch (d.status) {
     case 'novo':
-      return `Oi, ${nome}! Recebemos seu pedido #${d.numero} na ${d.loja}. ${d.pagamento === 'pix' ? 'Assim que o Pix cair, a gente separa.' : 'Vamos combinar o pagamento?'}${acompanhe}`
+      return `Oi, ${nome}! Recebemos seu pedido #${d.numero} na ${d.loja}. ${d.pagamento === 'pix' ? 'Assim que o Pix cair, a gente separa.' : d.pagamento === 'mercadopago' ? 'Assim que o pagamento pelo Mercado Pago for aprovado, a gente separa.' : 'Vamos combinar o pagamento?'}${acompanhe}`
     case 'pago':
       return `Oi, ${nome}! Pagamento do pedido #${d.numero} confirmado! Já vamos separar tudo com carinho.${acompanhe}`
     case 'separado':
