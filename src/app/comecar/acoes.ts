@@ -1,5 +1,7 @@
 'use server'
 import { redirect } from 'next/navigation'
+import { cookies } from 'next/headers'
+import { COOKIE_REF, codigoValido, registrarEvento } from '@/lib/prospeccao'
 import { contexto, mensagemErro } from '@/lib/sessao'
 import { slugify } from '@/lib/formato'
 import { CATEGORIAS, UFS } from '@/lib/constantes'
@@ -26,8 +28,13 @@ export async function criarLoja(_: Estado, fd: FormData): Promise<Estado> {
   // tenta o endereço; se já existir, acrescenta um número
   for (let i = 0; i < 6; i++) {
     const slug = i === 0 ? base : `${base.slice(0, 36)}-${Math.floor(100 + Math.random() * 900)}`
-    const { error } = await supabase.from('lojas').insert({ dono: user.id, nome, slug, cidade, uf, categorias, whatsapp })
-    if (!error) redirect('/painel?bemvinda=1')
+    const { data, error } = await supabase.from('lojas').insert({ dono: user.id, nome, slug, cidade, uf, categorias, whatsapp }).select('id').single()
+    if (!error) {
+      // veio de um link da prospecção? avisa o CRM que essa loja começou o teste
+      const ref = (await cookies()).get(COOKIE_REF)?.value
+      if (codigoValido(ref)) await registrarEvento(ref, 'cadastro', data.id)
+      redirect('/painel?bemvinda=1')
+    }
     if (!error.message.includes('lojas_slug_key')) return { erro: mensagemErro(error) }
   }
   return { erro: 'Não conseguimos criar o endereço da loja. Tente outro nome.' }
