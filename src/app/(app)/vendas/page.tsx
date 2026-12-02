@@ -39,7 +39,7 @@ export default async function Vendas({ searchParams }: { searchParams: Promise<{
         <div className="lv-acoes"><Link href="/vendas/historico" className="lv-btn">Histórico e estatísticas</Link><Link href="/vendas/importar" className="lv-btn sec">Importar vendas antigas</Link></div>
       </div>
       <div className="lv-chips" style={{ marginBottom: 14 }}>
-        {PERIODOS.map((x) => <Link key={x.id} href={`/vendas?p=${x.id}`} className={`lv-chip${x.id === periodo.id ? ' on' : ''}`}>{x.nome}</Link>)}
+        {PERIODOS.map((x) => <Link key={x.id} href={`/vendas?p=${x.id}`} prefetch className={`lv-chip${x.id === periodo.id ? ' on' : ''}`}>{x.nome}</Link>)}
       </div>
       <div className="lv-grid c4" style={{ marginBottom: 14 }}>
         <div className="lv-kpi"><span>Faturamento</span><strong><Numero valor={total} /></strong><small>{ok.length} vendas</small></div>

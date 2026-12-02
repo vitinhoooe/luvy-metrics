@@ -56,7 +56,7 @@ export default async function Produtos({ searchParams }: { searchParams: Promise
       </form>
       <div className="lv-chips" style={{ marginBottom: 14 }}>
         {FILTROS.map((f) => (
-          <Link key={f.id} href={`/produtos?${new URLSearchParams({ ...(q ? { q } : {}), ...(f.id ? { filtro: f.id } : {}) })}`} className={`lv-chip${filtro === f.id ? ' on' : ''}`}>{f.nome}</Link>
+          <Link key={f.id} href={`/produtos?${new URLSearchParams({ ...(q ? { q } : {}), ...(f.id ? { filtro: f.id } : {}) })}`} prefetch className={`lv-chip${filtro === f.id ? ' on' : ''}`}>{f.nome}</Link>
         ))}
       </div>
 

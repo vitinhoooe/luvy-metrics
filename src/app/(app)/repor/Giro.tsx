@@ -70,7 +70,7 @@ export function Giro({ itens, vista, diasParado, podeEditar, base, simular }: Pr
   }
 
   const aba = (v: string, nome: string, n: number) => (
-    <Link href={`${base}?v=${v}`} className={`lv-chip${vista === v ? ' on' : ''}`}>{nome}{n > 0 && <em>{n}</em>}</Link>
+    <Link href={`${base}?v=${v}`} prefetch className={`lv-chip${vista === v ? ' on' : ''}`}>{nome}{n > 0 && <em>{n}</em>}</Link>
   )
 
   return (
@@ -139,7 +139,7 @@ export function Giro({ itens, vista, diasParado, podeEditar, base, simular }: Pr
             <div className="lv-kpi"><span>Unidades paradas</span><strong>{num(parados.reduce((s, i) => s + i.quantidade, 0))}</strong><small>ocupando prateleira</small></div>
           </div>
           <div className="lv-chips" style={{ marginBottom: 12 }}>
-            {[30, 60, 90].map((d) => <Link key={d} href={`${base}?v=parado&d=${d}`} className={`lv-chip${diasParado === d ? ' on' : ''}`}>Sem vender há {d}+ dias</Link>)}
+            {[30, 60, 90].map((d) => <Link key={d} href={`${base}?v=parado&d=${d}`} prefetch className={`lv-chip${diasParado === d ? ' on' : ''}`}>Sem vender há {d}+ dias</Link>)}
           </div>
           {parados.length === 0 ? (
             <div className="lv-card lv-vazio"><h3>Nenhum produto parado 🎉</h3><p>Tudo o que está em estoque vendeu nos últimos {diasParado} dias.</p></div>

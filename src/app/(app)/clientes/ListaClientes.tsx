@@ -54,7 +54,7 @@ export function ListaClientes({ clientes, filtro, base, loja, linkVitrine }: { c
       <div className="lv-chips lv-abas" style={{ marginBottom: 14 }}>
         {FILTROS_CLIENTE.map((x) => {
           const n = clientes.filter(x.f).length
-          return <Link key={x.id} href={`${base}?f=${x.id}`} className={`lv-chip${x.id === f.id ? ' on' : ''}`}>{x.nome}{n > 0 && <em>{n}</em>}</Link>
+          return <Link key={x.id} href={`${base}?f=${x.id}`} prefetch className={`lv-chip${x.id === f.id ? ' on' : ''}`}>{x.nome}{n > 0 && <em>{n}</em>}</Link>
         })}
       </div>
       {lista.length === 0 ? (

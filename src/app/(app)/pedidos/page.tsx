@@ -97,7 +97,7 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
         {ABAS.map((x) => {
           const n = conta(x.status, x.atrasados)
           return (
-            <Link key={x.id} href={`/pedidos?f=${x.id}`} className={`lv-chip${x.id === aba.id ? ' on' : ''}${x.atrasados && n ? ' alerta' : ''}`}>
+            <Link key={x.id} href={`/pedidos?f=${x.id}`} prefetch className={`lv-chip${x.id === aba.id ? ' on' : ''}${x.atrasados && n ? ' alerta' : ''}`}>
               {x.nome}{n > 0 && <em>{n}</em>}
             </Link>
           )
