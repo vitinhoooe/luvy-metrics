@@ -29,9 +29,9 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     serverActions: { bodySizeLimit: '4mb' }, // importação de planilha
-    // troca de tela instantânea: o menu já carrega as telas antes do clique (prefetch) e elas ficam
-    // guardadas no navegador por um tempo curto. Qualquer alteração (venda, produto, foto) limpa essa memória.
-    staleTimes: { dynamic: 30, static: 60 },
+    // troca de tela instantânea: o menu já carrega as telas antes do clique (prefetch) e elas ficam guardadas
+    // no navegador por até 5 min. Qualquer alteração (venda, produto, foto) e o aviso de pedido novo limpam essa memória.
+    staleTimes: { dynamic: 60, static: 300 },
   },
 }
 

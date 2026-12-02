@@ -58,8 +58,27 @@ const PREVIA: Record<string, string> = {
 const rota = (href: string, previa?: boolean) => (previa ? PREVIA[href] ?? '/previa' : href)
 const ativo = (p: string, href: string) => (href === '/previa' ? p === href : p === href || p.startsWith(href + '/'))
 
+// telas guardadas no navegador vencem em 5 min (staleTimes em next.config.ts); quando a pessoa volta a mexer
+// no app depois de um tempo parado, recarrega as telas do menu no fundo para o próximo clique continuar instantâneo
+const RENOVAR_MS = 4 * 60 * 1000
+function useManterTelasProntas(previa?: boolean) {
+  const router = useRouter()
+  useEffect(() => {
+    let ultimo = Date.now()
+    const renovar = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - ultimo < RENOVAR_MS) return
+      ultimo = Date.now()
+      for (const i of [...PRINCIPAL, ...BAIXO, { href: '/ajuda' }, { href: '/planos' }]) router.prefetch(rota(i.href, previa))
+    }
+    const eventos = ['pointermove', 'keydown', 'touchstart', 'scroll', 'visibilitychange', 'focus'] as const
+    eventos.forEach((e) => window.addEventListener(e, renovar, { passive: true }))
+    return () => eventos.forEach((e) => window.removeEventListener(e, renovar))
+  }, [router, previa])
+}
+
 export function Lateral({ loja, cidade, previa }: { loja: string; cidade: string; previa?: boolean }) {
   const p = usePathname()
+  useManterTelasProntas(previa)
   return (
     <aside className="lv-side">
       <Link href={rota('/painel', previa)} className="lv-brand" aria-label="LuvyMetrics, início"><Logotipo animar /></Link>
