@@ -8,6 +8,7 @@ import { ChatAtendente } from './ChatAtendente'
 import { serifa } from './fonte'
 import { linkWhatsApp } from '@/lib/pedidos'
 import { formatarCep, freteBrasil } from '@/lib/frete'
+import { aoFalharMiniatura, miniatura } from '@/lib/miniatura'
 
 type Linha = { p: ProdutoVitrine; qtd: number }
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
@@ -180,7 +181,7 @@ export function Vitrine({ loja, simular }: { loja: LojaVitrine; simular?: boolea
           return (
             <article key={p.id} className={`vt-prod${esgotado ? ' esgotado' : ''}${q ? ' na-sacola' : ''}`}>
               <div className="vt-foto" role="button" tabIndex={0} aria-label={`Ver ${p.nome}`} onClick={() => { setAberto2(p); setFotoIdx(0) }} onKeyDown={(e) => { if (e.key === 'Enter') { setAberto2(p); setFotoIdx(0) } }}>
-                {p.foto ? <img src={p.foto} alt={p.nome} loading="lazy" /> : <span>{iniciais(p.nome)}</span>}
+                {p.foto ? <img src={miniatura(p.foto)} alt={p.nome} loading="lazy" decoding="async" width={480} height={480} onError={(e) => aoFalharMiniatura(e, p.foto!)} /> : <span>{iniciais(p.nome)}</span>}
                 {p.destaque && !esgotado && <em className="destaque">Destaque</em>}
                 {esgotado && <em>Esgotado</em>}
                 {!esgotado && p.disponivel <= 3 && <em className="ultimas">Últimas {p.disponivel}</em>}
@@ -250,10 +251,10 @@ export function Vitrine({ loja, simular }: { loja: LojaVitrine; simular?: boolea
             <div className="vt-modal" role="dialog" aria-modal="true" aria-label={p.nome} onClick={(e) => e.stopPropagation()}>
               <button className="vt-fechar vt-modal-x" onClick={() => setAberto2(null)} aria-label="Fechar">×</button>
               <div className="vt-modal-fotos">
-                <div className="vt-modal-foto">{fotos[fotoIdx] ? <img src={fotos[fotoIdx]} alt={p.nome} /> : <span>{iniciais(p.nome)}</span>}</div>
+                <div className="vt-modal-foto">{fotos[fotoIdx] ? <img key={fotos[fotoIdx]} src={fotos[fotoIdx]} alt={p.nome} decoding="async" style={{ backgroundImage: `url(${miniatura(fotos[fotoIdx])})`, backgroundSize: 'cover', backgroundPosition: 'center' }} /> : <span>{iniciais(p.nome)}</span>}</div>
                 {fotos.length > 1 && (
                   <div className="vt-modal-mini">
-                    {fotos.map((f, i) => <button key={f} className={i === fotoIdx ? 'on' : ''} onClick={() => setFotoIdx(i)} aria-label={`Foto ${i + 1}`}><img src={f} alt="" /></button>)}
+                    {fotos.map((f, i) => <button key={f} className={i === fotoIdx ? 'on' : ''} onClick={() => setFotoIdx(i)} aria-label={`Foto ${i + 1}`}><img src={miniatura(f)} alt="" decoding="async" onError={(e) => aoFalharMiniatura(e, f)} /></button>)}
                   </div>
                 )}
               </div>

@@ -2,6 +2,7 @@ import 'server-only'
 import sharp from 'sharp'
 import { randomBytes } from 'node:crypto'
 import { createServiceClient } from '@/lib/supabase/service'
+import { caminhoMiniatura } from '@/lib/miniatura'
 
 // Imagens da vitrine (logo, capa e fotos de produto). Pasta pública "vitrine" no Supabase Storage.
 // Toda imagem é reprocessada aqui: gira pela foto do celular, reduz e vira WebP (leve e sem metadados de GPS).
@@ -28,9 +29,20 @@ export async function salvarImagem(lojaId: string, tipo: TipoImagem, arquivo: Fi
     .toBuffer()
   const caminho = `${lojaId}/${tipo}-${Date.now().toString(36)}-${randomBytes(4).toString('hex')}.webp`
   const s = createServiceClient()
+  // foto de produto ganha também a miniatura (grade da vitrine): com 300 produtos, a página baixa ~30 KB por foto em vez de ~150 KB
+  if (tipo === 'produto') {
+    const mini = await gerarMiniatura(buffer)
+    const r = await s.storage.from(PASTA).upload(caminhoMiniatura(caminho), mini, { contentType: 'image/webp', cacheControl: '31536000', upsert: false })
+    if (r.error) throw r.error
+  }
   const { error } = await s.storage.from(PASTA).upload(caminho, buffer, { contentType: 'image/webp', cacheControl: '31536000', upsert: false })
   if (error) throw error
   return s.storage.from(PASTA).getPublicUrl(caminho).data.publicUrl
+}
+
+/** Miniatura de 480 px (lado maior) a partir da foto já reduzida. */
+export function gerarMiniatura(foto: Buffer) {
+  return sharp(foto).resize({ width: 480, height: 600, fit: 'inside', withoutEnlargement: true }).webp({ quality: 76 }).toBuffer()
 }
 
 /** Apaga do Storage uma imagem desta loja (só se o endereço for da pasta da loja). */
@@ -38,7 +50,7 @@ export async function apagarImagem(lojaId: string, url: string | null | undefine
   if (!url) return
   const m = url.match(new RegExp(`/${PASTA}/(${lojaId}/[\\w.-]+\\.webp)$`))
   if (!m) return
-  await createServiceClient().storage.from(PASTA).remove([m[1]])
+  await createServiceClient().storage.from(PASTA).remove([m[1], caminhoMiniatura(m[1])])
 }
 
 export const erroImagem = (e: unknown) => {

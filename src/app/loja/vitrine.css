@@ -42,7 +42,8 @@
 
 /* produtos */
 .vt-grade { max-width: 1120px; margin: 0 auto; padding: 14px 16px 120px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
-.vt-prod { background: #fff; border: 1px solid var(--linha); border-radius: 20px; padding: 10px; display: flex; flex-direction: column; gap: 10px; transition: transform .3s var(--ease), box-shadow .3s; }
+/* com centenas de produtos, o navegador só desenha os cartões que estão perto da tela */
+.vt-prod { content-visibility: auto; contain-intrinsic-size: auto 340px; background: #fff; border: 1px solid var(--linha); border-radius: 20px; padding: 10px; display: flex; flex-direction: column; gap: 10px; transition: transform .3s var(--ease), box-shadow .3s; }
 .vt-prod:hover { transform: translateY(-3px); box-shadow: 0 18px 40px rgba(60,20,60,.10); }
 .vt-prod.na-sacola { box-shadow: 0 0 0 2px var(--va) inset; }
 .vt-prod.esgotado { opacity: .55; }

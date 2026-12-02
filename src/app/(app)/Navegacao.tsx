@@ -70,13 +70,13 @@ export function Lateral({ loja, cidade, previa }: { loja: string; cidade: string
       <nav className="lv-nav" aria-label="Principal">
         {PRINCIPAL.map((i) => {
           const h = rota(i.href, previa)
-          return <Link key={i.href} href={h} className={ativo(p, h) ? 'on' : ''}><Icone nome={i.icone} />{i.nome}</Link>
+          return <Link key={i.href} href={h} prefetch className={ativo(p, h) ? 'on' : ''}><Icone nome={i.icone} />{i.nome}</Link>
         })}
       </nav>
       <div className="lv-side-fim lv-nav">
-        <Link href={rota('/ajuda', previa)} className={ativo(p, rota('/ajuda', previa)) ? 'on' : ''}><Icone nome="ajuda" />Ajuda e tutoriais</Link>
-        <Link href={rota('/planos', previa)} className={ativo(p, rota('/planos', previa)) ? 'on' : ''}><Icone nome="planos" />Planos</Link>
-        <Link href={rota('/conta', previa)} className={!previa && ativo(p, '/conta') ? 'on' : ''}><Icone nome="conta" />Minha conta</Link>
+        <Link href={rota('/ajuda', previa)} prefetch className={ativo(p, rota('/ajuda', previa)) ? 'on' : ''}><Icone nome="ajuda" />Ajuda e tutoriais</Link>
+        <Link href={rota('/planos', previa)} prefetch className={ativo(p, rota('/planos', previa)) ? 'on' : ''}><Icone nome="planos" />Planos</Link>
+        <Link href={rota('/conta', previa)} prefetch className={!previa && ativo(p, '/conta') ? 'on' : ''}><Icone nome="conta" />Minha conta</Link>
       </div>
       <Comandos previa={previa} />
     </aside>
@@ -89,7 +89,7 @@ export function BarraInferior({ previa }: { previa?: boolean }) {
     <nav className="lv-baixo" aria-label="Atalhos">
       {BAIXO.map((i) => {
         const h = rota(i.href, previa)
-        return <Link key={i.href} href={h} className={ativo(p, h) ? 'on' : ''}><Icone nome={i.icone} />{i.nome}</Link>
+        return <Link key={i.href} href={h} prefetch className={ativo(p, h) ? 'on' : ''}><Icone nome={i.icone} />{i.nome}</Link>
       })}
     </nav>
   )

@@ -555,8 +555,8 @@ a.lv-card:hover, .lv-kpi:hover { transform: translateY(-2px); box-shadow: 0 2px 
 }
 
 /* entrada suave de cada tela (um único movimento ao trocar de página) */
-.lv-entra { animation: lv-entra .45s var(--ease) backwards; }
-@keyframes lv-entra { from { opacity: 0; transform: translateY(10px); } }
+.lv-entra { animation: lv-entra .16s ease-out backwards; }
+@keyframes lv-entra { from { opacity: .4; } }
 @media (prefers-reduced-motion: reduce) { .lv-entra { animation: none; } a.lv-card:hover, .lv-kpi:hover { transform: none; } }
 
 /* ---------- busca rápida (Ctrl+K) ---------- */

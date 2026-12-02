@@ -2,6 +2,7 @@
 import { useState, useTransition } from 'react'
 import { EnviarImagem } from '@/components/EnviarImagem'
 import { apagarFotoProduto, enviarFotoProduto, fotoPrincipal } from '../imagens/acoes'
+import { aoFalharMiniatura, miniatura } from '@/lib/miniatura'
 
 /** Fotos do produto na vitrine (até 4). A primeira aparece no catálogo. */
 export function FotosProduto({ produtoId, fotos: iniciais, podeEditar, simular }: { produtoId: string; fotos: string[]; podeEditar: boolean; simular?: boolean }) {
@@ -25,7 +26,7 @@ export function FotosProduto({ produtoId, fotos: iniciais, podeEditar, simular }
       <div className="lv-fotos-grade">
         {fotos.map((f, i) => (
           <figure key={f} className={i === 0 ? 'principal' : ''}>
-            <img src={f} alt={`Foto ${i + 1} do produto`} />
+            <img src={miniatura(f)} alt={`Foto ${i + 1} do produto`} decoding="async" onError={(e) => aoFalharMiniatura(e, f)} />
             {i === 0 && <span className="lv-fotos-selo">Principal</span>}
             {podeEditar && (
               <div className="lv-fotos-acoes">
