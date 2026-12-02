@@ -263,7 +263,7 @@ export function Vitrine({ loja, simular }: { loja: LojaVitrine; simular?: boolea
                 <h2>{p.nome}</h2>
                 {p.preco_de ? <b className="vt-promo grande"><s>{brl(p.preco_de)}</s>{brl(p.preco)}</b> : <b className="grande">{brl(p.preco)}</b>}
                 {p.descricao ? <p className="vt-modal-desc">{p.descricao}</p> : <p className="vt-modal-desc apagado">Dúvidas sobre este produto? Fale com a loja.</p>}
-                <ul className="vt-modal-garantias"><li>Embalagem discreta</li>{p.disponivel > 0 && p.disponivel <= 3 && <li>Últimas {p.disponivel} unidades</li>}</ul>
+                <ul className="vt-modal-garantias"><li>Embalagem discreta</li>{p.disponivel > 0 && p.disponivel <= 3 && <li>{p.disponivel === 1 ? 'Última unidade' : `Últimas ${p.disponivel} unidades`}</li>}</ul>
                 {p.disponivel <= 0 ? <button className="vt-btn cheio" disabled>Indisponível</button> : q ? (
                   <div className="vt-qtd"><button onClick={() => por(p, -1)} aria-label="Menos">−</button><span>{q} na sacola</span><button onClick={() => por(p, 1)} disabled={q >= p.disponivel} aria-label="Mais">+</button></div>
                 ) : <button className="vt-btn cheio" onClick={() => por(p, 1)}>Adicionar à sacola</button>}

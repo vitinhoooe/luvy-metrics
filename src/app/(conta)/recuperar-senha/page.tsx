@@ -8,7 +8,7 @@ export default function RecuperarSenha() {
   return (
     <>
       <h1>Esqueci minha senha</h1>
-      <p>Enviamos um link para você criar uma senha nova.</p>
+      <p>Digite o e-mail da sua conta e enviamos um link para você criar uma senha nova.</p>
       <FormRecuperar />
       <p className="lv-conta-rodape"><Link href="/entrar">Voltar para entrar</Link></p>
     </>

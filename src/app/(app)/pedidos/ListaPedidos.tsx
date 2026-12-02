@@ -1,7 +1,7 @@
 'use client'
 import { useMemo, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { brl, dataHora } from '@/lib/formato'
+import { brl, dataHora, qtd } from '@/lib/formato'
 import { linkWhatsApp, mensagemCliente, PROXIMO, STATUS, type StatusPedido } from '@/lib/pedidos'
 import type { ResultadoMassa } from './acoesMassa'
 
@@ -57,10 +57,10 @@ export function ListaPedidos({ pedidos, acao, acaoMassa, rastreiosMassa, podeEdi
 
   function emMassa(tipo: 'confirmar' | 'avancar' | 'cancelar') {
     const ids = [...sel]
-    if (tipo === 'cancelar' && !confirm(`Cancelar ${ids.length} pedidos? O estoque dos pagos volta para a loja.`)) return
+    if (tipo === 'cancelar' && !confirm(`Cancelar ${qtd(ids.length, 'pedido', 'pedidos')}? O estoque dos pagos volta para a loja.`)) return
     setMsg(null)
     iniciar(async () => {
-      if (!acaoMassa) { setMsg({ ok: `Prévia: ${ids.length} pedidos seriam atualizados de uma vez.` }); setSel(new Set()); return }
+      if (!acaoMassa) { setMsg({ ok: `Prévia: ${qtd(ids.length, 'pedido seria atualizado', 'pedidos seriam atualizados')} de uma vez.` }); setSel(new Set()); return }
       const r = await acaoMassa(ids, tipo)
       if (r.erro) return setMsg({ erro: r.erro })
       setMsg(r.falhas.length ? { erro: `${r.ok} atualizados. ${r.falhas.length} precisam de você: ${r.falhas.slice(0, 3).join(' · ')}` } : { ok: `${r.ok} pedidos atualizados de uma vez.` })

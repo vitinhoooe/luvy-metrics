@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { exigirLoja } from '@/lib/sessao'
-import { brl, dataHora, inicioDia, inicioMes } from '@/lib/formato'
+import { brl, dataHora, inicioDia, inicioMes, qtd } from '@/lib/formato'
 import { FORMAS_PAGAMENTO, NOME_CANAL as CANAL } from '@/lib/constantes'
 import { Numero } from '@/components/Numero'
 
@@ -42,7 +42,7 @@ export default async function Vendas({ searchParams }: { searchParams: Promise<{
         {PERIODOS.map((x) => <Link key={x.id} href={`/vendas?p=${x.id}`} prefetch className={`lv-chip${x.id === periodo.id ? ' on' : ''}`}>{x.nome}</Link>)}
       </div>
       <div className="lv-grid c4" style={{ marginBottom: 14 }}>
-        <div className="lv-kpi"><span>Faturamento</span><strong><Numero valor={total} /></strong><small>{ok.length} vendas</small></div>
+        <div className="lv-kpi"><span>Faturamento</span><strong><Numero valor={total} /></strong><small>{qtd(ok.length, 'venda', 'vendas')}</small></div>
         <div className="lv-kpi"><span>Lucro bruto</span><strong><Numero valor={lucro} /></strong><small>{total > 0 ? `${((lucro / total) * 100).toFixed(0)}% de margem` : '—'}</small></div>
         <div className="lv-kpi"><span>Ticket médio</span><strong><Numero valor={ok.length ? total / ok.length : 0} /></strong><small>por venda</small></div>
         <div className="lv-kpi"><span>Por canal</span><strong style={{ fontSize: 16 }}>{porCanal.length ? porCanal.map(([c, v]) => `${CANAL[c] ?? c} ${total ? Math.round((v / total) * 100) : 0}%`).join(' · ') : '—'}</strong></div>

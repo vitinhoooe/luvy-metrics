@@ -36,7 +36,7 @@ export default async function PaginaVitrine() {
   return (
     <>
       <div className="lv-top">
-        <div><h1>Vitrine online</h1><p>{naVitrine ?? 0} produtos aparecem na vitrine · <Link href="/produtos" style={{ textDecoration: 'underline' }}>escolher quais</Link></p></div>
+        <div><h1>Vitrine online</h1><p>{(naVitrine ?? 0) === 1 ? '1 produto aparece' : `${naVitrine ?? 0} produtos aparecem`} na vitrine · <Link href="/produtos" style={{ textDecoration: 'underline' }}>escolher quais</Link></p></div>
       </div>
       <Compartilhar link={link} nomeLoja={loja.nome} />
       {!loja.whatsapp && (

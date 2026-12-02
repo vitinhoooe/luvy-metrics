@@ -3,6 +3,8 @@ const numFmt = new Intl.NumberFormat('pt-BR')
 
 export const brl = (v: number | string | null | undefined) => brlFmt.format(Number(v ?? 0))
 export const num = (v: number | string | null | undefined) => numFmt.format(Number(v ?? 0))
+/** Número com a palavra no singular ou plural: qtd(1, 'produto', 'produtos') → "1 produto". */
+export const qtd = (v: number | string | null | undefined, um: string, varios: string) => `${num(v)} ${Number(v ?? 0) === 1 ? um : varios}`
 
 /**
  * Converte o que vier da planilha/formulário em número.

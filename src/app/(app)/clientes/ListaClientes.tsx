@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { brl, num } from '@/lib/formato'
+import { brl, num, qtd } from '@/lib/formato'
 import { linkWhatsApp } from '@/lib/pedidos'
 
 export type PedidoCliente = { cliente_nome: string; cliente_whatsapp: string; total: number; status: string; criado_em: string }
@@ -70,7 +70,7 @@ export function ListaClientes({ clientes, filtro, base, loja, linkVitrine }: { c
                   <td className="dir">{c.pedidos}{c.pedidos >= 3 && ' 💜'}</td>
                   <td className="dir esconde-cel">{brl(c.gasto)}</td>
                   <td className="dir esconde-cel">{brl(c.ticket)}</td>
-                  <td className="dir">{c.dias === 0 ? 'hoje' : `há ${c.dias} dias`}</td>
+                  <td className="dir">{c.dias === 0 ? 'hoje' : `há ${qtd(c.dias, 'dia', 'dias')}`}</td>
                   <td className="dir"><a className="lv-btn lv-btn-zap pq" href={linkWhatsApp(c.whatsapp, mensagem(c))} target="_blank" rel="noopener noreferrer">{c.dias >= 60 ? 'Chamar de volta' : 'Mandar novidades'}</a></td>
                 </tr>
               ))}

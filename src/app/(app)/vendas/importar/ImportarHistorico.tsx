@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useMemo, useRef, useState, useTransition } from 'react'
-import { brl, data as dataBr, num } from '@/lib/formato'
+import { brl, data as dataBr, num, qtd } from '@/lib/formato'
 import { acharCabecalho } from '@/lib/mapeamento'
 import { lerPlanilha } from '@/lib/planilha'
 import { CAMPOS_HIST, mapearHistorico, montarHistorico, type CampoHist, type MapaHist } from '@/lib/historico'
@@ -165,7 +165,7 @@ export function ImportarHistorico({ podeEditar, simular }: { podeEditar: boolean
 
           <div className="lv-acoes">
             <button className="lv-btn grande" disabled={pendente || !podeEditar || montado.boas.length === 0 || mapa.data == null || mapa.produto == null || mapa.valor == null} onClick={importar}>
-              {pendente ? 'Importando…' : `Importar ${num(montado.boas.length)} vendas antigas`}
+              {pendente ? 'Importando…' : `Importar ${qtd(montado.boas.length, 'venda antiga', 'vendas antigas')}`}
             </button>
             <button className="lv-btn fant" onClick={() => { setPlanilha(null); setMapa(null); setErro(null) }}>Trocar arquivo</button>
           </div>

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { exigirLoja } from '@/lib/sessao'
-import { data } from '@/lib/formato'
+import { data, qtd } from '@/lib/formato'
 import { diasRestantesTeste, emDia, PLANOS } from '@/lib/planos'
 import { linkStripe } from '@/lib/stripe'
 import { TabelaPlanos } from './TabelaPlanos'
@@ -20,7 +20,7 @@ export default async function Planos() {
           <h1>Planos</h1>
           <p>
             {assinatura.status === 'teste'
-              ? emDia(assinatura) ? `Você está no teste do Pro: ${diasRestantesTeste(assinatura)} dias restantes (até ${data(assinatura.teste_ate)}).` : 'Seu teste terminou. Seus dados estão guardados.'
+              ? emDia(assinatura) ? `Você está no teste do Pro: ${qtd(diasRestantesTeste(assinatura), 'dia restante', 'dias restantes')} (até ${data(assinatura.teste_ate)}).` : 'Seu teste terminou. Seus dados estão guardados.'
               : `Plano atual: ${PLANOS[assinatura.plano].nome}${assinatura.pago_ate ? ` · pago até ${data(assinatura.pago_ate)}` : ''}`}
           </p>
         </div>

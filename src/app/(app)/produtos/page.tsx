@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { exigirLoja } from '@/lib/sessao'
-import { brl, num } from '@/lib/formato'
+import { brl, num, qtd } from '@/lib/formato'
 import { Icone } from '@/components/Icone'
 
 export const metadata: Metadata = { title: 'Produtos e estoque' }
@@ -41,7 +41,7 @@ export default async function Produtos({ searchParams }: { searchParams: Promise
       <div className="lv-top">
         <div>
           <h1>Produtos e estoque</h1>
-          <p>{num(lista.length)} produtos · {num(totalUn)} unidades</p>
+          <p>{qtd(lista.length, 'produto', 'produtos')} · {qtd(totalUn, 'unidade', 'unidades')}</p>
         </div>
         <div className="lv-acoes">
           <Link href="/produtos/importar" className="lv-btn sec"><Icone nome="importar" />Importar planilha</Link>

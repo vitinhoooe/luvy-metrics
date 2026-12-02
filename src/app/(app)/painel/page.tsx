@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { exigirLoja } from '@/lib/sessao'
-import { brl, dataHora, inicioDia, inicioMes, num } from '@/lib/formato'
+import { brl, dataHora, inicioDia, inicioMes, num, qtd } from '@/lib/formato'
 import { Icone } from '@/components/Icone'
 import { FORMAS_PAGAMENTO } from '@/lib/constantes'
 import { Numero } from '@/components/Numero'
@@ -101,7 +101,7 @@ export default async function Painel({ searchParams }: { searchParams: Promise<{
         </div>
         <div className="lv-hoje-lado">
           <div className="lv-kpi"><span>Vendido no mês</span><strong>{brl(totalMes)}</strong><small>lucro bruto {brl(lucroMes)}</small></div>
-          <div className="lv-kpi"><span>Estoque (a custo)</span><strong>{brl(valorEstoque)}</strong><small>{num(prods.length)} produtos</small></div>
+          <div className="lv-kpi"><span>Estoque (a custo)</span><strong>{brl(valorEstoque)}</strong><small>{qtd(prods.length, 'produto', 'produtos')}</small></div>
         </div>
       </div>
 
@@ -117,7 +117,7 @@ export default async function Painel({ searchParams }: { searchParams: Promise<{
 
       <div className="lv-grid c2">
         <div className="lv-card">
-          <h2>Estoque baixo <small>{baixo.length > 0 ? `${baixo.length} produtos` : ''}</small></h2>
+          <h2>Estoque baixo <small>{baixo.length > 0 ? qtd(baixo.length, 'produto', 'produtos') : ''}</small></h2>
           {baixo.length === 0 ? (
             <p style={{ color: 'var(--dim)', fontSize: 14 }}>{prods.length ? 'Nenhum produto abaixo do mínimo. 👌' : 'Cadastre produtos para ver os alertas.'}</p>
           ) : (

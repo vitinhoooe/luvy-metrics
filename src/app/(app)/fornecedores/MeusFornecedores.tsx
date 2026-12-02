@@ -1,7 +1,7 @@
 'use client'
 import { useActionState, useEffect, useState } from 'react'
 import { Enviar, Mensagem, type Estado } from '@/components/Enviar'
-import { brl, data } from '@/lib/formato'
+import { brl, data, qtd } from '@/lib/formato'
 import { linkWhatsApp } from '@/lib/pedidos'
 import { telefoneBonito } from '@/lib/fornecedores'
 import { excluirFornecedor, salvarFornecedor } from './acoes'
@@ -86,7 +86,7 @@ export function MeusFornecedores({ fornecedores, resumo, loja, simular }: { forn
                   </div>
                 ) : <p className="obs" style={{ color: 'var(--dim)' }}>Nenhum produto com esse nome de fornecedor.</p>}
                 <dl>
-                  {f.prazo_dias != null && <><dt>Entrega</dt><dd>{f.prazo_dias} dias</dd></>}
+                  {f.prazo_dias != null && <><dt>Entrega</dt><dd>{qtd(f.prazo_dias, 'dia', 'dias')}</dd></>}
                   {f.pedido_minimo != null && <><dt>Pedido mínimo</dt><dd>{brl(f.pedido_minimo)}</dd></>}
                   {f.pagamento && <><dt>Pagamento</dt><dd>{f.pagamento}</dd></>}
                   {f.ultimo_pedido && <><dt>Último pedido</dt><dd>{data(f.ultimo_pedido + 'T12:00:00')}</dd></>}

@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { exigirLoja } from '@/lib/sessao'
-import { brl, data, num } from '@/lib/formato'
+import { brl, data, num, qtd } from '@/lib/formato'
 import { ImportarHistorico } from './ImportarHistorico'
 import { desfazerHistorico } from './acoes'
 
@@ -28,7 +28,7 @@ export default async function ImportarVendas() {
           <div className="lv-lista">
             {lotes.map((x) => (
               <div key={x.lote}>
-                <span>{num(x.vendas)} vendas · {brl(x.total)}<span className="sub" style={{ display: 'block', color: 'var(--dim)', fontSize: 12.5 }}>de {data(x.de)} a {data(x.ate)}</span></span>
+                <span>{qtd(x.vendas, 'venda', 'vendas')} · {brl(x.total)}<span className="sub" style={{ display: 'block', color: 'var(--dim)', fontSize: 12.5 }}>de {data(x.de)} a {data(x.ate)}</span></span>
                 {podeEditar && (
                   <form action={desfazerHistorico} className="fim">
                     <input type="hidden" name="lote" value={x.lote} />

@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
-import { brl, paraNumero } from '@/lib/formato'
+import { brl, paraNumero, qtd } from '@/lib/formato'
 import { CANAIS_PDV, FORMAS_PAGAMENTO } from '@/lib/constantes'
 import { finalizarVenda } from './acoes'
 
@@ -146,7 +146,7 @@ export function Pdv({ produtos, caixaAberto, podeEditar, simular }: { produtos: 
       </div>
 
       <aside className="lv-card lv-carrinho" aria-label="Venda atual">
-        <h2>Venda atual <small>{carrinho.reduce((s, l) => s + l.qtd, 0)} itens</small></h2>
+        <h2>Venda atual <small>{qtd(carrinho.reduce((s, l) => s + l.qtd, 0), 'item', 'itens')}</small></h2>
         {feito && <p className="lv-msg ok" style={{ marginBottom: 10 }}>Venda #{feito.numero} registrada · {brl(feito.total)}</p>}
         {carrinho.length === 0 ? (
           <p style={{ color: 'var(--dim)', fontSize: 14, padding: '8px 0 14px' }}>Toque nos produtos para adicionar.</p>

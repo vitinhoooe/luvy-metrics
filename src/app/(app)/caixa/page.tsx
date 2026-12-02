@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { exigirLoja } from '@/lib/sessao'
-import { brl, dataHora } from '@/lib/formato'
+import { brl, dataHora, qtd } from '@/lib/formato'
 import { FORMAS_PAGAMENTO } from '@/lib/constantes'
 import { FormAbrir, FormFechar } from './Forms'
 
@@ -48,7 +48,7 @@ export default async function Caixa() {
       ) : (
         <div className="lv-grid c2" style={{ alignItems: 'start' }}>
           <div className="lv-card">
-            <h2>Resumo do caixa <small>{vendas.length} vendas</small></h2>
+            <h2>Resumo do caixa <small>{qtd(vendas.length, 'venda', 'vendas')}</small></h2>
             <div className="lv-lista">
               {porForma.map((f) => <div key={f.id}><span style={{ minWidth: 70 }}>{f.nome}</span><span className="lv-barra" aria-hidden><i style={{ width: `${total ? (f.total / total) * 100 : 0}%` }} /></span><span className="fim">{brl(f.total)}</span></div>)}
               <div><strong>Total vendido</strong><span className="fim"><strong>{brl(total)}</strong></span></div>

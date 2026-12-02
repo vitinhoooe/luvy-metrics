@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useMemo, useRef, useState, useTransition } from 'react'
-import { brl, num } from '@/lib/formato'
+import { brl, num, qtd } from '@/lib/formato'
 import { lerPlanilha } from '@/lib/planilha'
 import { acharCabecalho, CAMPOS, mapearPorNome, montarLinhas, type Campo, type Mapeamento } from '@/lib/mapeamento'
 import { importar, sugerirMapeamento } from './acoes'
@@ -194,7 +194,7 @@ export function Importador({ podeEditar, simular }: { podeEditar: boolean; simul
 
           <div className="lv-acoes">
             <button className="lv-btn grande" disabled={pendente || montado.ok.length === 0} onClick={confirmar}>
-              {pendente ? 'Importando…' : `Importar ${num(montado.ok.length)} produtos`}
+              {pendente ? 'Importando…' : `Importar ${qtd(montado.ok.length, 'produto', 'produtos')}`}
             </button>
             <button className="lv-btn fant" onClick={() => setEtapa('mapear')} disabled={pendente}>Voltar às colunas</button>
           </div>

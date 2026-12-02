@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import { useMemo, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { brl, num } from '@/lib/formato'
+import { brl, num, qtd } from '@/lib/formato'
 import { promocao } from './acoes'
 
 export type ItemGiro = {
@@ -58,7 +58,7 @@ export function Giro({ itens, vista, diasParado, podeEditar, base, simular }: Pr
   function aplicar(p: number) {
     setMsg(null)
     iniciar(async () => {
-      if (simular) { setMsg({ ok: `Prévia: ${sel.size} produtos ficariam com ~${p}% de desconto na vitrine.` }); setSel(new Set()); return }
+      if (simular) { setMsg({ ok: `Prévia: ${qtd(sel.size, 'produto ficaria', 'produtos ficariam')} com ~${p}% de desconto na vitrine.` }); setSel(new Set()); return }
       const r = await promocao([...sel], p)
       setMsg(r)
       if (r.ok) { setSel(new Set()); router.refresh() }
@@ -110,7 +110,7 @@ export function Giro({ itens, vista, diasParado, podeEditar, base, simular }: Pr
                         <td className="dir esconde-cel">{(i.por_dia * 7).toFixed(1).replace('.', ',')}</td>
                         <td className="dir">
                           {i.quantidade === 0 ? <span className="lv-semaforo vermelho">esgotado</span>
-                            : <span className={`lv-semaforo ${(i.dias_restantes ?? 99) <= 7 ? 'vermelho' : 'verde'}`}>{i.dias_restantes} dias</span>}
+                            : <span className={`lv-semaforo ${(i.dias_restantes ?? 99) <= 7 ? 'vermelho' : 'verde'}`}>{qtd(i.dias_restantes, 'dia', 'dias')}</span>}
                         </td>
                         <td className="dir"><strong>{i.sugestao > 0 ? `${i.sugestao} un.` : '—'}</strong></td>
                         <td className="dir esconde-cel">{i.sugestao > 0 ? brl(i.sugestao * Number(i.custo)) : '—'}</td>
@@ -153,7 +153,7 @@ export function Giro({ itens, vista, diasParado, podeEditar, base, simular }: Pr
                       <td>{podeEditar && <input type="checkbox" className="lv-sel" checked={sel.has(i.id)} onChange={() => alternar(i.id)} aria-label={`Selecionar ${i.nome}`} />}</td>
                       <td><strong>{i.nome}</strong><div className="sub">{i.categoria ?? '—'}</div></td>
                       <td className="dir">{num(i.quantidade)}</td>
-                      <td className="dir esconde-cel">{i.dias_sem_vender} dias</td>
+                      <td className="dir esconde-cel">{qtd(i.dias_sem_vender, 'dia', 'dias')}</td>
                       <td className="dir"><strong>{brl(i.valor_parado)}</strong></td>
                       <td className="dir">{i.preco_promocional ? <span className="lv-selo ok">de {brl(i.preco)} por {brl(i.preco_promocional)}</span> : brl(i.preco)}</td>
                     </tr>
