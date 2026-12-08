@@ -3,6 +3,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { exigirEdicao, mensagemErro } from '@/lib/sessao'
 import { paraNumero } from '@/lib/formato'
+import { LIMITE_PRODUTOS } from '@/lib/planos'
 import type { Estado } from '@/components/Enviar'
 
 const texto = (fd: FormData, k: string, max = 160) => {
@@ -13,7 +14,7 @@ const texto = (fd: FormData, k: string, max = 160) => {
 export async function salvarProduto(_: Estado, fd: FormData): Promise<Estado> {
   let novoId: string | null = null
   try {
-    const { supabase, loja } = await exigirEdicao('catalogo')
+    const { supabase, loja, assinatura } = await exigirEdicao('catalogo')
     const id = texto(fd, 'id', 40)
     const nome = texto(fd, 'nome')
     if (!nome) return { erro: 'Informe o nome do produto.' }
@@ -46,6 +47,11 @@ export async function salvarProduto(_: Estado, fd: FormData): Promise<Estado> {
       }
       if (error) return { erro: mensagemErro(error) }
     } else {
+      const limite = LIMITE_PRODUTOS[assinatura.plano]
+      if (limite !== null) {
+        const { count } = await supabase.from('produtos').select('id', { count: 'exact', head: true }).eq('loja_id', loja.id).eq('ativo', true)
+        if ((count ?? 0) >= limite) return { erro: `O plano Revendedora vai até ${limite} produtos. Arquive os que não vende mais ou passe para o Starter.` }
+      }
       const quantidade = Math.max(0, Math.round(paraNumero(fd.get('quantidade')) ?? 0))
       const { data, error } = await supabase.from('produtos').insert({ ...dados, loja_id: loja.id, quantidade: 0 }).select('id').single()
       if (error) return { erro: mensagemErro(error) }

@@ -1,7 +1,7 @@
 // Fonte única da verdade: o que cada plano libera.
 // Para mudar um plano, edite só este arquivo.
 
-export type Plano = 'starter' | 'pro' | 'business'
+export type Plano = 'revendedora' | 'starter' | 'pro' | 'business'
 export type Status = 'teste' | 'ativo' | 'atrasado' | 'cancelado'
 
 export type Assinatura = {
@@ -12,6 +12,8 @@ export type Assinatura = {
 }
 
 export const PLANOS: Record<Plano, { nome: string; preco: string; periodo: string; nota?: string }> = {
+  // para quem revende (sacoleira): vitrine com Pix, estoque e clientes, até LIMITE_PRODUTOS produtos e sem atendente IA
+  revendedora: { nome: 'Revendedora', preco: '67', periodo: '/mês', nota: 'Até 200 produtos. Sem fidelidade.' },
   starter: { nome: 'Starter', preco: '97', periodo: '/mês' },
   // preço de lançamento: R$ 197 garantido por 12 meses para quem assinar no lançamento; depois, R$ 297.
   // quem assinar no lançamento mantém 197 por 12 meses (o preço fica no Payment Link da Stripe: quem assinou a R$ 197 continua nele).
@@ -20,13 +22,13 @@ export const PLANOS: Record<Plano, { nome: string; preco: string; periodo: strin
 }
 
 export const RECURSOS = {
-  catalogo: ['starter', 'pro', 'business'],
-  importar: ['starter', 'pro', 'business'],
-  pdv: ['starter', 'pro', 'business'],
-  calculadora: ['starter', 'pro', 'business'],
-  radar: ['starter', 'pro', 'business'],
-  espiao: ['starter', 'pro', 'business'],
-  vitrine: ['pro', 'business'],
+  catalogo: ['revendedora', 'starter', 'pro', 'business'],
+  importar: ['revendedora', 'starter', 'pro', 'business'],
+  pdv: ['revendedora', 'starter', 'pro', 'business'],
+  calculadora: ['revendedora', 'starter', 'pro', 'business'],
+  radar: ['revendedora', 'starter', 'pro', 'business'],
+  espiao: ['revendedora', 'starter', 'pro', 'business'],
+  vitrine: ['revendedora', 'pro', 'business'],
   atendenteIA: ['pro', 'business'],
   telegram: ['pro', 'business'],
   whatsappBeta: ['pro', 'business'],
@@ -37,10 +39,14 @@ export type Recurso = keyof typeof RECURSOS
 
 // limites mensais de IA (calibrar com o custo real medido)
 export const LIMITES: Record<Plano, { copiloto: number; atendente: number; importacoesIA: number }> = {
+  revendedora: { copiloto: 30, atendente: 0, importacoesIA: 10 },
   starter: { copiloto: 50, atendente: 0, importacoesIA: 30 },
   pro: { copiloto: 300, atendente: 500, importacoesIA: 60 },
   business: { copiloto: 600, atendente: 500, importacoesIA: 120 },
 }
+
+/** Máximo de produtos ativos por plano (null = sem limite). Revendedora tem limite para não substituir o Starter. */
+export const LIMITE_PRODUTOS: Record<Plano, number | null> = { revendedora: 200, starter: null, pro: null, business: null }
 
 const DIA = 86_400_000
 const TOLERANCIA_ATRASO = 3 * DIA

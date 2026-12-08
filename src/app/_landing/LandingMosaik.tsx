@@ -7,6 +7,7 @@ import './mosaik.css'
 const SIGNUP_URL = '/criar-conta'
 // links de pagamento da Stripe (aparecem só quando configurados): quem já decidiu assina direto
 const ASSINAR: Record<string, string | undefined> = {
+  Revendedora: process.env.NEXT_PUBLIC_STRIPE_LINK_REVENDEDORA ?? 'https://buy.stripe.com/eVq4gB3Xj9aCbJugOf0x203', // link público do Payment Link (R$ 67/mês)
   Starter: process.env.NEXT_PUBLIC_STRIPE_LINK_STARTER,
   Pro: process.env.NEXT_PUBLIC_STRIPE_LINK_PRO,
   Business: process.env.NEXT_PUBLIC_STRIPE_LINK_BUSINESS,
@@ -136,6 +137,11 @@ const ANTES_DEPOIS: [string, string, string][] = [
 
 const PLANOS = [
   {
+    nome: 'Revendedora', para: 'Para quem revende pelo WhatsApp e pelo Instagram.', preco: '67', periodo: '/mês', dia: 'R$ 2,23', nota: 'Até 200 produtos. Cobrado por mês, sem fidelidade.',
+    cta: 'Testar grátis', itens: ['Vitrine com seu link: manda um link em vez de 50 fotos', 'Pix e cartão pelo Mercado Pago da sua conta, sem comissão por venda', 'Estoque de até 200 produtos', 'Clientes: quem compra mais e quantas vezes', 'Preço e lucro de cada peça'],
+    sem: 'Sem atendente IA', destaque: false, selo: 'Novo',
+  },
+  {
     nome: 'Starter', para: 'Para controlar estoque, caixa e preço da loja.', preco: '97', periodo: '/mês', dia: 'R$ 3,23', nota: 'Cobrado por mês, sem fidelidade.',
     cta: 'Testar o Starter', itens: ['Estoque e catálogo sem limite de produtos', 'PDV da loja e caixa do dia', 'Importação de planilha com IA', 'Calculadora de preço por canal (loja, maquininha, site e marketplaces)', 'Lucro real de cada venda', 'Histórico de vendas: mês a mês, dias e horários de pico'],
     sem: 'Sem site próprio e sem atendente IA', destaque: false, selo: '',
@@ -189,7 +195,7 @@ const FAQ = [
   ['Já uso planilha. Qual a diferença?', 'A planilha não baixa o estoque quando você vende, não calcula a taxa de cada canal e não avisa quando algo está acabando. O LuvyMetrics faz tudo isso, e você importa a sua planilha no primeiro dia.'],
   ['Por que o Pro está R$ 197?', 'É o preço de lançamento para quem entra agora. Quem assina no lançamento paga R$ 197 por 12 meses, mesmo que o preço suba depois para R$ 297.'],
   ['Preciso de cartão para testar?', 'Não. São 7 dias com tudo liberado. Se não fizer sentido para a sua loja, é só não assinar.'],
-  ['E se eu quiser cancelar?', 'No Starter e no Pro não tem fidelidade: você cancela quando quiser e baixa seus produtos, vendas e clientes em planilha. O Business é anual: paga uma vez e usa o ano inteiro, com 2 meses grátis.'],
+  ['E se eu quiser cancelar?', 'No Revendedora, no Starter e no Pro não tem fidelidade: você cancela quando quiser e baixa seus produtos, vendas e clientes em planilha. O Business é anual: paga uma vez e usa o ano inteiro, com 2 meses grátis.'],
 ]
 
 const brlCalc = (n: number) => n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })

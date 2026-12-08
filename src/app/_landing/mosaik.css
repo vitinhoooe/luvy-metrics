@@ -344,8 +344,9 @@ html:not(.mk-ready) .mk .reveal { transition: none; }
 @media (max-width: 900px) { .mk-stage { bottom: auto; height: 34vh; } }
 
 /* ---------- planos (Starter, Pro, Business) ---------- */
-.mk-planos { margin-top: 44px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: stretch; }
-.mk-plano { display: flex; flex-direction: column; padding: 32px; border-radius: 22px; border: 1px solid rgba(255,255,255,.09);
+.mk-planos { margin-top: 44px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; align-items: stretch; }
+@media (max-width: 1200px) and (min-width: 901px) { .mk-planos { grid-template-columns: repeat(2, 1fr); } }
+.mk-plano { display: flex; flex-direction: column; padding: 28px; border-radius: 22px; border: 1px solid rgba(255,255,255,.09);
   background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.012)); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
 .mk-plano.destaque { background: linear-gradient(150deg, #fbfbfc, #e7e7ea); color: #0d0d0f; border-color: transparent; box-shadow: 0 40px 100px rgba(0,0,0,.5); transform: translateY(-10px); }
 .mk-plano.destaque.in { transform: translateY(-10px); }

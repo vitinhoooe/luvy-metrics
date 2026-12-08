@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: 'Planos' }
 export default async function Planos() {
   const { assinatura, loja, user } = await exigirLoja()
   const extra = { email: user.email ?? undefined, loja: loja.id }
-  const stripe = { starter: linkStripe('starter', extra), pro: linkStripe('pro', extra), business: linkStripe('business', extra) }
+  const stripe = { revendedora: linkStripe('revendedora', extra), starter: linkStripe('starter', extra), pro: linkStripe('pro', extra), business: linkStripe('business', extra) }
   const wpp = process.env.NEXT_PUBLIC_WPP_SUPORTE?.replace(/\D/g, '')
 
   return (

@@ -22,7 +22,8 @@ export function avisoValido(corpo: string, cabecalho: string | null, segredo: st
 /** Qual plano foi comprado: metadata "plano" do Payment Link ou, se faltar, pelo valor pago (centavos). */
 export function planoDaCompra(metadata: Record<string, string> | null | undefined, centavos: number | null | undefined): Plano | null {
   const m = metadata?.plano?.toLowerCase()
-  if (m === 'starter' || m === 'pro' || m === 'business') return m
+  if (m === 'revendedora' || m === 'starter' || m === 'pro' || m === 'business') return m
+  if (centavos === 6700) return 'revendedora'
   if (centavos === 9700) return 'starter'
   if (centavos === 19700 || centavos === 29700) return 'pro'
   if (centavos === 197000) return 'business'
@@ -32,6 +33,7 @@ export function planoDaCompra(metadata: Record<string, string> | null | undefine
 /** Plano pelo ID do preço da Stripe (STRIPE_PRICE_STARTER / _PRO / _BUSINESS). */
 export function planoDoPreco(precoId: string | null | undefined): Plano | null {
   if (!precoId) return null
+  if (precoId === process.env.STRIPE_PRICE_REVENDEDORA) return 'revendedora'
   if (precoId === process.env.STRIPE_PRICE_STARTER) return 'starter'
   if (precoId === process.env.STRIPE_PRICE_PRO) return 'pro'
   if (precoId === process.env.STRIPE_PRICE_BUSINESS) return 'business'
@@ -84,6 +86,8 @@ async function gravar(email: string | null, lojaId: string | null, d: { plano?: 
   if (loja) {
     const { error } = await s.from('assinaturas').update({ ...campos, atualizado_em: agora }).eq('loja_id', loja)
     if (error) throw error
+    // Revendedora não tem atendente IA: desliga a que ficou ligada no teste do Pro
+    if (d.plano === 'revendedora') await s.from('lojas').update({ atendente_ativo: false }).eq('id', loja)
   }
   return loja
 }
@@ -151,9 +155,12 @@ async function porCliente(cliente: string | null, d: { status: 'ativo' | 'atrasa
   return 'ATUALIZADO'
 }
 
+// link público do Payment Link do plano Revendedora (R$ 67/mês), usado se a variável de ambiente faltar
+const LINK_REVENDEDORA = 'https://buy.stripe.com/eVq4gB3Xj9aCbJugOf0x203'
+
 /** Link do Payment Link da Stripe para um plano, já com o e-mail e a loja (quem já tem conta). */
 export function linkStripe(plano: Plano, extra?: { email?: string; loja?: string }) {
-  const base = { starter: process.env.NEXT_PUBLIC_STRIPE_LINK_STARTER, pro: process.env.NEXT_PUBLIC_STRIPE_LINK_PRO, business: process.env.NEXT_PUBLIC_STRIPE_LINK_BUSINESS }[plano]
+  const base = { revendedora: process.env.NEXT_PUBLIC_STRIPE_LINK_REVENDEDORA ?? LINK_REVENDEDORA, starter: process.env.NEXT_PUBLIC_STRIPE_LINK_STARTER, pro: process.env.NEXT_PUBLIC_STRIPE_LINK_PRO, business: process.env.NEXT_PUBLIC_STRIPE_LINK_BUSINESS }[plano]
   if (!base) return null
   const u = new URL(base)
   if (extra?.email) u.searchParams.set('prefilled_email', extra.email)

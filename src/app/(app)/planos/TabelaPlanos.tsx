@@ -1,6 +1,10 @@
 import { PLANOS, type Assinatura, type Plano } from '@/lib/planos'
 
 const ITENS: Record<Plano, { sim: string[]; nao: string[] }> = {
+  revendedora: {
+    sim: ['Vitrine com seu link para mandar no WhatsApp e na bio', 'Pix e cartão pelo Mercado Pago, pedido confirmado sozinho', 'Estoque de até 200 produtos', 'Clientes: quem compra mais e quantas vezes', 'Preço e lucro de cada peça'],
+    nao: ['Atendente IA 24h', 'Mais de 200 produtos'],
+  },
   starter: {
     sim: ['Produtos e estoque sem limite', 'Importação de planilha com IA', 'PDV da loja e caixa do dia', 'Preço certo por canal', 'Lucro real de cada venda'],
     nao: ['Site próprio', 'Atendente IA 24h'],
@@ -16,15 +20,15 @@ const ITENS: Record<Plano, { sim: string[]; nao: string[] }> = {
 }
 
 // preço ÷ 30 dias (mensal) ou ÷ 365 (anual), arredondado ao centavo
-const POR_DIA: Record<Plano, string> = { starter: 'R$ 3,23', pro: 'R$ 6,57', business: 'R$ 5,40' }
+const POR_DIA: Record<Plano, string> = { revendedora: 'R$ 2,23', starter: 'R$ 3,23', pro: 'R$ 6,57', business: 'R$ 5,40' }
 
 export function TabelaPlanos({ assinatura, loja, wpp, stripe }: { assinatura: Assinatura; loja: string; wpp?: string; stripe?: Partial<Record<Plano, string | null>> }) {
-  const temStripe = !!(stripe?.starter || stripe?.pro || stripe?.business)
+  const temStripe = !!(stripe?.revendedora || stripe?.starter || stripe?.pro || stripe?.business)
   const ativo = assinatura.status === 'ativo' || assinatura.status === 'atrasado'
   return (
     <>
       <div className="lv-planos">
-        {(['starter', 'pro', 'business'] as Plano[]).map((id) => {
+        {(['revendedora', 'starter', 'pro', 'business'] as Plano[]).map((id) => {
           const p = PLANOS[id]
           const atual = ativo && assinatura.plano === id
           const msg = encodeURIComponent(`Olá! Quero assinar o plano ${p.nome} do LuvyMetrics para a loja ${loja}.`)

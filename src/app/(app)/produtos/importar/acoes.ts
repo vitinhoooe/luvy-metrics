@@ -2,7 +2,7 @@
 import { revalidatePath } from 'next/cache'
 import { exigirEdicao, mensagemErro } from '@/lib/sessao'
 import { mapearComIA } from '@/lib/ia'
-import { LIMITES } from '@/lib/planos'
+import { LIMITE_PRODUTOS, LIMITES } from '@/lib/planos'
 import { mapearPorNome, type LinhaImport, type Mapeamento } from '@/lib/mapeamento'
 
 export async function sugerirMapeamento(cabecalhos: string[], amostra: unknown[][]): Promise<{
@@ -32,10 +32,17 @@ export async function sugerirMapeamento(cabecalhos: string[], amostra: unknown[]
 
 export async function importar(linhas: LinhaImport[], modo: 'somar' | 'substituir' | 'pular', arquivo: string, mapa: Mapeamento) {
   try {
-    const { supabase } = await exigirEdicao('importar')
+    const { supabase, loja, assinatura } = await exigirEdicao('importar')
     if (!Array.isArray(linhas) || linhas.length === 0) return { erro: 'Nenhuma linha válida para importar.' }
     if (linhas.length > 5000) return { erro: 'A planilha passa de 5.000 produtos. Divida em partes.' }
     if (!['somar', 'substituir', 'pular'].includes(modo)) return { erro: 'Escolha o que fazer com produtos repetidos.' }
+    const limite = LIMITE_PRODUTOS[assinatura.plano]
+    if (limite !== null) {
+      const { count } = await supabase.from('produtos').select('id', { count: 'exact', head: true }).eq('loja_id', loja.id).eq('ativo', true)
+      if ((count ?? 0) + linhas.length > limite) {
+        return { erro: `O plano Revendedora vai até ${limite} produtos. Você tem ${count ?? 0} e a planilha tem ${linhas.length}. Importe menos linhas ou passe para o Starter.` }
+      }
+    }
 
     const { data, error } = await supabase.rpc('importar_produtos', {
       p_linhas: linhas,

@@ -192,7 +192,7 @@
 .lv-passos span.on { background: var(--ink); color: #fff; border-color: var(--ink); }
 
 /* ---------- planos ---------- */
-.lv-planos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.lv-planos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
 .lv-plano { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 22px; display: flex; flex-direction: column; gap: 14px; }
 .lv-plano.destaque { background: var(--noite); color: #fff; border-color: var(--noite); box-shadow: 0 0 0 1px var(--rosa) inset; }
 .lv-plano.destaque .lv-btn { background: #fff; color: var(--ink); border-color: #fff; }
