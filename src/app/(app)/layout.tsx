@@ -38,7 +38,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div className="lv">
       <div className="lv-shell">
-        <Lateral loja={loja.nome} cidade={`${loja.cidade} · ${loja.uf}`} />
+        <Lateral loja={loja.nome} cidade={`${loja.cidade} · ${loja.uf}`} semCaixa={!pode(assinatura, 'caixa')} />
         <main className="lv-main">
           <div className="lv-mobile-topo">
             <Logotipo tom="escuro" />
@@ -48,7 +48,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           {children}
         </main>
       </div>
-      <BarraInferior />
+      <BarraInferior semCaixa={!pode(assinatura, 'caixa')} />
       {pode(assinatura, 'vitrine') && <AlertaPedidos />}
     </div>
   )

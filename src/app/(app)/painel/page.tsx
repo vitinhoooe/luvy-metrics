@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { exigirLoja } from '@/lib/sessao'
+import { pode } from '@/lib/planos'
 import { brl, dataHora, inicioDia, inicioMes, num, qtd } from '@/lib/formato'
 import { Icone } from '@/components/Icone'
 import { FORMAS_PAGAMENTO } from '@/lib/constantes'
@@ -16,7 +17,8 @@ type Prod = { id: string; nome: string; quantidade: number; estoque_minimo: numb
 const somar = (vs: Venda[], k: 'total' | 'custo_total') => vs.reduce((s, v) => s + Number(v[k]), 0)
 
 export default async function Painel({ searchParams }: { searchParams: Promise<{ bemvinda?: string }> }) {
-  const { supabase, loja } = await exigirLoja()
+  const { supabase, loja, assinatura } = await exigirLoja()
+  const lojaFisica = pode(assinatura, 'caixa')
   const { bemvinda } = await searchParams
 
   const [{ data: vendasMes }, { data: produtos }, { data: caixa }] = await Promise.all([
@@ -134,7 +136,7 @@ export default async function Painel({ searchParams }: { searchParams: Promise<{
         </div>
 
         <div className="lv-card">
-          <h2>Caixa <small>{caixa ? `aberto ${dataHora(caixa.aberto_em)}` : 'fechado'}</small></h2>
+          <h2>{lojaFisica ? <>Caixa <small>{caixa ? `aberto ${dataHora(caixa.aberto_em)}` : 'fechado'}</small></> : 'Vendas de hoje'}</h2>
           {hoje.length === 0 ? (
             <p style={{ color: 'var(--dim)', fontSize: 14, marginBottom: 14 }}>Nenhuma venda hoje ainda.</p>
           ) : (
@@ -148,7 +150,7 @@ export default async function Painel({ searchParams }: { searchParams: Promise<{
               ))}
             </div>
           )}
-          <Link href="/caixa" className="lv-btn sec pq">{caixa ? 'Ver caixa' : 'Abrir caixa'}</Link>
+          {lojaFisica ? <Link href="/caixa" className="lv-btn sec pq">{caixa ? 'Ver caixa' : 'Abrir caixa'}</Link> : <Link href="/vender" className="lv-btn sec pq">Registrar venda</Link>}
         </div>
       </div>
 

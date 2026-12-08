@@ -139,7 +139,7 @@ const PLANOS = [
   {
     nome: 'Revendedora', para: 'Para quem revende pelo WhatsApp e pelo Instagram.', preco: '67', periodo: '/mês', dia: 'R$ 2,23', nota: 'Até 200 produtos. Cobrado por mês, sem fidelidade.',
     cta: 'Testar grátis', itens: ['Vitrine com seu link: manda um link em vez de 50 fotos', 'Pix e cartão pelo Mercado Pago da sua conta, sem comissão por venda', 'Estoque de até 200 produtos', 'Clientes: quem compra mais e quantas vezes', 'Preço e lucro de cada peça'],
-    sem: 'Sem atendente IA', destaque: false, selo: 'Novo',
+    sem: 'Sem caixa de loja física e sem atendente IA', destaque: false, selo: 'Novo',
   },
   {
     nome: 'Starter', para: 'Para controlar estoque, caixa e preço da loja.', preco: '97', periodo: '/mês', dia: 'R$ 3,23', nota: 'Cobrado por mês, sem fidelidade.',

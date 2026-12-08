@@ -24,7 +24,10 @@ export const PLANOS: Record<Plano, { nome: string; preco: string; periodo: strin
 export const RECURSOS = {
   catalogo: ['revendedora', 'starter', 'pro', 'business'],
   importar: ['revendedora', 'starter', 'pro', 'business'],
+  // registrar venda (WhatsApp, Instagram); o canal 'loja física' e o caixa do dia ficam no recurso caixa
   pdv: ['revendedora', 'starter', 'pro', 'business'],
+  // loja física: abrir/fechar caixa e venda no balcão (fora do Revendedora para ele não substituir o Starter)
+  caixa: ['starter', 'pro', 'business'],
   calculadora: ['revendedora', 'starter', 'pro', 'business'],
   radar: ['revendedora', 'starter', 'pro', 'business'],
   espiao: ['revendedora', 'starter', 'pro', 'business'],

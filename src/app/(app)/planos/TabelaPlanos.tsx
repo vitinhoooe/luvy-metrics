@@ -2,8 +2,8 @@ import { PLANOS, type Assinatura, type Plano } from '@/lib/planos'
 
 const ITENS: Record<Plano, { sim: string[]; nao: string[] }> = {
   revendedora: {
-    sim: ['Vitrine com seu link para mandar no WhatsApp e na bio', 'Pix e cartão pelo Mercado Pago, pedido confirmado sozinho', 'Estoque de até 200 produtos', 'Clientes: quem compra mais e quantas vezes', 'Preço e lucro de cada peça'],
-    nao: ['Atendente IA 24h', 'Mais de 200 produtos'],
+    sim: ['Vitrine com seu link para mandar no WhatsApp e na bio', 'Pix e cartão pelo Mercado Pago, pedido confirmado sozinho', 'Estoque de até 200 produtos', 'Clientes: quem compra mais e quantas vezes', 'Registro das vendas do WhatsApp e do Instagram', 'Preço e lucro de cada peça'],
+    nao: ['Caixa e venda de loja física', 'Atendente IA 24h', 'Mais de 200 produtos'],
   },
   starter: {
     sim: ['Produtos e estoque sem limite', 'Importação de planilha com IA', 'PDV da loja e caixa do dia', 'Preço certo por canal', 'Lucro real de cada venda'],

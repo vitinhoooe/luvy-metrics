@@ -6,7 +6,7 @@ import type { Estado } from '@/components/Enviar'
 
 export async function abrirCaixa(_: Estado, fd: FormData): Promise<Estado> {
   try {
-    const { supabase, loja } = await exigirEdicao('pdv')
+    const { supabase, loja } = await exigirEdicao('caixa')
     const troco = paraNumero(fd.get('troco')) ?? 0
     if (troco < 0) return { erro: 'Troco inválido.' }
     const { error } = await supabase.from('caixas').insert({ loja_id: loja.id, troco_inicial: troco })
@@ -21,7 +21,7 @@ export async function abrirCaixa(_: Estado, fd: FormData): Promise<Estado> {
 
 export async function fecharCaixa(_: Estado, fd: FormData): Promise<Estado> {
   try {
-    const { supabase, loja } = await exigirEdicao('pdv')
+    const { supabase, loja } = await exigirEdicao('caixa')
     const id = String(fd.get('id') ?? '')
     const contado = paraNumero(fd.get('contado'))
     if (contado === null || contado < 0) return { erro: 'Informe quanto tem de dinheiro na gaveta.' }

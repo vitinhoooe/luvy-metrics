@@ -55,6 +55,9 @@ const PREVIA: Record<string, string> = {
   '/vendas': '/previa/vendas', '/vendas/historico': '/previa/vendas/historico', '/calculadora': '/previa/calculadora', '/planos': '/previa/planos',
   '/produtos/importar': '/previa/importar', '/vitrine': '/previa/vitrine', '/pedidos': '/previa/pedidos', '/repor': '/previa/repor', '/repor?v=parado': '/previa/repor?v=parado', '/clientes': '/previa/clientes', '/fornecedores': '/previa/fornecedores', '/vendas/importar': '/previa/importar-vendas', '/integracoes': '/previa/integracoes', '/ajuda': '/previa/ajuda','/atendente': '/previa/atendente', '/produtos/novo': '/previa/produtos', '/produtos?filtro=baixo': '/previa/produtos', '/conta': '/previa/planos',
 }
+// plano sem loja física (Revendedora): some o Caixa e, na barra do celular, entra Vendas no lugar
+const BAIXO_SEM_CAIXA = BAIXO.map((i) => (i.href === '/caixa' ? { href: '/vendas', nome: 'Vendas', icone: 'vendas' } : i))
+const tiraCaixa = <T extends { href: string }>(l: T[], semCaixa?: boolean) => (semCaixa ? l.filter((i) => i.href !== '/caixa') : l)
 const rota = (href: string, previa?: boolean) => (previa ? PREVIA[href] ?? '/previa' : href)
 const ativo = (p: string, href: string) => (href === '/previa' ? p === href : p === href || p.startsWith(href + '/'))
 
@@ -76,7 +79,7 @@ function useManterTelasProntas(previa?: boolean) {
   }, [router, previa])
 }
 
-export function Lateral({ loja, cidade, previa }: { loja: string; cidade: string; previa?: boolean }) {
+export function Lateral({ loja, cidade, previa, semCaixa }: { loja: string; cidade: string; previa?: boolean; semCaixa?: boolean }) {
   const p = usePathname()
   useManterTelasProntas(previa)
   return (
@@ -87,7 +90,7 @@ export function Lateral({ loja, cidade, previa }: { loja: string; cidade: string
         <Icone nome="buscar" />Buscar<kbd>Ctrl K</kbd>
       </button>
       <nav className="lv-nav" aria-label="Principal">
-        {PRINCIPAL.map((i) => {
+        {tiraCaixa(PRINCIPAL, semCaixa).map((i) => {
           const h = rota(i.href, previa)
           return <Link key={i.href} href={h} prefetch className={ativo(p, h) ? 'on' : ''}><Icone nome={i.icone} />{i.nome}</Link>
         })}
@@ -97,16 +100,16 @@ export function Lateral({ loja, cidade, previa }: { loja: string; cidade: string
         <Link href={rota('/planos', previa)} prefetch className={ativo(p, rota('/planos', previa)) ? 'on' : ''}><Icone nome="planos" />Planos</Link>
         <Link href={rota('/conta', previa)} prefetch className={!previa && ativo(p, '/conta') ? 'on' : ''}><Icone nome="conta" />Minha conta</Link>
       </div>
-      <Comandos previa={previa} />
+      <Comandos previa={previa} semCaixa={semCaixa} />
     </aside>
   )
 }
 
-export function BarraInferior({ previa }: { previa?: boolean }) {
+export function BarraInferior({ previa, semCaixa }: { previa?: boolean; semCaixa?: boolean }) {
   const p = usePathname()
   return (
     <nav className="lv-baixo" aria-label="Atalhos">
-      {BAIXO.map((i) => {
+      {(semCaixa ? BAIXO_SEM_CAIXA : BAIXO).map((i) => {
         const h = rota(i.href, previa)
         return <Link key={i.href} href={h} prefetch className={ativo(p, h) ? 'on' : ''}><Icone nome={i.icone} />{i.nome}</Link>
       })}
@@ -117,7 +120,7 @@ export function BarraInferior({ previa }: { previa?: boolean }) {
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
 /** Paleta de comandos: Ctrl+K (ou Cmd+K) para buscar uma tela ou ação e ir direto. */
-function Comandos({ previa }: { previa?: boolean }) {
+function Comandos({ previa, semCaixa }: { previa?: boolean; semCaixa?: boolean }) {
   const [aberto, setAberto] = useState(false)
   const [q, setQ] = useState('')
   const [sel, setSel] = useState(0)
@@ -138,10 +141,11 @@ function Comandos({ previa }: { previa?: boolean }) {
 
   const lista = useMemo(() => {
     const t = norm(q.trim())
-    const todos = [...ACOES, ...PRINCIPAL.map((i) => ({ ...i, dica: '' }))]
+    const acoes = tiraCaixa(semCaixa ? ACOES.map((a) => (a.href === '/vender' ? { ...a, nome: 'Registrar venda', dica: 'vender venda whatsapp instagram' } : a)) : ACOES, semCaixa)
+    const todos = [...acoes, ...tiraCaixa(PRINCIPAL, semCaixa).map((i) => ({ ...i, dica: '' }))]
     const unicos = todos.filter((x, i) => todos.findIndex((y) => y.nome === x.nome) === i)
-    return t ? unicos.filter((x) => norm(`${x.nome} ${x.dica}`).includes(t)) : ACOES
-  }, [q])
+    return t ? unicos.filter((x) => norm(`${x.nome} ${x.dica}`).includes(t)) : acoes
+  }, [q, semCaixa])
 
   function ir(href: string) {
     setAberto(false)

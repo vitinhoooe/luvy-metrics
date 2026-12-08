@@ -10,11 +10,11 @@ type Linha = { p: ProdPdv; qtd: number }
 
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
-export function Pdv({ produtos, caixaAberto, podeEditar, simular }: { produtos: ProdPdv[]; caixaAberto: boolean; podeEditar: boolean; simular?: boolean }) {
+export function Pdv({ produtos, caixaAberto, podeEditar, simular, lojaFisica = true }: { produtos: ProdPdv[]; caixaAberto: boolean; podeEditar: boolean; simular?: boolean; lojaFisica?: boolean }) {
   const [busca, setBusca] = useState('')
   const [carrinho, setCarrinho] = useState<Linha[]>([])
   const [forma, setForma] = useState<string>('pix')
-  const [canal, setCanal] = useState<string>('balcao')
+  const [canal, setCanal] = useState<string>(lojaFisica ? 'balcao' : 'whatsapp')
   const [desconto, setDesconto] = useState('')
   const [erro, setErro] = useState<string | null>(null)
   const [feito, setFeito] = useState<{ numero: number; total: number } | null>(null)
@@ -111,7 +111,7 @@ export function Pdv({ produtos, caixaAberto, podeEditar, simular }: { produtos: 
         </div>
       )}
       <div>
-        {!caixaAberto && (
+        {lojaFisica && !caixaAberto && (
           <div className="lv-aviso" style={{ marginBottom: 12 }}>
             <span>O caixa está fechado. Dá para vender assim mesmo, mas abrir o caixa ajuda a conferir o dinheiro no fim do dia.</span>
             <Link href="/caixa" className="lv-btn sec pq">Abrir caixa</Link>
@@ -171,7 +171,7 @@ export function Pdv({ produtos, caixaAberto, podeEditar, simular }: { produtos: 
         <div className="lv-total pulo" key={pulo}><span>Total</span><strong>{brl(total)}</strong></div>
         <div className="lv-canal" role="radiogroup" aria-label="Onde vendeu">
           <span>Onde vendeu</span>
-          {CANAIS_PDV.map((c) => (
+          {CANAIS_PDV.filter((c) => lojaFisica || c.id !== 'balcao').map((c) => (
             <button key={c.id} type="button" role="radio" aria-checked={canal === c.id} className={canal === c.id ? 'on' : ''} onClick={() => setCanal(c.id)}>{c.nome}</button>
           ))}
         </div>

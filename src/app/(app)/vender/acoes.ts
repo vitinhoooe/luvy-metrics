@@ -2,12 +2,14 @@
 import { revalidatePath } from 'next/cache'
 import { exigirEdicao, mensagemErro } from '@/lib/sessao'
 import { CANAIS_PDV, FORMAS_PAGAMENTO } from '@/lib/constantes'
+import { pode } from '@/lib/planos'
 
 export type ItemCarrinho = { produto_id: string; quantidade: number; preco_unit: number }
 
 export async function finalizarVenda(itens: ItemCarrinho[], forma: string, desconto: number, canal = 'balcao') {
   try {
-    const { supabase } = await exigirEdicao('pdv')
+    const { supabase, assinatura } = await exigirEdicao('pdv')
+    if (canal === 'balcao' && !pode(assinatura, 'caixa')) return { erro: 'Venda de loja física faz parte do Starter e do Pro. Escolha WhatsApp ou Instagram.' }
     if (!FORMAS_PAGAMENTO.some((f) => f.id === forma)) return { erro: 'Escolha a forma de pagamento.' }
     if (!CANAIS_PDV.some((c) => c.id === canal)) return { erro: 'Escolha onde a venda aconteceu.' }
     const limpos = (Array.isArray(itens) ? itens : [])

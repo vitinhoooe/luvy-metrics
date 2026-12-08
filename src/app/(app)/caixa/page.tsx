@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { exigirLoja } from '@/lib/sessao'
+import { pode } from '@/lib/planos'
 import { brl, dataHora, qtd } from '@/lib/formato'
 import { FORMAS_PAGAMENTO } from '@/lib/constantes'
 import { FormAbrir, FormFechar } from './Forms'
@@ -9,7 +11,21 @@ export const metadata: Metadata = { title: 'Caixa' }
 type Venda = { total: number; custo_total: number; forma_pagamento: string }
 
 export default async function Caixa() {
-  const { supabase, podeEditar } = await exigirLoja()
+  const { supabase, podeEditar, assinatura } = await exigirLoja()
+  if (!pode(assinatura, 'caixa')) {
+    return (
+      <>
+        <div className="lv-top"><div><h1>Caixa</h1><p>Abrir e fechar o caixa da loja física, com o troco e o dinheiro da gaveta.</p></div></div>
+        <div className="lv-card" style={{ maxWidth: 620 }}>
+          <p style={{ marginBottom: 14 }}>O caixa da loja física faz parte dos planos <strong>Starter</strong> e <strong>Pro</strong>. No Revendedora, suas vendas do WhatsApp e do Instagram ficam em Vendas.</p>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <Link href="/vendas" className="lv-btn sec">Ver minhas vendas</Link>
+            <Link href="/planos" className="lv-btn">Ver planos</Link>
+          </div>
+        </div>
+      </>
+    )
+  }
   const [{ data: aberto }, { data: fechados }] = await Promise.all([
     supabase.from('caixas').select('id, troco_inicial, aberto_em').eq('status', 'aberto').maybeSingle(),
     supabase.from('caixas').select('id, troco_inicial, valor_contado, aberto_em, fechado_em, observacao').eq('status', 'fechado').order('fechado_em', { ascending: false }).limit(10),
