@@ -64,56 +64,86 @@ function Grafico() {
   )
 }
 
+/* ---------- relógio único "ao vivo": um intervalo para todos, só re-renderiza os números ---------- */
+const ouvintes = new Set<(n: number) => void>()
+let tique = 0, timer: ReturnType<typeof setInterval> | null = null, ligado = true
+function liga() {
+  if (timer || typeof window === 'undefined') return
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  timer = setInterval(() => { if (!ligado || document.hidden) return; tique++; ouvintes.forEach((f) => f(tique)) }, 2400)
+}
+function useTique() {
+  const [n, setN] = useState(tique)
+  useEffect(() => { ouvintes.add(setN); liga(); return () => { ouvintes.delete(setN); if (!ouvintes.size && timer) { clearInterval(timer); timer = null } } }, [])
+  return n
+}
+const BARRAS0 = [38, 52, 44, 61, 57, 72, 66, 80, 74, 88]
+const sorteio = (i: number) => 40 + ((i * 37) % 55)
+
+function PedidosHoje() { const n = useTique(); return <b className="c3-num pisca" key={n}>{14 + (n % 27)}</b> }
+function Faturamento() {
+  const n = useTique()
+  let f = 52431; for (let i = 1; i <= n % 45; i++) f += PEDIDOS[i % PEDIDOS.length][1]
+  return <b className="c3-num grande pisca" key={n}>{brl(Math.round(f))}</b>
+}
+function Barras() {
+  const n = useTique()
+  const v = Array.from({ length: 10 }, (_, k) => { const j = n + k; return j < 10 ? BARRAS0[j] : sorteio(j) })
+  return <div className="c3-barras">{v.map((h, i) => <i key={i} style={{ transform: `scaleY(${h / 100})` }} />)}</div>
+}
+function Meta() {
+  const m = 72 + (useTique() % 25)
+  return (
+    <div className="c3-card c3-meta">
+      <svg viewBox="0 0 42 42" aria-hidden><circle cx="21" cy="21" r="16" fill="none" stroke="rgba(255,255,255,.1)" strokeWidth="5" />
+        <circle cx="21" cy="21" r="16" fill="none" stroke="url(#c3-dn)" strokeWidth="5" strokeLinecap="round" strokeDasharray={`${(m / 100) * 100.5} 100.5`} transform="rotate(-90 21 21)" />
+        <defs><linearGradient id="c3-dn"><stop offset="0" stopColor="#ff6fa3" /><stop offset="1" stopColor="#a78bfa" /></linearGradient></defs></svg>
+      <div><span className="c3-peq">Meta do mês</span><b>{m}%</b></div>
+    </div>
+  )
+}
+function NovoPedido() {
+  const n = useTique(); const p = PEDIDOS[n % PEDIDOS.length]
+  return (
+    <div className="c3-card largo c3-toast" key={n}>
+      <IcPix /><div><span className="c3-peq">Novo pedido · {p[0]}</span><b>{brl2(p[1])}</b><span className="c3-peq">{p[2]}</span></div><span className="c3-ok">pago</span>
+    </div>
+  )
+}
+
+const CANAIS: [string, number][] = [['Loja física', 41], ['Site com Pix', 27], ['WhatsApp', 19], ['Instagram', 13]]
+
 export default function Cena3D({ variante = 'site', legenda = true }: { variante?: 'site' | 'login'; legenda?: boolean }) {
   const raiz = useRef<HTMLDivElement>(null)
-  // números "ao vivo" (exemplo)
-  const [fat, setFat] = useState(52431)
-  const [ped, setPed] = useState(14)
-  const [barras, setBarras] = useState([38, 52, 44, 61, 57, 72, 66, 80, 74, 88])
-  const [ultimo, setUltimo] = useState(0)
-  const [meta, setMeta] = useState(72)
+  const palco = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    let i = 0
-    const t = setInterval(() => {
-      if (document.hidden) return
-      i++
-      const p = PEDIDOS[i % PEDIDOS.length]
-      setUltimo(i % PEDIDOS.length)
-      setFat((f) => (f > 58900 ? 52431 : Math.round(f + p[1])))
-      setPed((n) => (n > 40 ? 14 : n + 1))
-      setMeta((m) => (m >= 96 ? 72 : m + 1))
-      setBarras((b) => [...b.slice(1), Math.round(40 + Math.random() * 55)])
-    }, 2400)
-    return () => clearInterval(t)
-  }, [])
-
-  useEffect(() => {
-    const el = raiz.current
-    if (!el) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const el = raiz.current, pc = palco.current
+    if (!el || !pc) return
+    // fora da tela: para tudo (animações e números)
+    const io = new IntersectionObserver(([e]) => { ligado = e.isIntersecting; el.classList.toggle('parado', !e.isIntersecting) })
+    io.observe(el)
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return () => io.disconnect()
     const fino = window.matchMedia('(pointer: fine) and (min-width: 901px)').matches
-    let mx = 0, my = 0, tx = 0, ty = 0, rol = 0, raf = 0
+    const celular = !window.matchMedia('(min-width: 901px)').matches
+    let mx = 0, my = 0, tx = 0, ty = 0, rol = 0, rr = 0, raf = 0
+    // escreve o transform direto no palco (sem variáveis CSS: não recalcula o estilo da página toda)
     const quadro = () => {
       raf = 0
-      tx += (mx - tx) * .07; ty += (my - ty) * .07
-      el.style.setProperty('--px', tx.toFixed(4))
-      el.style.setProperty('--py', ty.toFixed(4))
-      el.style.setProperty('--rol', rol.toFixed(3))
-      if (Math.abs(mx - tx) > .001 || Math.abs(my - ty) > .001) raf = requestAnimationFrame(quadro)
+      tx += (mx - tx) * .09; ty += (my - ty) * .09; rr += (rol - rr) * .2
+      pc.style.transform = celular
+        ? `translate3d(0,0,${(rr * 120).toFixed(1)}px)`
+        : `translate3d(0,0,${(rr * 220).toFixed(1)}px) rotateY(${(tx * 9).toFixed(3)}deg) rotateX(${(ty * -6).toFixed(3)}deg)`
+      if (Math.abs(mx - tx) > .0005 || Math.abs(my - ty) > .0005 || Math.abs(rol - rr) > .001) raf = requestAnimationFrame(quadro)
     }
     const pede = () => { if (!raf) raf = requestAnimationFrame(quadro) }
     const move = (e: PointerEvent) => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; pede() }
     const rola = () => { rol = Math.min(1, scrollY / innerHeight); pede() }
     if (fino) addEventListener('pointermove', move, { passive: true })
-    addEventListener('scroll', rola, { passive: true })
-    rola()
-    return () => { removeEventListener('pointermove', move); removeEventListener('scroll', rola); cancelAnimationFrame(raf) }
+    // no celular a cena não acompanha a rolagem (mais leve)
+    if (!celular) { addEventListener('scroll', rola, { passive: true }); rola() }
+    return () => { io.disconnect(); removeEventListener('pointermove', move); removeEventListener('scroll', rola); cancelAnimationFrame(raf) }
   }, [])
-
-  const p = PEDIDOS[ultimo]
-  const canais: [string, number][] = [['Loja física', 41], ['Site com Pix', 27], ['WhatsApp', 19], ['Instagram', 13]]
 
   return (
     <div className={`c3 c3-${variante}`} ref={raiz}>
@@ -122,7 +152,7 @@ export default function Cena3D({ variante = 'site', legenda = true }: { variante
         <span className="c3-chao" />
       </div>
 
-      <div className="c3-palco" aria-hidden>
+      <div className="c3-palco" ref={palco} aria-hidden>
         {/* painel da esquerda */}
         <div className="c3-parede esq">
           <div className="c3-card largo">
@@ -135,11 +165,11 @@ export default function Cena3D({ variante = 'site', legenda = true }: { variante
           </div>
           <div className="c3-card">
             <div className="c3-topo"><span>Pedidos hoje</span></div>
-            <b className="c3-num pisca" key={ped}>{ped}</b><span className="c3-sobe">● ao vivo</span>
+            <PedidosHoje /><span className="c3-sobe">● ao vivo</span>
           </div>
           <div className="c3-card largo">
             <div className="c3-topo"><span>Vendas por dia</span><em>últimos 10 dias</em></div>
-            <div className="c3-barras">{barras.map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}</div>
+            <Barras />
           </div>
         </div>
 
@@ -147,27 +177,20 @@ export default function Cena3D({ variante = 'site', legenda = true }: { variante
         <div className="c3-parede dir">
           <div className="c3-card largo destaque">
             <div className="c3-topo"><span>Faturamento do mês</span><em className="vivo">● ao vivo</em></div>
-            <b className="c3-num grande pisca" key={fat}>{brl(fat)}</b><span className="c3-sobe">▲ 18% no mês</span>
+            <Faturamento /><span className="c3-sobe">▲ 18% no mês</span>
           </div>
           <div className="c3-card largo">
             <div className="c3-topo"><span>Canais de venda</span><em>mês</em></div>
             <ul className="c3-canais">
-              {canais.map(([n, v]) => <li key={n}><span>{n}</span><i><b style={{ width: `${v * 2.2}%` }} /></i><em>{v}%</em></li>)}
+              {CANAIS.map(([n, v]) => <li key={n}><span>{n}</span><i><b style={{ width: `${v * 2.2}%` }} /></i><em>{v}%</em></li>)}
             </ul>
           </div>
-          <div className="c3-card c3-meta">
-            <svg viewBox="0 0 42 42" aria-hidden><circle cx="21" cy="21" r="16" fill="none" stroke="rgba(255,255,255,.1)" strokeWidth="5" />
-              <circle cx="21" cy="21" r="16" fill="none" stroke="url(#c3-dn)" strokeWidth="5" strokeLinecap="round" strokeDasharray={`${(meta / 100) * 100.5} 100.5`} transform="rotate(-90 21 21)" />
-              <defs><linearGradient id="c3-dn"><stop offset="0" stopColor="#ff6fa3" /><stop offset="1" stopColor="#a78bfa" /></linearGradient></defs></svg>
-            <div><span className="c3-peq">Meta do mês</span><b>{meta}%</b></div>
-          </div>
+          <Meta />
           <div className="c3-card">
             <div className="c3-topo"><span>Estoque</span><em className="alerta">3 acabando</em></div>
             <ul className="c3-lista"><li><span>Body renda · P</span><b>1</b></li><li><span>Camisola · M</span><b>2</b></li></ul>
           </div>
-          <div className="c3-card largo c3-toast" key={ultimo}>
-            <IcPix /><div><span className="c3-peq">Novo pedido · {p[0]}</span><b>{brl2(p[1])}</b><span className="c3-peq">{p[2]}</span></div><span className="c3-ok">pago</span>
-          </div>
+          <NovoPedido />
         </div>
 
         {/* ícones passando em profundidade */}

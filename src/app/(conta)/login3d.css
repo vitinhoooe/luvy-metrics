@@ -3,10 +3,9 @@
   background: radial-gradient(60% 55% at 50% 42%, #24152b 0%, #120c15 70%); color: #f3eef5;
   font-family: var(--mk-sans), system-ui, sans-serif; }
 .l3-caixa { position: relative; z-index: 2; width: min(420px, 100%); padding: 34px 30px 26px; border-radius: 26px; text-align: center;
-  background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.04) 40%), rgba(24,14,30,.55);
+  background: linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.03) 40%), rgba(24,14,30,.86);
   border: 1px solid rgba(255,255,255,.16);
   box-shadow: inset 0 1px .5px rgba(255,255,255,.5), 0 40px 90px rgba(0,0,0,.55), 0 0 80px rgba(224,69,127,.12);
-  backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
   animation: l3-entra 1s cubic-bezier(.16,1,.3,1) both .15s; }
 @keyframes l3-entra { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
 .l3-marca { display: inline-flex; justify-content: center; margin-bottom: 14px; color: #fff; }
@@ -26,3 +25,9 @@
   .l3-caixa { backdrop-filter: none; -webkit-backdrop-filter: none; background: linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,.02) 40%), rgba(24,14,30,.92); }
 }
 @media (max-width: 900px) { .l3 { padding: 130px 16px 120px; } }
+/* textos da página /entrar dentro do cartão */
+.l3-caixa > p:not(.l3-pe):not(.lv-conta-rodape) { margin: 6px auto 22px; max-width: 300px; font-size: 14px; line-height: 1.5; color: #c4b7c9; }
+.l3 .lv-conta-rodape { margin: 18px 0 0; font-size: 14px; color: #c4b7c9; text-align: center; }
+.l3 .lv-conta-rodape a { color: #ffb4cf; font-weight: 600; }
+.l3 .lv-msg.erro { background: rgba(180,35,24,.2); color: #ffb4a8; }
+.l3-pe { margin: 16px 0 0; font-size: 11.5px; color: #8f8294; }

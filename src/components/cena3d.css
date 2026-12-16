@@ -8,20 +8,18 @@
 
 /* luzes e chão */
 .c3-fundo { position: absolute; inset: 0; }
-.c3-brilho { position: absolute; border-radius: 50%; filter: blur(80px); }
-.c3-brilho.a { width: 40vw; height: 40vw; left: -8vw; top: 10%; background: radial-gradient(circle, rgba(224,69,127,.45), transparent 65%); animation: c3-respira 9s ease-in-out infinite; }
-.c3-brilho.b { width: 44vw; height: 44vw; right: -10vw; top: 5%; background: radial-gradient(circle, rgba(94,47,136,.65), transparent 65%); animation: c3-respira 11s ease-in-out infinite reverse; }
+.c3-brilho { position: absolute; border-radius: 50%; }
+.c3-brilho.a { width: 40vw; height: 40vw; left: -8vw; top: 10%; background: radial-gradient(circle, rgba(224,69,127,.32), rgba(224,69,127,.08) 40%, transparent 68%); animation: c3-respira 9s ease-in-out infinite; will-change: opacity; }
+.c3-brilho.b { width: 44vw; height: 44vw; right: -10vw; top: 5%; background: radial-gradient(circle, rgba(94,47,136,.5), rgba(94,47,136,.12) 40%, transparent 68%); animation: c3-respira 11s ease-in-out infinite reverse; will-change: opacity; }
 .c3-brilho.c { width: 50vw; height: 24vw; left: 25vw; bottom: -10vw; background: radial-gradient(ellipse, rgba(255,111,163,.22), transparent 70%); }
-@keyframes c3-respira { 50% { transform: scale(1.12); opacity: .8; } }
+@keyframes c3-respira { 50% { opacity: .65; } }
 .c3-chao { position: absolute; left: -20%; right: -20%; bottom: -8%; height: 55%;
   background-image: linear-gradient(rgba(255,140,190,.16) 1px, transparent 1px), linear-gradient(90deg, rgba(255,140,190,.16) 1px, transparent 1px);
   background-size: 70px 70px; transform: perspective(600px) rotateX(62deg); transform-origin: 50% 100%;
-  mask-image: linear-gradient(to top, #000 10%, transparent 85%); animation: c3-chao 6s linear infinite; }
-@keyframes c3-chao { to { background-position: 0 70px; } }
+  mask-image: linear-gradient(to top, #000 10%, transparent 85%); }
 
 /* palco: gira com o mouse e se aproxima com a rolagem */
-.c3-palco { position: absolute; inset: 0; transform-style: preserve-3d;
-  transform: translateZ(calc(var(--rol) * 220px)) rotateY(calc(var(--px) * 9deg)) rotateX(calc(var(--py) * -6deg)); }
+.c3-palco { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
 
 /* paredes */
 .c3-parede { position: absolute; top: 50%; width: min(33vw, 500px); display: grid; grid-template-columns: 1fr 1fr; gap: 12px; transform-style: preserve-3d; }
@@ -37,9 +35,9 @@
 .c3-card { border-radius: 16px; padding: 14px 16px; min-width: 0;
   background: linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,.02) 60%), rgba(28,17,38,.82);
   border: 1px solid rgba(255,255,255,.12);
-  box-shadow: inset 0 1px .5px rgba(255,255,255,.35), 0 20px 50px rgba(0,0,0,.4); }
+  box-shadow: inset 0 1px .5px rgba(255,255,255,.35), 0 12px 28px rgba(0,0,0,.35); }
 .c3-card.largo { grid-column: span 2; }
-.c3-card.destaque { border-color: rgba(255,111,163,.4); box-shadow: inset 0 1px .5px rgba(255,255,255,.4), 0 0 40px rgba(224,69,127,.25), 0 20px 50px rgba(0,0,0,.4); }
+.c3-card.destaque { border-color: rgba(255,111,163,.4); box-shadow: inset 0 1px .5px rgba(255,255,255,.4), 0 0 26px rgba(224,69,127,.22), 0 12px 28px rgba(0,0,0,.35); }
 .c3-topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: #cbbfd0; white-space: nowrap; }
 .c3-topo em { font-style: normal; font-size: 11px; color: #9c8fa1; }
 .c3-topo em.alerta { color: #ffb4cf; background: rgba(224,69,127,.18); padding: 2px 8px; border-radius: 999px; }
@@ -48,14 +46,13 @@
 .c3-num { display: block; font-size: 24px; font-weight: 700; letter-spacing: -.02em; margin-top: 6px; color: #fff; font-variant-numeric: tabular-nums; }
 .c3-num.grande { font-size: 34px; }
 .c3-num.pisca { animation: c3-pisca .9s ease-out; }
-@keyframes c3-pisca { from { color: #ff8ab8; text-shadow: 0 0 18px rgba(255,111,163,.8); transform: translateY(-3px); } }
+@keyframes c3-pisca { from { color: #ff8ab8; opacity: .55; } }
 .c3-sobe { font-size: 11.5px; color: #7ee2a8; }
 .c3-graf { display: block; width: 100%; height: 92px; margin-top: 8px; }
 .c3-graf .l1 { stroke-dasharray: 1; animation: c3-desenha 7s ease-in-out infinite; }
 @keyframes c3-desenha { 0% { stroke-dashoffset: 1; } 35%, 100% { stroke-dashoffset: 0; } }
 .c3-barras { display: flex; align-items: flex-end; gap: 6px; height: 64px; margin-top: 10px; }
-.c3-barras i { flex: 1; border-radius: 4px 4px 2px 2px; background: linear-gradient(180deg, #ff6fa3, #7b3fc4); transition: height .9s cubic-bezier(.16,1,.3,1); }
-.c3-barras i:last-child { box-shadow: 0 0 14px rgba(255,111,163,.7); }
+.c3-barras i { flex: 1; height: 100%; border-radius: 4px 4px 2px 2px; background: linear-gradient(180deg, #ff6fa3, #7b3fc4); transform-origin: 50% 100%; transition: transform .9s cubic-bezier(.16,1,.3,1); }
 .c3-canais { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
 .c3-canais li { display: grid; grid-template-columns: 92px 1fr 34px; align-items: center; gap: 10px; font-size: 12px; color: #e6dbe9; }
 .c3-canais i { height: 6px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; }
@@ -77,8 +74,8 @@
 @keyframes c3-toast { from { opacity: 0; transform: translateX(40px) translateZ(80px); } to { opacity: 1; transform: none; } }
 
 /* ícones que passam em profundidade */
-.c3-voa { position: absolute; transform-style: preserve-3d; }
-.c3-ic { width: 56px; height: 56px; border-radius: 16px; box-shadow: 0 16px 36px rgba(0,0,0,.5); }
+.c3-voa { position: absolute; will-change: transform; }
+.c3-ic { width: 56px; height: 56px; border-radius: 16px; box-shadow: 0 10px 22px rgba(0,0,0,.45); }
 .c3-ic svg { width: 100%; height: 100%; display: block; }
 .c3-voa.v1 { left: 28%; top: 14%; animation: c3-voa1 13s ease-in-out infinite alternate; }
 .c3-voa.v2 { left: 66%; top: 18%; animation: c3-voa2 15s ease-in-out infinite alternate; }
@@ -106,7 +103,6 @@
 /* celular: um painel em cima e outro embaixo, inclinados para trás; sem mouse */
 @media (max-width: 900px) {
   .c3 { perspective: 800px; }
-  .c3-palco { transform: translateZ(calc(var(--rol) * 120px)); }
   .c3-parede { width: 460px; left: 50% !important; right: auto !important; }
   .c3-parede.esq { top: 0; transform-origin: 50% 0; transform: translateX(-50%) rotateX(32deg) scale(.7); }
   .c3-parede.dir { top: auto; bottom: 0; transform-origin: 50% 100%; transform: translateX(-50%) rotateX(-32deg) scale(.7); }
@@ -127,6 +123,19 @@
   .c3-site .c3-voa.v1 { top: auto; bottom: 230px; }
   .c3-site .c3-voa.v2 { top: auto; bottom: 60px; }
 }
+
+/* celular: só o essencial se mexe (números ao vivo e pedido novo); o resto fica parado e leve */
+@media (max-width: 900px) {
+  .c3-brilho, .c3-parede.esq, .c3-parede.dir, .c3-voa { animation: none !important; }
+  .c3-voa, .c3-palco { will-change: auto; }
+  .c3-graf .l1 { animation: none; stroke-dashoffset: 0; }
+  .c3-parede > * { animation-duration: .8s; }
+  .c3-card { box-shadow: inset 0 1px .5px rgba(255,255,255,.3); }
+  .c3-voa.v1 { transform: translate3d(0,0,40px) rotate(-10deg); } .c3-voa.v2 { transform: translate3d(0,0,40px) rotate(10deg); }
+}
+
+/* fora da tela: animações paradas */
+.c3.parado *, .c3.parado { animation-play-state: paused !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .c3 *, .c3 { animation: none !important; transition: none !important; }

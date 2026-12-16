@@ -23,5 +23,5 @@ export default async function Home() {
   } catch {}
   if (logado) redirect('/painel')
 
-  return <div className={`${sora.variable} ${mono.variable}`}><LandingMosaik /></div>
+  return <div className={`${sora.variable} ${mono.variable}`}><LandingMosaik fundo3d /></div>
 }

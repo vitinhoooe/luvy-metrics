@@ -1,19 +1,10 @@
-import Link from 'next/link'
-import { Logotipo } from '@/components/Marca'
-import { LadoConta } from './LadoConta'
+import { Sora } from 'next/font/google'
+import { CascaConta } from './CascaConta'
 import '../app.css'
+import './login3d.css'
+
+const sora = Sora({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--mk-sans' })
 
 export default function ContaLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="lv">
-      <div className="lv-conta v2">
-        <main className="lv-conta-form">
-          <Link href="/" className="lv-brand lv-conta-marca" aria-label="LuvyMetrics, início"><Logotipo tom="escuro" animar /></Link>
-          <div className="lv-conta-caixa">{children}</div>
-          <p className="lv-conta-pe">Ao continuar, você confirma ter 18 anos ou mais. · <Link href="/">luvymetrics.com.br</Link></p>
-        </main>
-        <LadoConta />
-      </div>
-    </div>
-  )
+  return <CascaConta fonte={sora.variable}>{children}</CascaConta>
 }
