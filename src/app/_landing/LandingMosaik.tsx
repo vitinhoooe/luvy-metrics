@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import VideoReal from './VideoReal'
+import Cena3D from '@/components/Cena3D'
 import './mosaik.css'
 
 const SIGNUP_URL = '/criar-conta'
@@ -248,7 +249,7 @@ const tocarVideo = (e: React.MouseEvent) => {
   setTimeout(() => window.dispatchEvent(new Event('luvy-video-play')), 650)
 }
 
-export default function LandingMosaik() {
+export default function LandingMosaik({ fundo3d = false }: { fundo3d?: boolean } = {}) {
   const raiz = useRef<HTMLDivElement>(null)
   const metal = useRef<HTMLDivElement>(null)
   const why = useRef<HTMLElement>(null)
@@ -356,7 +357,8 @@ export default function LandingMosaik() {
       <div className="mk-grain" aria-hidden />
 
       {/* HERO: a promessa */}
-      <section className="mk-hero">
+      <section className={`mk-hero${fundo3d ? ' mk-hero-3d' : ''}`}>
+        {fundo3d && <Cena3D />}
         <nav className="mk-nav" aria-label="Principal">
           <a href="/" aria-label="LuvyMetrics, início"><Logo /></a>
           <div className="mk-nav-pill glass">
@@ -383,7 +385,7 @@ export default function LandingMosaik() {
           </ul>
         </div>
 
-        <div className="mk-stage" ref={metal} aria-hidden><MarcaMetal /></div>
+        {!fundo3d && <div className="mk-stage" ref={metal} aria-hidden><MarcaMetal /></div>}
 
         <a href="#video" className="mk-scroll" onClick={tocarVideo}>Assista ao vídeo</a>
         <p className="mk-hero-note reveal" style={d(350)}>
