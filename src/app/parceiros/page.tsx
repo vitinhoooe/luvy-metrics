@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 const ZAP = 'https://wa.me/551151072244?text=' + encodeURIComponent('Oi! Vi a página de parceria da LuvyMetrics e quero ser parceira.')
 
 const PASSOS = [
-  ['Você recebe um link só seu', 'Um endereço com o nome da sua marca, pra mandar no grupo e no WhatsApp das revendedoras.'],
+  ['Você recebe um link só seu', 'Com o nome da sua marca, pra mandar no grupo e no WhatsApp das revendedoras. Ele abre a nossa página completa, com vídeo, telas e planos.'],
   ['A revendedora entra por ele', 'Ela cria a conta, monta o catálogo em link e ganha 7 dias grátis. Fica marcada como sua, pra sempre.'],
   ['Ela assina, você ganha', '20% da mensalidade paga de qualquer plano vai pra você, todo mês, enquanto ela continuar usando. Se ela for pro Pro, você ganha mais.'],
   ['Pix até o dia 10', 'Todo mês a gente paga o seu Pix referente ao mês anterior e manda o resumo de quem pagou.'],
@@ -93,7 +93,7 @@ export default function Parceiros() {
         <div className="pc-app">
           <div>
             <h3>Quer ver o app por dentro?</h3>
-            <p>Na página principal tem o vídeo do sistema, as telas reais e o que cada plano faz. Dá pra mandar pras revendedoras também, e sua marca pode usar.</p>
+            <p>É essa página que as suas revendedoras vão ver: vídeo do sistema, telas reais e o que cada plano faz. Pra elas, mande sempre o seu link de parceira. Ele abre essa mesma página e marca a revendedora como sua.</p>
           </div>
           <div className="pc-app-btns">
             <a href="/#video" className="pc-btn">Ver o LuvyMetrics por dentro</a>
