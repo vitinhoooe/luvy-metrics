@@ -1,7 +1,7 @@
 'use server'
 import { redirect } from 'next/navigation'
 import { cookies } from 'next/headers'
-import { COOKIE_REF, codigoValido, registrarEvento } from '@/lib/prospeccao'
+import { COOKIE_PARCEIRO, COOKIE_REF, codigoValido, parceiroValido, registrarEvento } from '@/lib/prospeccao'
 import { contexto, mensagemErro } from '@/lib/sessao'
 import { slugify } from '@/lib/formato'
 import { CATEGORIAS, UFS } from '@/lib/constantes'
@@ -31,8 +31,13 @@ export async function criarLoja(_: Estado, fd: FormData): Promise<Estado> {
     const { data, error } = await supabase.from('lojas').insert({ dono: user.id, nome, slug, cidade, uf, categorias, whatsapp }).select('id').single()
     if (!error) {
       // veio de um link da prospecção? avisa o CRM que essa loja começou o teste
-      const ref = (await cookies()).get(COOKIE_REF)?.value
+      const jar = await cookies()
+      const ref = jar.get(COOKIE_REF)?.value
       if (codigoValido(ref)) await registrarEvento(ref, 'cadastro', data.id)
+      // veio pelo link de um parceiro? a loja fica marcada com ele (é a base da comissão)
+      const meta = user.user_metadata as { parceiro?: unknown } | undefined
+      const parceiro = jar.get(COOKIE_PARCEIRO)?.value ?? (typeof meta?.parceiro === 'string' ? meta.parceiro : null)
+      if (parceiroValido(parceiro)) await registrarEvento(`p-${parceiro}`, 'cadastro', data.id)
       redirect('/painel?bemvinda=1')
     }
     if (!error.message.includes('lojas_slug_key')) return { erro: mensagemErro(error) }

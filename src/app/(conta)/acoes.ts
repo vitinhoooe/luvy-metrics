@@ -1,7 +1,9 @@
 'use server'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { cookies } from 'next/headers'
 import { origem } from '@/lib/origem'
+import { COOKIE_PARCEIRO, parceiroValido } from '@/lib/prospeccao'
 import type { Estado } from '@/components/Enviar'
 
 const emailValido = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)
@@ -39,11 +41,16 @@ export async function criarConta(_: Estado, fd: FormData): Promise<Estado> {
   if (senha.length < 8) return { erro: 'A senha precisa ter pelo menos 8 caracteres.' }
   if (fd.get('termos') !== 'on') return { erro: 'Confirme que você tem 18 anos ou mais e aceita os termos.' }
 
+  // veio pelo link de um parceiro? guarda na conta, para valer mesmo se ela confirmar o e-mail em outro aparelho
+  const parceiro = (await cookies()).get(COOKIE_PARCEIRO)?.value
   const supabase = await createClient()
   const { data, error } = await supabase.auth.signUp({
     email,
     password: senha,
-    options: { emailRedirectTo: `${await origem()}/auth/callback?next=/comecar` },
+    options: {
+      emailRedirectTo: `${await origem()}/auth/callback?next=/comecar`,
+      ...(parceiroValido(parceiro) ? { data: { parceiro } } : {}),
+    },
   })
   if (error) return { erro: traduzir(error.message) }
   // com confirmação de e-mail ligada no Supabase, não há sessão ainda
