@@ -249,7 +249,7 @@ const tocarVideo = (e: React.MouseEvent) => {
   setTimeout(() => window.dispatchEvent(new Event('luvy-video-play')), 650)
 }
 
-export default function LandingMosaik({ fundo3d = false }: { fundo3d?: boolean } = {}) {
+export default function LandingMosaik({ fundo3d = false, indicacao }: { fundo3d?: boolean; indicacao?: string } = {}) {
   const raiz = useRef<HTMLDivElement>(null)
   const metal = useRef<HTMLDivElement>(null)
   const why = useRef<HTMLElement>(null)
@@ -355,6 +355,15 @@ export default function LandingMosaik({ fundo3d = false }: { fundo3d?: boolean }
   return (
     <div className="mk" ref={raiz}>
       <div className="mk-grain" aria-hidden />
+
+      {/* quem veio pelo link de uma distribuidora parceira */}
+      {indicacao && (
+        <div className="mk-indicacao" role="note">
+          <span>Você veio por indicação de <b>{indicacao}</b>.</span>
+          <span>Plano Revendedora: catálogo em link com Pix, R$ 67/mês, 7 dias grátis sem cartão.</span>
+          <a href={SIGNUP_URL}>Começar grátis →</a>
+        </div>
+      )}
 
       {/* HERO: a promessa */}
       <section className={`mk-hero${fundo3d ? ' mk-hero-3d' : ''}`}>
