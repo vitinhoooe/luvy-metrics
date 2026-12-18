@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Sora, Fraunces } from 'next/font/google'
 import Calculadora from './Calculadora'
+import MensagemGrupo from './MensagemGrupo'
 import './parceiros.css'
 
 const sora = Sora({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--pc-sans' })
@@ -100,6 +101,12 @@ export default function Parceiros() {
             <a href="/#precos" className="pc-btn pc-btn-ghost">Ver os planos</a>
           </div>
         </div>
+      </section>
+
+      <section className="pc-sec">
+        <p className="pc-kick">Mensagem pronta</p>
+        <h2>Você não precisa escrever nada. <em>É só copiar e mandar no grupo.</em></h2>
+        <MensagemGrupo />
       </section>
 
       <section className="pc-sec">

@@ -90,3 +90,13 @@
   .pc-passos, .pc-cards, .pc-calc-out { grid-template-columns: 1fr; }
   .pc-btns .pc-btn { width: 100%; }
 }
+
+/* mensagem pronta pro grupo */
+.pc-msg { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(20px, 4vw, 48px); align-items: start; }
+.pc-msg-zap { background: #e7ddd3; border-radius: 26px; padding: clamp(16px, 3vw, 28px); }
+.pc-msg-zap pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-family: var(--pc-sans), system-ui, sans-serif; font-size: 15px; line-height: 1.5;
+  background: #fff; border-radius: 4px 18px 18px 18px; padding: 16px 18px; box-shadow: 0 1px 1px rgba(0,0,0,.08); }
+.pc-msg-lado p { margin: 0 0 18px; font-size: 17px; }
+.pc-msg-lado .pc-msg-nota { font-size: 14px; color: var(--dim); margin: 16px 0 0; }
+.pc-msg-lado button { cursor: pointer; font-family: inherit; }
+@media (max-width: 900px) { .pc-msg { grid-template-columns: 1fr; } .pc-msg-lado { order: -1; } }
