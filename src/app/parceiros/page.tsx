@@ -18,7 +18,7 @@ const ZAP = 'https://wa.me/551151072244?text=' + encodeURIComponent('Oi! Vi a p�
 const PASSOS = [
   ['Você recebe um link só seu', 'Um endereço com o nome da sua marca, pra mandar no grupo e no WhatsApp das revendedoras.'],
   ['A revendedora entra por ele', 'Ela cria a conta, monta o catálogo em link e ganha 7 dias grátis. Fica marcada como sua, pra sempre.'],
-  ['Ela assina, você ganha', '20% de cada mensalidade paga por ela vai pra você, todo mês, enquanto ela continuar usando.'],
+  ['Ela assina, você ganha', '20% da mensalidade paga de qualquer plano vai pra você, todo mês, enquanto ela continuar usando. Se ela for pro Pro, você ganha mais.'],
   ['Pix até o dia 10', 'Todo mês a gente paga o seu Pix referente ao mês anterior e manda o resumo de quem pagou.'],
 ]
 
@@ -34,7 +34,8 @@ const PERGUNTAS = [
   ['Tem contrato ou fidelidade?', 'Não tem fidelidade. Se quiser parar de indicar, é só parar.'],
   ['Como eu sei quem entrou pelo meu link?', 'O link marca cada loja criada por ele. Todo mês você recebe o resumo com as revendedoras que pagaram e o valor da sua comissão.'],
   ['O teste grátis conta?', 'Não. A comissão é sobre a mensalidade paga. Nos 7 dias grátis ainda não tem pagamento.'],
-  ['Quanto a revendedora paga?', 'O plano Revendedora é R$ 67 por mês, sem fidelidade, com até 200 produtos no catálogo.'],
+  ['Quanto a revendedora paga?', 'O plano Revendedora é R$ 67 por mês, sem fidelidade, com até 200 produtos no catálogo. Quem quer site próprio com Pix e cartão e atendente IA vai pro Pro, R$ 197 por mês.'],
+  ['Vale pra qualquer plano?', 'Sim, com o mesmo link. Revendedora R$ 67 dá R$ 13,40 por mês pra você; Pro R$ 197 dá R$ 39,40; Starter R$ 97 dá R$ 19,40. No plano anual (Business, R$ 1.970), você recebe R$ 394 no mês em que ele for pago.'],
   ['E se a revendedora não souber montar o catálogo?', 'Pras primeiras, a gente monta de graça: ela manda as fotos com preço e tamanho, e em até 24h recebe o link pronto.'],
 ]
 

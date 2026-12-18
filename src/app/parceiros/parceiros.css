@@ -46,7 +46,9 @@
 .pc-passos p, .pc-cards p { color: var(--dim); margin: 0; font-size: 15px; }
 
 .pc-calc { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: 26px; padding: clamp(22px, 4vw, 40px); }
-.pc-calc label { font-size: 18px; display: block; margin-bottom: 18px; }
+.pc-calc label { font-size: 18px; display: block; margin-bottom: 10px; }
+.pc-calc label small { font-size: 13px; color: var(--rose); margin-left: 6px; white-space: nowrap; }
+.pc-calc-ctl + .pc-calc-ctl { margin-top: 22px; }
 .pc-calc input { width: 100%; accent-color: var(--rosa); height: 28px; }
 .pc-calc-out { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 26px 0 18px; }
 .pc-calc-out div { background: rgba(255,255,255,.07); border-radius: 18px; padding: 20px; }
