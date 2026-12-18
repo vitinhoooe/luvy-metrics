@@ -5,7 +5,7 @@ import { useState } from 'react'
 // mesma mensagem que a Torre manda pela IA quando a parceira aceita (torre-luvy/parceiros.js, copiaGrupo)
 const MSG = `Meninas, tenho uma novidade pra vocês! 💕
 
-Fechamos parceria com a LuvyMetrics, um app de celular feito pra quem revende moda íntima. Com ele vocês:
+Fechamos parceria com a LuvyMetrics, um software feito pra quem revende moda íntima. Com ele vocês:
 
 ✨ Montam o catálogo em link: a cliente vê foto, preço e tamanho, sem vocês mandarem 30 fotos
 💸 Recebem no Pix direto na conta de vocês, pelo Mercado Pago, sem comissão nenhuma sobre as vendas

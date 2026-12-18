@@ -45,7 +45,7 @@ export default function Parceiros() {
     <div className={`pc ${sora.variable} ${fraunces.variable}`}>
       <header className="pc-top">
         <a href="/" className="pc-logo">LuvyMetrics</a>
-        <nav className="pc-nav"><a href="/" className="pc-link">Ver o app</a><a href={ZAP} className="pc-btn pc-btn-sm">Falar no WhatsApp</a></nav>
+        <nav className="pc-nav"><a href="/" className="pc-link">Ver o software</a><a href={ZAP} className="pc-btn pc-btn-sm">Falar no WhatsApp</a></nav>
       </header>
 
       <section className="pc-hero">
@@ -93,8 +93,8 @@ export default function Parceiros() {
         </div>
         <div className="pc-app">
           <div>
-            <h3>Quer ver o app por dentro?</h3>
-            <p>É essa página que as suas revendedoras vão ver: vídeo do sistema, telas reais e o que cada plano faz. Pra elas, mande sempre o seu link de parceira. Ele abre essa mesma página e marca a revendedora como sua.</p>
+            <h3>Quer ver o software por dentro?</h3>
+            <p>É essa página que as suas revendedoras vão ver: vídeo do software, telas reais e o que cada plano faz. Pra elas, mande sempre o seu link de parceira. Ele abre essa mesma página e marca a revendedora como sua.</p>
           </div>
           <div className="pc-app-btns">
             <a href="/#video" className="pc-btn">Ver o LuvyMetrics por dentro</a>
