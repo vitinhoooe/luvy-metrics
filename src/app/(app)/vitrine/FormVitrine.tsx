@@ -67,7 +67,7 @@ export function FormVitrine({ c, nomeLoja, podeEditar, simular }: { c: ConfigVit
         </div>
         <div className="lv-campo">
           <label htmlFor="vitrine_descricao">Frase de boas-vindas</label>
-          <input id="vitrine_descricao" name="vitrine_descricao" className="lv-input" maxLength={140} value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="Ex.: Bem-estar íntimo com discrição e carinho." />
+          <input id="vitrine_descricao" name="vitrine_descricao" className="lv-input" maxLength={140} value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="Ex.: Moda íntima e pijamas, com carinho." />
         </div>
 
         <div className="linha">
@@ -164,7 +164,7 @@ export function FormVitrine({ c, nomeLoja, podeEditar, simular }: { c: ConfigVit
         <div className="mv-topo"><span className="mv-mono">{nomeLoja.slice(0, 2).toUpperCase()}</span><strong>{nomeLoja}</strong><span className="mv-sacola">Sacola</span></div>
         <h3>{desc || `Boas-vindas à ${nomeLoja}`}</h3>
         <div className="mv-grade">
-          {['Gel morango', 'Óleo de massagem', 'Vibrador bullet', 'Body de renda'].map((n) => (
+          {['Sutiã de renda', 'Calcinha fio duplo', 'Pijama de cetim', 'Body de renda'].map((n) => (
             <div key={n}><i /><b>{n}</b><span>Adicionar</span></div>
           ))}
         </div>

@@ -4,12 +4,12 @@ import { MeusFornecedores, type MeuFornecedor, type ResumoFornecedor } from '../
 
 // dados de exemplo: nomes fictícios, iguais aos da prévia de "O que repor"
 const MEUS: MeuFornecedor[] = [
-  { id: 'a', nome: 'Distribuidora Sensual', contato: 'Marcos', whatsapp: '81999990101', email: null, site: null, cidade: 'Recife/PE', prazo_dias: 3, pedido_minimo: 400, pagamento: 'Pix 5% off ou boleto 28 dias', nota: 5, obs: 'Manda amostra grátis de lançamento.', ultimo_pedido: '2026-10-28', diretorio_id: null },
-  { id: 'b', nome: 'Importadora Prazer', contato: null, whatsapp: '11999990202', email: 'vendas@exemplo.com', site: null, cidade: 'São Paulo/SP', prazo_dias: 9, pedido_minimo: 1000, pagamento: 'Pix à vista', nota: 3, obs: 'Atrasa em dezembro: pedir com antecedência.', ultimo_pedido: '2026-09-15', diretorio_id: null },
+  { id: 'a', nome: 'Distribuidora Renda Fina', contato: 'Marcos', whatsapp: '81999990101', email: null, site: null, cidade: 'Recife/PE', prazo_dias: 3, pedido_minimo: 400, pagamento: 'Pix 5% off ou boleto 28 dias', nota: 5, obs: 'Manda amostra grátis de lançamento.', ultimo_pedido: '2026-10-28', diretorio_id: null },
+  { id: 'b', nome: 'Confecções Bella', contato: null, whatsapp: '11999990202', email: 'vendas@exemplo.com', site: null, cidade: 'São Paulo/SP', prazo_dias: 9, pedido_minimo: 1000, pagamento: 'Pix à vista', nota: 3, obs: 'Atrasa em dezembro: pedir com antecedência.', ultimo_pedido: '2026-09-15', diretorio_id: null },
 ]
 const RESUMO: ResumoFornecedor[] = [
-  { nome: 'Distribuidora Sensual', produtos: 3, valor: 233, repor: 2 },
-  { nome: 'Importadora Prazer', produtos: 1, valor: 190, repor: 0 },
+  { nome: 'Distribuidora Renda Fina', produtos: 3, valor: 233, repor: 2 },
+  { nome: 'Confecções Bella', produtos: 1, valor: 190, repor: 0 },
   { nome: 'Moda Íntima Recife', produtos: 2, valor: 769, repor: 0 },
 ]
 

@@ -6,7 +6,7 @@ export default function PreviaProduto() {
   return (
     <>
       <div className="lv-top">
-        <div><h1>Gel beijável morango 30ml</h1><p><Link href="/previa/produtos">← Produtos</Link> · dados de exemplo</p></div>
+        <div><h1>Sutiã de renda com bojo</h1><p><Link href="/previa/produtos">← Produtos</Link> · dados de exemplo</p></div>
       </div>
       <div className="lv-grid c2" style={{ alignItems: 'start' }}>
         <div className="lv-card">
@@ -17,7 +17,7 @@ export default function PreviaProduto() {
           <h2>Na vitrine</h2>
           <div className="lv-campo">
             <label htmlFor="descricao">Descrição na vitrine</label>
-            <textarea id="descricao" rows={4} defaultValue={'Gel beijável sabor morango, 30 ml.\nEsquenta levemente ao contato e não mancha. Base d’água, fácil de limpar.'} />
+            <textarea id="descricao" rows={4} defaultValue={'Sutiã de renda sabor morango, 30 ml.\nEsquenta levemente ao contato e não mancha. Base d’água, fácil de limpar.'} />
             <small>Aparece quando a cliente toca no produto. Conte para que serve, tamanho e cuidados.</small>
           </div>
           <label className="lv-check"><input type="checkbox" defaultChecked /><span>Mostrar na vitrine online</span></label>

@@ -4,9 +4,9 @@ import { brl } from '@/lib/formato'
 
 // produtos de exemplo: só para mostrar como o estoque único funciona
 const PRODUTOS = [
-  { nome: 'Gel beijável morango', preco: 24.9, estoque: 4, cor: 'linear-gradient(140deg, #ffc2d8, #f0508c)' },
-  { nome: 'Óleo de massagem', preco: 39.9, estoque: 3, cor: 'linear-gradient(140deg, #ffe0c4, #e88a5a)' },
-  { nome: 'Vibrador bullet', preco: 89.9, estoque: 2, cor: 'linear-gradient(140deg, #e3d4f2, #7a488c)' },
+  { nome: 'Sutiã de renda', preco: 79.9, estoque: 4, cor: 'linear-gradient(140deg, #ffc2d8, #f0508c)' },
+  { nome: 'Calcinha fio duplo', preco: 24.9, estoque: 3, cor: 'linear-gradient(140deg, #ffe0c4, #e88a5a)' },
+  { nome: 'Pijama de cetim', preco: 89.9, estoque: 2, cor: 'linear-gradient(140deg, #e3d4f2, #7a488c)' },
   { nome: 'Body de renda', preco: 119, estoque: 1, cor: 'linear-gradient(140deg, #3a2c3f, #17121a)' },
 ]
 

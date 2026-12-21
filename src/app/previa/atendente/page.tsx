@@ -6,10 +6,10 @@ const CONVERSAS: Conversa[] = [
   {
     id: 'c1', mensagens: 6, chamou_loja: false, sugeriu_sacola: true, atualizada_em: h(0.2),
     conversa_mensagens: [
-      { id: 1, papel: 'cliente', texto: 'Oi, quero um presente pro meu namorado, algo até 100 reais' },
-      { id: 2, papel: 'atendente', texto: 'Que ideia boa! 💜 Até R$ 100 tenho o Vibrador bullet recarregável (R$ 89,90) e o Jogo de dados eróticos (R$ 19,90), que fica divertido para os dois. Quer que eu separe algum?' },
-      { id: 3, papel: 'cliente', texto: 'o jogo de dados e um gel' },
-      { id: 4, papel: 'atendente', texto: 'Perfeito! Separei o Jogo de dados eróticos e o Gel beijável morango 30ml (R$ 24,90). É só tocar em "Adicionar à sacola".' },
+      { id: 1, papel: 'cliente', texto: 'Oi, quero um presente pra minha mãe, algo até 100 reais' },
+      { id: 2, papel: 'atendente', texto: 'Que ideia boa! 💜 Até R$ 100 tenho o Pijama de cetim curto (R$ 89,90), que é o mais pedido pra presente, e a Meia-calça fio 40 (R$ 19,90). Quer que eu separe algum?' },
+      { id: 3, papel: 'cliente', texto: 'a meia-calça e o sutiã de renda' },
+      { id: 4, papel: 'atendente', texto: 'Perfeito! Separei o Meia-calça fio 40 e o Sutiã de renda com bojo (R$ 24,90). É só tocar em "Adicionar à sacola".' },
       { id: 5, papel: 'cliente', texto: 'a embalagem é discreta?' },
       { id: 6, papel: 'atendente', texto: 'Sim! A embalagem não identifica o conteúdo nem a loja.' },
     ],
