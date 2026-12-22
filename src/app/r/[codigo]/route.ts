@@ -6,7 +6,8 @@ const ROBO = /bot|crawl|spider|preview|facebookexternalhit|whatsapp|slack|telegr
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ codigo: string }> }) {
   const codigo = (await params).codigo.toLowerCase()
-  const destino = new URL('/', request.nextUrl.origin)
+  // ?d=p: e-mail de parceria abre a página dos parceiros em vez da landing
+  const destino = new URL(request.nextUrl.searchParams.get('d') === 'p' ? '/parceiros' : '/', request.nextUrl.origin)
   if (!codigoValido(codigo)) return NextResponse.redirect(destino)
 
   destino.searchParams.set('utm_source', 'prospeccao')
