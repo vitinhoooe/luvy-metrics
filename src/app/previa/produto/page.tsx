@@ -17,8 +17,8 @@ export default function PreviaProduto() {
           <h2>Na vitrine</h2>
           <div className="lv-campo">
             <label htmlFor="descricao">Descrição na vitrine</label>
-            <textarea id="descricao" rows={4} defaultValue={'Sutiã de renda sabor morango, 30 ml.\nEsquenta levemente ao contato e não mancha. Base d’água, fácil de limpar.'} />
-            <small>Aparece quando a cliente toca no produto. Conte para que serve, tamanho e cuidados.</small>
+            <textarea id="descricao" rows={4} defaultValue={'Sutiã de renda com bojo e alças reguláveis.\nFecho nas costas com três posições. Lavar à mão, sem alvejante.'} />
+            <small>Aparece quando a cliente toca no produto. Conte o tecido, os tamanhos e os cuidados.</small>
           </div>
           <label className="lv-check"><input type="checkbox" defaultChecked /><span>Mostrar na vitrine online</span></label>
           <label className="lv-check"><input type="checkbox" defaultChecked /><span>Destaque: aparece primeiro na vitrine, com selo</span></label>
