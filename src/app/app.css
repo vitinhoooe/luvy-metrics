@@ -1050,3 +1050,46 @@ td .lv-var { display: inline; margin: 0; }
   .lv-conta.v2 .lv-conta-lado.demo .lv-conta-titulo p { display: none; }
   .lv-conta.v2 .lv-demo-item i { aspect-ratio: 2; }
 }
+
+/* ---------- recibo, etiqueta e fiado ---------- */
+.lv-msg.alerta { background: var(--warn-bg); color: var(--warn); }
+.lv-feito-msg { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.lv-btn svg { width: 17px; height: 17px; flex: none; }
+.lv-fiado-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; margin-bottom: 12px; background: var(--soft); border: 1px solid var(--line); border-radius: var(--r-sm); }
+.lv-fiado-form .larga { grid-column: 1 / -1; }
+.lv-fiado-form > p { font-size: 13px; color: var(--ink-2); }
+.lv-fiado-acoes { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+.lv-etq-qtd { width: 76px; height: 36px; text-align: right; }
+.lv-papel-fundo { display: grid; place-items: center; padding: 18px; background: var(--hover); border-radius: var(--r); overflow: auto; }
+.lv-papel-fundo > p { color: var(--dim); font-size: 13px; text-align: center; }
+
+.lv-recibo { box-sizing: border-box; background: #fff; color: #000; font: 12px/1.35 Arial, Helvetica, sans-serif; padding: 4mm; }
+.lv-recibo.p80 { width: 80mm; }
+.lv-recibo.p58 { width: 58mm; padding: 3mm; font-size: 11px; }
+.lv-recibo.pa4 { width: 100%; max-width: 180mm; font-size: 14px; }
+.lv-recibo header, .lv-recibo footer { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.lv-recibo header strong { font-size: 1.35em; }
+.lv-recibo footer { display: block; padding-top: 2.5mm; }
+.lv-recibo section { border-top: 1px dashed #000; padding: 2mm 0; margin-top: 2mm; }
+.lv-recibo section + section { margin-top: 0; }
+.lv-recibo section > div { display: flex; justify-content: space-between; gap: 3mm; padding: .5mm 0; }
+.lv-recibo section > div > :last-child:not(:first-child) { white-space: nowrap; }
+.lv-recibo small { display: block; font-size: .9em; }
+.lv-recibo .total { font-size: 1.25em; }
+
+.lv-etq { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5mm; padding: 1mm 1.5mm; overflow: hidden; background: #fff; color: #000; font-family: Arial, Helvetica, sans-serif; line-height: 1.15; }
+.lv-etq .loja { font-size: .85em; }
+.lv-etq .loja, .lv-etq .nome { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none; }
+.lv-etq .nome { font-weight: 700; }
+.lv-etq svg { flex: 1 1 0; min-height: 0; max-width: 100%; }
+.lv-etq .pe { display: flex; justify-content: center; align-items: baseline; gap: 2.5mm; flex: none; white-space: nowrap; }
+.lv-etq .pe strong { font-size: 1.35em; }
+.lv-etq-pagina { box-sizing: border-box; display: grid; align-content: start; overflow: hidden; break-after: page; }
+.lv-etq-pagina:last-child { break-after: auto; }
+
+.lv-imprimir { display: none; }
+@media print {
+  html:has(.lv-imprimir), body:has(> .lv-imprimir) { background: #fff !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; height: auto !important; }
+  body:has(> .lv-imprimir) > *:not(.lv-imprimir) { display: none !important; }
+  .lv-imprimir { display: block; }
+}

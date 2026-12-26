@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { exigirLoja } from '@/lib/sessao'
 import { pode } from '@/lib/planos'
+import { FIADO_LIGADO } from '@/lib/constantes'
 import { Pdv, type ProdPdv } from './Pdv'
 
 export const metadata: Metadata = { title: 'Vender' }
@@ -21,7 +22,7 @@ export default async function Vender() {
           <p>{lojaFisica ? 'Cada venda baixa o estoque na hora.' : 'Vendeu no WhatsApp ou no Instagram? Registre aqui e o estoque baixa na hora.'}</p>
         </div>
       </div>
-      <Pdv produtos={lista} caixaAberto={!!caixa} podeEditar={podeEditar} lojaFisica={lojaFisica} />
+      <Pdv produtos={lista} caixaAberto={!!caixa} podeEditar={podeEditar} fiado={FIADO_LIGADO} lojaFisica={lojaFisica} />
     </>
   )
 }

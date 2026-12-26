@@ -71,6 +71,11 @@ export function mensagemErro(e: unknown): string {
   if (m.includes('ESTOQUE_INSUFICIENTE')) return `Estoque insuficiente: ${m.split('ESTOQUE_INSUFICIENTE:')[1] ?? ''}`.trim()
   if (m.includes('SEM_ACESSO') || m.includes('row-level security')) return 'Seu teste ou plano acabou. Escolha um plano para continuar editando.'
   if (m.includes('PRODUTO_NAO_ENCONTRADO')) return 'Produto não encontrado.'
+  if (m.includes('FIADO_SEM_CLIENTE')) return 'Informe o nome da cliente.'
+  if (m.includes('PARCELAS_')) return 'As parcelas não fecham com o total da venda. Confira a entrada e o número de parcelas.'
+  if (m.includes('PARCELA_NAO_ENCONTRADA')) return 'Esta parcela já foi recebida ou a venda foi cancelada. Atualize a tela.'
+  if (m.includes('VALOR_INVALIDO')) return 'Informe um valor maior que zero e até o valor da parcela.'
+  if (m.includes('RECEBIMENTO_FECHADO')) return 'Não dá para desfazer: este dinheiro entrou em um caixa que já foi fechado.'
   if (m.includes('VENDA_VAZIA')) return 'Adicione pelo menos um produto.'
   if (m.includes('LIMITE_5000_LINHAS')) return 'A planilha passa de 5.000 linhas. Divida em partes.'
   if (m.includes('produtos_codigo_uq')) return 'Já existe um produto com esse código de barras.'

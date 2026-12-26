@@ -44,6 +44,7 @@ export default async function Produtos({ searchParams }: { searchParams: Promise
           <p>{qtd(lista.length, 'produto', 'produtos')} · {qtd(totalUn, 'unidade', 'unidades')}</p>
         </div>
         <div className="lv-acoes">
+          <Link href="/produtos/etiquetas" className="lv-btn sec">Etiquetas</Link>
           <Link href="/produtos/importar" className="lv-btn sec"><Icone nome="importar" />Importar planilha</Link>
           <Link href="/produtos/novo" className="lv-btn"><Icone nome="mais" />Novo produto</Link>
         </div>

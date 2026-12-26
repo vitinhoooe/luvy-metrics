@@ -4,7 +4,7 @@ import { exigirLoja } from '@/lib/sessao'
 import { pode } from '@/lib/planos'
 import { brl, dataHora, inicioDia, inicioMes, num, qtd } from '@/lib/formato'
 import { Icone } from '@/components/Icone'
-import { FORMAS_PAGAMENTO } from '@/lib/constantes'
+import { nomeForma } from '@/lib/constantes'
 import { Numero } from '@/components/Numero'
 import { Tendencia } from '@/components/Tendencia'
 import { montarPassos, PrimeirosPassos } from '@/components/PrimeirosPassos'
@@ -144,7 +144,7 @@ export default async function Painel({ searchParams }: { searchParams: Promise<{
               {hoje.slice(0, 6).map((v) => (
                 <Link key={v.id} href={`/vendas/${v.id}`}>
                   <span>#{v.numero}</span>
-                  <span className="lv-selo">{FORMAS_PAGAMENTO.find((f) => f.id === v.forma_pagamento)?.nome ?? v.forma_pagamento}</span>
+                  <span className="lv-selo">{nomeForma(v.forma_pagamento)}</span>
                   <span className="fim">{brl(v.total)}</span>
                 </Link>
               ))}

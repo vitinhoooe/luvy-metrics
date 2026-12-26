@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { FIADO_LIGADO } from '@/lib/constantes'
 import { Icone } from '@/components/Icone'
 import { Logotipo } from '@/components/Marca'
 
@@ -13,6 +14,7 @@ const PRINCIPAL = [
   { href: '/repor', nome: 'Estoque inteligente', icone: 'repor' },
   { href: '/caixa', nome: 'Caixa', icone: 'caixa' },
   { href: '/vendas', nome: 'Vendas', icone: 'vendas' },
+  { href: '/fiado', nome: 'Fiado', icone: 'fiado' },
   { href: '/calculadora', nome: 'Calculadora de preço', icone: 'calculadora' },
   { href: '/vitrine', nome: 'Vitrine online', icone: 'vitrine' },
   { href: '/pedidos', nome: 'Pedidos da vitrine', icone: 'pedidos' },
@@ -33,6 +35,8 @@ const ACOES = [
   { href: '/produtos/novo', nome: 'Cadastrar produto', icone: 'mais', dica: 'novo produto cadastro' },
   { href: '/produtos/importar', nome: 'Importar planilha', icone: 'importar', dica: 'excel csv planilha' },
   { href: '/caixa', nome: 'Abrir ou fechar o caixa', icone: 'caixa', dica: 'caixa troco gaveta' },
+  { href: '/fiado', nome: 'Fiado: quem está devendo', icone: 'fiado', dica: 'fiado crediário parcela atraso devendo cobrar receber caderneta' },
+  { href: '/produtos/etiquetas', nome: 'Imprimir etiquetas', icone: 'etiqueta', dica: 'etiqueta código de barras preço imprimir impressora' },
   { href: '/calculadora', nome: 'Calcular um preço', icone: 'calculadora', dica: 'preço margem taxa' },
   { href: '/pedidos', nome: 'Ver pedidos da vitrine', icone: 'pedidos', dica: 'pedido site online cliente' },
   { href: '/vitrine', nome: 'Configurar minha vitrine', icone: 'vitrine', dica: 'site loja online pix entrega' },
@@ -51,13 +55,14 @@ const ACOES = [
 
 // na prévia (sem login) os links apontam para as telas de exemplo
 const PREVIA: Record<string, string> = {
-  '/painel': '/previa', '/vender': '/previa/vender', '/produtos': '/previa/produtos', '/caixa': '/previa/caixa',
+  '/painel': '/previa', '/vender': '/previa/vender', '/produtos': '/previa/produtos', '/caixa': '/previa/caixa', '/fiado': '/previa/fiado', '/produtos/etiquetas': '/previa/etiquetas',
   '/vendas': '/previa/vendas', '/vendas/historico': '/previa/vendas/historico', '/calculadora': '/previa/calculadora', '/planos': '/previa/planos',
   '/produtos/importar': '/previa/importar', '/vitrine': '/previa/vitrine', '/pedidos': '/previa/pedidos', '/repor': '/previa/repor', '/repor?v=parado': '/previa/repor?v=parado', '/clientes': '/previa/clientes', '/fornecedores': '/previa/fornecedores', '/vendas/importar': '/previa/importar-vendas', '/integracoes': '/previa/integracoes', '/ajuda': '/previa/ajuda','/atendente': '/previa/atendente', '/produtos/novo': '/previa/produtos', '/produtos?filtro=baixo': '/previa/produtos', '/conta': '/previa/planos',
 }
 // plano sem loja física (Revendedora): some o Caixa e, na barra do celular, entra Vendas no lugar
 const BAIXO_SEM_CAIXA = BAIXO.map((i) => (i.href === '/caixa' ? { href: '/vendas', nome: 'Vendas', icone: 'vendas' } : i))
-const tiraCaixa = <T extends { href: string }>(l: T[], semCaixa?: boolean) => (semCaixa ? l.filter((i) => i.href !== '/caixa') : l)
+const visiveis = <T extends { href: string }>(l: T[], semCaixa?: boolean, previa?: boolean) =>
+  l.filter((i) => (i.href !== '/caixa' || !semCaixa) && (i.href !== '/fiado' || FIADO_LIGADO || previa))
 const rota = (href: string, previa?: boolean) => (previa ? PREVIA[href] ?? '/previa' : href)
 const ativo = (p: string, href: string) => (href === '/previa' ? p === href : p === href || p.startsWith(href + '/'))
 
@@ -71,7 +76,7 @@ function useManterTelasProntas(previa?: boolean) {
     const renovar = () => {
       if (document.visibilityState !== 'visible' || Date.now() - ultimo < RENOVAR_MS) return
       ultimo = Date.now()
-      for (const i of [...PRINCIPAL, ...BAIXO, { href: '/ajuda' }, { href: '/planos' }]) router.prefetch(rota(i.href, previa))
+      for (const i of [...visiveis(PRINCIPAL, false, previa), ...BAIXO, { href: '/ajuda' }, { href: '/planos' }]) router.prefetch(rota(i.href, previa))
     }
     const eventos = ['pointermove', 'keydown', 'touchstart', 'scroll', 'visibilitychange', 'focus'] as const
     eventos.forEach((e) => window.addEventListener(e, renovar, { passive: true }))
@@ -90,7 +95,7 @@ export function Lateral({ loja, cidade, previa, semCaixa }: { loja: string; cida
         <Icone nome="buscar" />Buscar<kbd>Ctrl K</kbd>
       </button>
       <nav className="lv-nav" aria-label="Principal">
-        {tiraCaixa(PRINCIPAL, semCaixa).map((i) => {
+        {visiveis(PRINCIPAL, semCaixa, previa).map((i) => {
           const h = rota(i.href, previa)
           return <Link key={i.href} href={h} prefetch className={ativo(p, h) ? 'on' : ''}><Icone nome={i.icone} />{i.nome}</Link>
         })}
@@ -141,8 +146,8 @@ function Comandos({ previa, semCaixa }: { previa?: boolean; semCaixa?: boolean }
 
   const lista = useMemo(() => {
     const t = norm(q.trim())
-    const acoes = tiraCaixa(semCaixa ? ACOES.map((a) => (a.href === '/vender' ? { ...a, nome: 'Registrar venda', dica: 'vender venda whatsapp instagram' } : a)) : ACOES, semCaixa)
-    const todos = [...acoes, ...tiraCaixa(PRINCIPAL, semCaixa).map((i) => ({ ...i, dica: '' }))]
+    const acoes = visiveis(semCaixa ? ACOES.map((a) => (a.href === '/vender' ? { ...a, nome: 'Registrar venda', dica: 'vender venda whatsapp instagram' } : a)) : ACOES, semCaixa, previa)
+    const todos = [...acoes, ...visiveis(PRINCIPAL, semCaixa, previa).map((i) => ({ ...i, dica: '' }))]
     const unicos = todos.filter((x, i) => todos.findIndex((y) => y.nome === x.nome) === i)
     return t ? unicos.filter((x) => norm(`${x.nome} ${x.dica}`).includes(t)) : acoes
   }, [q, semCaixa])

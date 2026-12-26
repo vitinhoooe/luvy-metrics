@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { exigirLoja } from '@/lib/sessao'
 import { pode } from '@/lib/planos'
 import { brl, dataHora, qtd } from '@/lib/formato'
-import { FORMAS_PAGAMENTO } from '@/lib/constantes'
+import { FIADO_LIGADO, FORMAS_PAGAMENTO } from '@/lib/constantes'
 import { FormAbrir, FormFechar } from './Forms'
 
 export const metadata: Metadata = { title: 'Caixa' }
@@ -31,16 +31,30 @@ export default async function Caixa() {
     supabase.from('caixas').select('id, troco_inicial, valor_contado, aberto_em, fechado_em, observacao').eq('status', 'fechado').order('fechado_em', { ascending: false }).limit(10),
   ])
 
+  // fiado: a venda não é dinheiro na gaveta, mas o que a cliente paga entra no caixa do dia em que pagou.
+  // (consulta separada: venda cancelada não apaga o dinheiro que já entrou)
+  const idsCaixas = [...(aberto ? [aberto.id] : []), ...(fechados ?? []).map((c) => c.id)]
+  const fiado = new Map<string, { dinheiro: number; total: number }>()
+  if (FIADO_LIGADO && idsCaixas.length) {
+    const { data } = await supabase.from('parcelas').select('caixa_id, valor, forma_paga').in('caixa_id', idsCaixas).not('pago_em', 'is', null)
+    ;(data ?? []).forEach((p) => {
+      const c = fiado.get(p.caixa_id) ?? { dinheiro: 0, total: 0 }
+      fiado.set(p.caixa_id, { total: c.total + Number(p.valor), dinheiro: c.dinheiro + (p.forma_paga === 'dinheiro' ? Number(p.valor) : 0) })
+    })
+  }
+
   let vendas: Venda[] = []
   if (aberto) {
     const { data } = await supabase.from('vendas').select('total, custo_total, forma_pagamento').eq('caixa_id', aberto.id).eq('status', 'concluida')
     vendas = (data ?? []) as Venda[]
   }
-  const porForma = FORMAS_PAGAMENTO.map((f) => ({ ...f, total: vendas.filter((v) => v.forma_pagamento === f.id).reduce((s, v) => s + Number(v.total), 0) }))
+  const formas = FIADO_LIGADO ? [...FORMAS_PAGAMENTO, { id: 'fiado', nome: 'Fiado' }] : FORMAS_PAGAMENTO
+  const porForma = formas.map((f) => ({ ...f, total: vendas.filter((v) => v.forma_pagamento === f.id).reduce((s, v) => s + Number(v.total), 0) }))
   const total = vendas.reduce((s, v) => s + Number(v.total), 0)
   const lucro = total - vendas.reduce((s, v) => s + Number(v.custo_total), 0)
   const dinheiro = porForma.find((f) => f.id === 'dinheiro')!.total
-  const esperado = Number(aberto?.troco_inicial ?? 0) + dinheiro
+  const recebidoFiado = (aberto && fiado.get(aberto.id)) || { dinheiro: 0, total: 0 }
+  const esperado = Number(aberto?.troco_inicial ?? 0) + dinheiro + recebidoFiado.dinheiro
 
   // para o histórico: total vendido em dinheiro em cada caixa fechado
   const ids = (fechados ?? []).map((c) => c.id)
@@ -68,6 +82,7 @@ export default async function Caixa() {
             <div className="lv-lista">
               {porForma.map((f) => <div key={f.id}><span style={{ minWidth: 70 }}>{f.nome}</span><span className="lv-barra" aria-hidden><i style={{ width: `${total ? (f.total / total) * 100 : 0}%` }} /></span><span className="fim">{brl(f.total)}</span></div>)}
               <div><strong>Total vendido</strong><span className="fim"><strong>{brl(total)}</strong></span></div>
+              {recebidoFiado.total > 0 && <div><span style={{ color: 'var(--dim)' }}>Recebido de fiado (entradas e parcelas)</span><span className="fim">{brl(recebidoFiado.total)}</span></div>}
               <div><span style={{ color: 'var(--dim)' }}>Lucro bruto (preço − custo)</span><span className="fim">{brl(lucro)}</span></div>
             </div>
           </div>
@@ -76,6 +91,7 @@ export default async function Caixa() {
             <div className="lv-lista" style={{ marginBottom: 14 }}>
               <div><span>Troco inicial</span><span className="fim">{brl(aberto.troco_inicial)}</span></div>
               <div><span>+ Vendas em dinheiro</span><span className="fim">{brl(dinheiro)}</span></div>
+              {recebidoFiado.dinheiro > 0 && <div><span>+ Fiado recebido em dinheiro</span><span className="fim">{brl(recebidoFiado.dinheiro)}</span></div>}
               <div><strong>Deve ter na gaveta</strong><span className="fim"><strong>{brl(esperado)}</strong></span></div>
             </div>
             <FormFechar id={aberto.id} esperado={esperado} podeEditar={podeEditar} />
@@ -88,7 +104,7 @@ export default async function Caixa() {
           <h2>Caixas fechados</h2>
           <div className="lv-lista">
             {fechados.map((c) => {
-              const esp = Number(c.troco_inicial) + (dinheiroPorCaixa.get(c.id) ?? 0)
+              const esp = Number(c.troco_inicial) + (dinheiroPorCaixa.get(c.id) ?? 0) + (fiado.get(c.id)?.dinheiro ?? 0)
               const dif = Number(c.valor_contado ?? 0) - esp
               return (
                 <div key={c.id}>

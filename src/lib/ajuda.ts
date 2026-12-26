@@ -144,6 +144,26 @@ export const GUIAS: Guia[] = [
     ],
   },
   {
+    slug: 'recibo', grupo: 'vender', tempo: '1 min', titulo: 'Imprimir ou mandar o recibo da venda',
+    resumo: 'Na mini impressora, em folha A4 ou pelo WhatsApp da cliente.',
+    tela: { href: '/vendas', nome: 'Abrir Vendas' },
+    passos: [
+      { titulo: 'Finalize a venda', texto: 'Assim que a venda é registrada, aparece o botão “Recibo” ao lado da confirmação. Para uma venda antiga, abra a venda em Vendas e clique em “Recibo”.' },
+      { titulo: 'Escolha o papel', texto: 'Mini impressora de 80 mm, de 58 mm ou folha A4. O computador guarda a sua escolha para as próximas.' },
+      { titulo: 'Imprima ou mande no WhatsApp', texto: '“Imprimir recibo” abre a janela de impressão. “Mandar no WhatsApp” abre a conversa com o recibo já escrito.', dica: 'O recibo é um comprovante para a cliente. Ele não substitui a nota fiscal.' },
+    ],
+  },
+  {
+    slug: 'etiquetas', grupo: 'gestao', tempo: '3 min', titulo: 'Imprimir etiquetas com código de barras',
+    resumo: 'Cole na peça e venda passando o leitor.',
+    tela: { href: '/produtos/etiquetas', nome: 'Abrir Etiquetas' },
+    passos: [
+      { titulo: 'Escolha as quantidades', texto: 'Em Produtos, clique em “Etiquetas” e diga quantas quer de cada produto. “Uma por peça em estoque” preenche tudo de uma vez.' },
+      { titulo: 'Crie os códigos que faltam', texto: 'Produto sem código de barras ganha um código da sua loja com um clique. Produto que já tem código continua com o mesmo.' },
+      { titulo: 'Escolha o tamanho e imprima uma', texto: 'Tem etiqueta em rolo e folha A4 adesiva. Imprima uma, passe o leitor na tela Vender e só depois imprima o resto.', dica: 'Na janela de impressão, deixe Margens em “Nenhuma” e Escala em 100.' },
+    ],
+  },
+  {
     slug: 'vendas-antigas', grupo: 'gestao', tempo: '5 min', titulo: 'Importar vendas antigas',
     resumo: 'Com o histórico, o “O que repor” funciona desde o primeiro dia.',
     tela: { href: '/vendas/importar', nome: 'Abrir Importar vendas' },

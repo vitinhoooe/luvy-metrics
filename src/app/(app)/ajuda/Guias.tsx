@@ -4,7 +4,7 @@ import { GRUPOS_AJUDA, GUIAS, type Guia } from '@/lib/ajuda'
 // na prévia (sem login) os links vão para as telas de exemplo
 const PREVIA: Record<string, string> = {
   '/painel': '/previa', '/produtos/importar': '/previa/importar', '/produtos': '/previa/produto', '/vitrine': '/previa/vitrine',
-  '/vitrine#mercadopago': '/previa/vitrine?mp=0#mercadopago', '/pedidos/conciliar': '/previa/conciliar', '/vender': '/previa/vender',
+  '/vitrine#mercadopago': '/previa/vitrine?mp=0#mercadopago', '/pedidos/conciliar': '/previa/conciliar', '/vender': '/previa/vender', '/produtos/etiquetas': '/previa/etiquetas', '/fiado': '/previa/fiado', '/vendas': '/previa/vendas',
   '/pedidos': '/previa/pedidos', '/atendente': '/previa/atendente', '/vendas/importar': '/previa/importar-vendas', '/repor': '/previa/repor',
 }
 export const rotaAjuda = (previa: boolean, slug?: string) => `${previa ? '/previa' : ''}/ajuda${slug ? `/${slug}` : ''}`

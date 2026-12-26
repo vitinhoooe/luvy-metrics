@@ -3,21 +3,26 @@ import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { brl, paraNumero, qtd } from '@/lib/formato'
 import { CANAIS_PDV, FORMAS_PAGAMENTO } from '@/lib/constantes'
-import { finalizarVenda } from './acoes'
+import { diaBr, dividir, hojeBr, MAX_PARCELAS, somarMeses } from '@/lib/fiado'
+import { Icone } from '@/components/Icone'
+import { finalizarVenda, type DadosFiado } from './acoes'
+
+const FIADO_VAZIO = { cliente: '', whatsapp: '', entrada: '', formaEntrada: 'pix', parcelas: 1, primeiro: '' }
 
 export type ProdPdv = { id: string; nome: string; preco: number; quantidade: number; codigo_barras: string | null; categoria: string | null }
 type Linha = { p: ProdPdv; qtd: number }
 
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
-export function Pdv({ produtos, caixaAberto, podeEditar, simular, lojaFisica = true }: { produtos: ProdPdv[]; caixaAberto: boolean; podeEditar: boolean; simular?: boolean; lojaFisica?: boolean }) {
+export function Pdv({ produtos, caixaAberto, podeEditar, simular, fiado, lojaFisica = true }: { fiado?: boolean; produtos: ProdPdv[]; caixaAberto: boolean; podeEditar: boolean; simular?: boolean; lojaFisica?: boolean }) {
   const [busca, setBusca] = useState('')
   const [carrinho, setCarrinho] = useState<Linha[]>([])
   const [forma, setForma] = useState<string>('pix')
   const [canal, setCanal] = useState<string>(lojaFisica ? 'balcao' : 'whatsapp')
   const [desconto, setDesconto] = useState('')
   const [erro, setErro] = useState<string | null>(null)
-  const [feito, setFeito] = useState<{ numero: number; total: number } | null>(null)
+  const [feito, setFeito] = useState<{ id: string; numero: number; total: number } | null>(null)
+  const [fi, setFi] = useState(FIADO_VAZIO)
   const [pendente, iniciar] = useTransition()
   const buscaRef = useRef<HTMLInputElement>(null)
   const [estoque, setEstoque] = useState(() => new Map(produtos.map((p) => [p.id, p.quantidade])))
@@ -68,20 +73,27 @@ export function Pdv({ produtos, caixaAberto, podeEditar, simular, lojaFisica = t
   const subtotal = carrinho.reduce((s, l) => s + l.qtd * Number(l.p.preco), 0)
   const desc = Math.min(Math.max(paraNumero(desconto) ?? 0, 0), subtotal)
   const total = subtotal - desc
+  const entrada = Math.min(Math.max(paraNumero(fi.entrada) ?? 0, 0), total)
+  const primeiro = fi.primeiro || somarMeses(hojeBr(), 1)
+  const parcelas = forma === 'fiado' && total - entrada > 0 ? dividir(total - entrada, fi.parcelas, primeiro) : []
 
   function finalizar() {
     setErro(null)
+    if (forma === 'fiado' && !fi.cliente.trim()) return setErro('Informe o nome da cliente.')
+    if (forma === 'fiado' && !parcelas.length) return setErro('A entrada precisa ser menor que o total da venda.')
+    const dados: DadosFiado | undefined = forma === 'fiado' ? { ...fi, entrada, primeiro } : undefined
     iniciar(async () => {
       const r = simular
         ? { ok: true as const, id: '', numero: ++numeroSimulado.current, total }
-        : await finalizarVenda(carrinho.map((l) => ({ produto_id: l.p.id, quantidade: l.qtd, preco_unit: Number(l.p.preco) })), forma, desc, canal)
+        : await finalizarVenda(carrinho.map((l) => ({ produto_id: l.p.id, quantidade: l.qtd, preco_unit: Number(l.p.preco) })), forma, desc, canal, dados)
       if ('erro' in r && r.erro) return setErro(r.erro)
       if ('ok' in r) {
         setEstoque((m) => { const n = new Map(m); carrinho.forEach((l) => n.set(l.p.id, (n.get(l.p.id) ?? 0) - l.qtd)); return n })
-        setFeito({ numero: r.numero ?? 0, total: r.total ?? 0 })
+        setFeito({ id: r.id ?? '', numero: r.numero ?? 0, total: r.total ?? 0 })
         setComemora({ numero: r.numero ?? 0, total: r.total ?? 0 })
         window.setTimeout(() => setComemora(null), 1500)
         setCarrinho([]); setDesconto(''); setBusca('')
+        if (dados) { setFi(FIADO_VAZIO); setForma('pix') } // a próxima venda não sai fiado sem querer
         buscaRef.current?.focus()
       }
     })
@@ -147,7 +159,12 @@ export function Pdv({ produtos, caixaAberto, podeEditar, simular, lojaFisica = t
 
       <aside className="lv-card lv-carrinho" aria-label="Venda atual">
         <h2>Venda atual <small>{qtd(carrinho.reduce((s, l) => s + l.qtd, 0), 'item', 'itens')}</small></h2>
-        {feito && <p className="lv-msg ok" style={{ marginBottom: 10 }}>Venda #{feito.numero} registrada · {brl(feito.total)}</p>}
+        {feito && (
+          <div className="lv-msg ok lv-feito-msg">
+            <span>Venda #{feito.numero} registrada · {brl(feito.total)}</span>
+            <Link href={simular ? '/previa/recibo' : `/vendas/${feito.id}/recibo`} className="lv-btn sec pq"><Icone nome="imprimir" />Recibo</Link>
+          </div>
+        )}
         {carrinho.length === 0 ? (
           <p style={{ color: 'var(--dim)', fontSize: 14, padding: '8px 0 14px' }}>Toque nos produtos para adicionar.</p>
         ) : (
@@ -179,7 +196,19 @@ export function Pdv({ produtos, caixaAberto, podeEditar, simular, lojaFisica = t
           {FORMAS_PAGAMENTO.map((f) => (
             <button key={f.id} type="button" role="radio" aria-checked={forma === f.id} className={`lv-chip${forma === f.id ? ' on' : ''}`} onClick={() => setForma(f.id)}>{f.nome}</button>
           ))}
+          {fiado && <button type="button" role="radio" aria-checked={forma === 'fiado'} className={`lv-chip${forma === 'fiado' ? ' on' : ''}`} onClick={() => setForma('fiado')}>Fiado</button>}
         </div>
+        {forma === 'fiado' && (
+          <div className="lv-fiado-form" onChange={() => setErro(null)}>
+            <div className="lv-campo larga"><label htmlFor="fi-cliente">Nome da cliente</label><input id="fi-cliente" className="lv-input" maxLength={80} value={fi.cliente} onChange={(e) => setFi({ ...fi, cliente: e.target.value })} /></div>
+            <div className="lv-campo larga"><label htmlFor="fi-zap">WhatsApp (para lembrar do vencimento)</label><input id="fi-zap" className="lv-input" inputMode="tel" placeholder="(11) 90000-0000" value={fi.whatsapp} onChange={(e) => setFi({ ...fi, whatsapp: e.target.value })} /></div>
+            <div className="lv-campo"><label htmlFor="fi-entrada">Entrada (R$)</label><input id="fi-entrada" className="lv-input mono" inputMode="decimal" placeholder="0,00" value={fi.entrada} onChange={(e) => setFi({ ...fi, entrada: e.target.value })} /></div>
+            <div className="lv-campo"><label htmlFor="fi-forma">Entrada em</label><select id="fi-forma" value={fi.formaEntrada} disabled={!entrada} onChange={(e) => setFi({ ...fi, formaEntrada: e.target.value })}>{FORMAS_PAGAMENTO.map((f) => <option key={f.id} value={f.id}>{f.nome}</option>)}</select></div>
+            <div className="lv-campo"><label htmlFor="fi-n">Parcelas</label><select id="fi-n" value={fi.parcelas} onChange={(e) => setFi({ ...fi, parcelas: Number(e.target.value) })}>{Array.from({ length: MAX_PARCELAS }, (_, i) => <option key={i} value={i + 1}>{i + 1}x</option>)}</select></div>
+            <div className="lv-campo"><label htmlFor="fi-data">1º vencimento</label><input id="fi-data" className="lv-input" type="date" min={hojeBr()} value={primeiro} onChange={(e) => setFi({ ...fi, primeiro: e.target.value })} /></div>
+            {parcelas.length > 0 && <p className="larga">{parcelas.length === 1 ? `${brl(parcelas[0].valor)} em ${diaBr(parcelas[0].vence)}` : `${parcelas.length} parcelas de ${brl(parcelas[parcelas.length - 1].valor)}${parcelas[0].valor !== parcelas[parcelas.length - 1].valor ? ` (a primeira de ${brl(parcelas[0].valor)})` : ''}, de ${diaBr(parcelas[0].vence)} a ${diaBr(parcelas[parcelas.length - 1].vence)}`}</p>}
+          </div>
+        )}
         {erro && <p className="lv-msg erro" role="alert" style={{ marginBottom: 10 }}>{erro}</p>}
         <button className="lv-btn grande cheio" disabled={!podeEditar || pendente || carrinho.length === 0} onClick={finalizar}>
           {pendente ? 'Registrando…' : `Finalizar venda · ${brl(total)}`}

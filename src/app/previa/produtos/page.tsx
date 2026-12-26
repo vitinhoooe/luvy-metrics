@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { brl, num } from '@/lib/formato'
 import { Icone } from '@/components/Icone'
 import { PRODUTOS_EXEMPLO } from '../exemplo'
@@ -8,6 +9,7 @@ export default function PreviaProdutos() {
       <div className="lv-top">
         <div><h1>Produtos e estoque</h1><p>8 produtos · 96 unidades</p></div>
         <div className="lv-acoes">
+          <Link href="/previa/etiquetas" className="lv-btn sec">Etiquetas</Link>
           <span className="lv-btn sec"><Icone nome="importar" />Importar planilha</span>
           <span className="lv-btn"><Icone nome="mais" />Novo produto</span>
         </div>

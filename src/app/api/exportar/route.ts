@@ -1,7 +1,7 @@
 // Exporta os dados da própria loja em CSV (abre no Excel). RLS garante que cada loja só baixa o que é dela.
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { FORMAS_PAGAMENTO, NOME_CANAL } from '@/lib/constantes'
+import { nomeForma, NOME_CANAL } from '@/lib/constantes'
 import { agruparClientes, type PedidoCliente } from '../../(app)/clientes/ListaClientes'
 
 const celula = (v: unknown) => {
@@ -33,7 +33,7 @@ export async function GET(req: NextRequest) {
       .sort((a, b) => b.v.criado_em.localeCompare(a.v.criado_em))
     corpo = csv(['Venda', 'Data', 'Canal', 'Pagamento', 'Situação', 'Produto', 'Quantidade', 'Preço unitário', 'Custo unitário', 'Desconto da venda', 'Total da venda'],
       linhas.map((i) => [i.v.numero, dataBr(i.v.criado_em), NOME_CANAL[i.v.canal] ?? i.v.canal,
-        i.v.canal === 'historico' ? '' : FORMAS_PAGAMENTO.find((f) => f.id === i.v.forma_pagamento)?.nome ?? i.v.forma_pagamento,
+        i.v.canal === 'historico' ? '' : nomeForma(i.v.forma_pagamento),
         i.v.status === 'cancelada' ? 'cancelada' : 'concluída', i.nome, i.quantidade, Number(i.preco_unit), Number(i.custo_unit), Number(i.v.desconto), Number(i.v.total)]))
   } else if (tipo === 'clientes') {
     const { data } = await supabase.from('pedidos').select('cliente_nome, cliente_whatsapp, total, status, criado_em').limit(50000)

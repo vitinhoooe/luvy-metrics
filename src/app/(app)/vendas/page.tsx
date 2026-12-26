@@ -2,7 +2,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { exigirLoja } from '@/lib/sessao'
 import { brl, dataHora, inicioDia, inicioMes, qtd } from '@/lib/formato'
-import { FORMAS_PAGAMENTO, NOME_CANAL as CANAL } from '@/lib/constantes'
+import { nomeForma, NOME_CANAL as CANAL } from '@/lib/constantes'
 import { Numero } from '@/components/Numero'
 
 export const metadata: Metadata = { title: 'Vendas' }
@@ -13,7 +13,6 @@ const PERIODOS = [
   { id: 'mes', nome: 'Este mês', desde: () => inicioMes() },
   { id: '90d', nome: '90 dias', desde: () => inicioDia(89) },
 ]
-const nomeForma = (id: string, canal?: string) => canal === 'historico' ? '—' : FORMAS_PAGAMENTO.find((f) => f.id === id)?.nome ?? id
 
 export default async function Vendas({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
   const { supabase } = await exigirLoja()
@@ -58,7 +57,7 @@ export default async function Vendas({ searchParams }: { searchParams: Promise<{
                 <tr key={v.id} style={{ opacity: v.status === 'cancelada' ? 0.5 : 1 }}>
                   <td><Link href={`/vendas/${v.id}`} className="nome">#{v.numero}</Link><div className="sub">{dataHora(v.criado_em)}{v.status === 'cancelada' ? ' · cancelada' : ''}</div></td>
                   <td className="esconde-cel">{CANAL[v.canal] ?? v.canal}</td>
-                  <td>{nomeForma(v.forma_pagamento, v.canal)}</td>
+                  <td>{v.canal === 'historico' ? '—' : nomeForma(v.forma_pagamento)}</td>
                   <td className="dir">{brl(v.total)}</td>
                   <td className="dir esconde-cel">{brl(Number(v.total) - Number(v.custo_total))}</td>
                 </tr>

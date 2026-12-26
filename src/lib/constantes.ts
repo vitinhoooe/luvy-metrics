@@ -12,6 +12,9 @@ export const FORMAS_PAGAMENTO = [
   { id: 'credito', nome: 'Crédito' },
   { id: 'outro', nome: 'Outro' },
 ] as const
+/** Fiado aparece no menu e na venda. Só ligar depois de rodar supabase/fiado.sql no banco. */
+export const FIADO_LIGADO = false
+export const nomeForma = (id: string) => (id === 'fiado' ? 'Fiado' : FORMAS_PAGAMENTO.find((f) => f.id === id)?.nome ?? id)
 export type FormaPagamento = (typeof FORMAS_PAGAMENTO)[number]['id']
 
 // onde a venda aconteceu (o PDV registra balcão, WhatsApp e Instagram; vitrine e histórico entram sozinhos)
