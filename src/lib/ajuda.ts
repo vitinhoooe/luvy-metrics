@@ -154,6 +154,16 @@ export const GUIAS: Guia[] = [
     ],
   },
   {
+    slug: 'fiado', grupo: 'vender', tempo: '2 min', titulo: 'Vender fiado e receber as parcelas',
+    resumo: 'Quem deve, quanto e quando vence, sem caderninho.',
+    tela: { href: '/fiado', nome: 'Abrir Fiado' },
+    passos: [
+      { titulo: 'Escolha “Fiado” na hora de vender', texto: 'Em Vender, monte a venda e escolha “Fiado” na forma de pagamento. Informe o nome da cliente, a entrada (se tiver), o número de parcelas e o primeiro vencimento.', dica: 'Preencha também o WhatsApp da cliente: é ele que libera o botão “Lembrar”.' },
+      { titulo: 'Acompanhe quem deve', texto: 'A tela Fiado mostra o total a receber, o que está atrasado e o que vence em 7 dias. “Lembrar” abre o WhatsApp com a mensagem escrita, e você confere antes de enviar.' },
+      { titulo: 'Receba a parcela', texto: 'Clique em “Receber”, confira o valor e diga como a cliente pagou. Se ela pagar menos, o resto continua em aberto. Marcou sem querer? Em “Recebidas”, clique em “Desfazer”.' },
+    ],
+  },
+  {
     slug: 'etiquetas', grupo: 'gestao', tempo: '3 min', titulo: 'Imprimir etiquetas com código de barras',
     resumo: 'Cole na peça e venda passando o leitor.',
     tela: { href: '/produtos/etiquetas', nome: 'Abrir Etiquetas' },
