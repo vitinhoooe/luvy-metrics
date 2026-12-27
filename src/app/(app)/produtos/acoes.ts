@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { exigirEdicao, mensagemErro } from '@/lib/sessao'
 import { paraNumero } from '@/lib/formato'
 import { LIMITE_PRODUTOS } from '@/lib/planos'
+import { limparPalavras } from '@/lib/busca'
 import type { Estado } from '@/components/Enviar'
 
 const texto = (fd: FormData, k: string, max = 160) => {
@@ -36,6 +37,7 @@ export async function salvarProduto(_: Estado, fd: FormData): Promise<Estado> {
       na_vitrine: fd.get('na_vitrine') === 'on',
       destaque: fd.get('destaque') === 'on',
       descricao: String(fd.get('descricao') ?? '').trim().slice(0, 1000) || null,
+      palavras: limparPalavras(String(fd.get('palavras') ?? '')),
       atualizado_em: new Date().toISOString(),
     }
 

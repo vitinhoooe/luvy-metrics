@@ -1,6 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
+import { achou } from '@/lib/busca'
 import { brl, paraNumero, qtd } from '@/lib/formato'
 import { CANAIS_PDV, FORMAS_PAGAMENTO } from '@/lib/constantes'
 import { diaBr, dividir, hojeBr, MAX_PARCELAS, somarMeses } from '@/lib/fiado'
@@ -9,10 +10,9 @@ import { finalizarVenda, type DadosFiado } from './acoes'
 
 const FIADO_VAZIO = { cliente: '', whatsapp: '', entrada: '', formaEntrada: 'pix', parcelas: 1, primeiro: '' }
 
-export type ProdPdv = { id: string; nome: string; preco: number; quantidade: number; codigo_barras: string | null; categoria: string | null }
+export type ProdPdv = { id: string; nome: string; preco: number; quantidade: number; codigo_barras: string | null; categoria: string | null; palavras?: string | null }
 type Linha = { p: ProdPdv; qtd: number }
 
-const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
 export function Pdv({ produtos, caixaAberto, podeEditar, simular, fiado, lojaFisica = true }: { fiado?: boolean; produtos: ProdPdv[]; caixaAberto: boolean; podeEditar: boolean; simular?: boolean; lojaFisica?: boolean }) {
   const [busca, setBusca] = useState('')
@@ -33,8 +33,8 @@ export function Pdv({ produtos, caixaAberto, podeEditar, simular, fiado, lojaFis
   useEffect(() => { buscaRef.current?.focus() }, [])
 
   const resultados = useMemo(() => {
-    const t = norm(busca.trim())
-    const lista = t ? produtos.filter((p) => norm(p.nome).includes(t) || p.codigo_barras === busca.trim() || norm(p.categoria ?? '').includes(t)) : produtos
+    const t = busca.trim()
+    const lista = t ? produtos.filter((p) => p.codigo_barras === t || achou(t, p.nome, p.categoria, p.palavras)) : produtos
     return lista.slice(0, 40)
   }, [busca, produtos])
 

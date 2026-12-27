@@ -3,17 +3,17 @@ import Link from 'next/link'
 import { useMemo, useState, useTransition } from 'react'
 import { barras128, codigoInterno } from '@/lib/codigo128'
 import { FORMATOS, LEITURA_MINIMA, larguraModulo, paginar, type Formato } from '@/lib/etiquetas'
+import { achou } from '@/lib/busca'
 import { brl, qtd } from '@/lib/formato'
 import { Icone } from '@/components/Icone'
 import { AreaImpressao, useGuardado } from '@/components/Imprimir'
 import { criarCodigos } from './acoes'
 
-export type ProdEtiqueta = { id: string; nome: string; preco: number; codigo_barras: string | null; quantidade: number; categoria: string | null }
+export type ProdEtiqueta = { id: string; nome: string; preco: number; codigo_barras: string | null; quantidade: number; categoria: string | null; palavras?: string | null }
 type Opcoes = { loja: string | null; preco: boolean }
 
 const MAX = 1000
 const IDS = FORMATOS.map((f) => f.id)
-const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
 function Etiqueta({ p, f, o }: { p: ProdEtiqueta; f: Formato; o: Opcoes }) {
   const b = p.codigo_barras ? barras128(p.codigo_barras) : null
@@ -47,8 +47,8 @@ export function Etiquetas({ produtos, loja, podeEditar, inicial, simular }: { pr
   const [pendente, iniciar] = useTransition()
 
   const lista = useMemo(() => produtos.map((p) => ({ ...p, codigo_barras: p.codigo_barras ?? codigos[p.id] ?? null })), [produtos, codigos])
-  const t = norm(busca.trim())
-  const achados = t ? lista.filter((p) => norm(p.nome).includes(t) || p.codigo_barras === busca.trim() || norm(p.categoria ?? '').includes(t)) : lista
+  const t = busca.trim()
+  const achados = t ? lista.filter((p) => p.codigo_barras === t || achou(t, p.nome, p.categoria, p.palavras)) : lista
   const f = FORMATOS.find((x) => x.id === formatoId) ?? FORMATOS[0]
   const o: Opcoes = { loja: comLoja ? loja : null, preco: comPreco }
 

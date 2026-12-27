@@ -18,6 +18,7 @@ export type ProdutoForm = {
   estoque_minimo?: number
   na_vitrine?: boolean
   descricao?: string | null
+  palavras?: string | null
   destaque?: boolean
   fotos?: string[]
 }
@@ -92,6 +93,11 @@ export function FormProduto({ p = {}, podeEditar, salvo }: { p?: ProdutoForm; po
           <label htmlFor="descricao">Descrição na vitrine</label>
           <textarea id="descricao" name="descricao" rows={3} maxLength={1000} defaultValue={p.descricao ?? ''} placeholder="Ex.: Sutiã de renda com bojo removível, veste do P ao GG. Alça regulável. Lavar à mão." />
           <small>Aparece quando a cliente toca no produto. Conte para que serve, tamanho e cuidados.</small>
+        </div>
+        <div className="lv-campo">
+          <label htmlFor="palavras">Palavras para a busca</label>
+          <input id="palavras" name="palavras" className="lv-input" defaultValue={p.palavras ?? ''} maxLength={300} placeholder="Ex.: soutien, presente, noiva, sem costura, preto" />
+          <small>Separe por vírgula. Não aparecem na vitrine, mas o produto é encontrado quando alguém busca por elas.</small>
         </div>
         <label className="lv-check">
           <input type="checkbox" name="na_vitrine" defaultChecked={p.na_vitrine ?? true} />

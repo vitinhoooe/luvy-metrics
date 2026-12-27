@@ -6,7 +6,7 @@ import { brl } from './formato'
 // Ele SÓ fala de produtos que vêm das ferramentas (catálogo real da loja).
 export const MODELO_ATENDENTE = 'claude-haiku-5-5'
 
-export type ProdutoAtendente = { id: string; nome: string; categoria: string | null; preco: number; preco_de?: number | null; disponivel: number }
+export type ProdutoAtendente = { id: string; nome: string; categoria: string | null; palavras?: string | null; preco: number; preco_de?: number | null; disponivel: number }
 export type LojaAtendente = {
   nome: string
   cidade: string
@@ -119,7 +119,7 @@ function buscar(catalogo: ProdutoAtendente[], termo: string, max: number | null)
   return catalogo
     .filter((p) => p.disponivel > 0 && (max === null || p.preco <= max))
     .map((p) => {
-      const alvo = norm(`${p.nome} ${p.categoria ?? ''}`)
+      const alvo = norm(`${p.nome} ${p.categoria ?? ''} ${p.palavras ?? ''}`)
       const pontos = palavras.length ? palavras.filter((w) => alvo.includes(w) || alvo.includes(w.replace(/s$/, ''))).length : 1
       return { p, pontos }
     })

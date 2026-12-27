@@ -13,7 +13,7 @@ export const CORES: Record<CorVitrine, { nome: string; a: string; b: string }> =
   oceano: { nome: 'Oceano', a: '#4fa3e0', b: '#1d3b78' },
 }
 
-export type ProdutoVitrine = { id: string; nome: string; categoria: string | null; preco: number; preco_de?: number | null; disponivel: number; foto: string | null; fotos?: string[]; descricao?: string | null; destaque?: boolean }
+export type ProdutoVitrine = { id: string; nome: string; categoria: string | null; preco: number; preco_de?: number | null; disponivel: number; foto: string | null; fotos?: string[]; descricao?: string | null; palavras?: string | null; destaque?: boolean }
 
 export type LojaVitrine = {
   fechada: false

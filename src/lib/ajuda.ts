@@ -54,6 +54,7 @@ export const GUIAS: Guia[] = [
       { titulo: 'Adicione as fotos', texto: 'Toque em “Adicionar fotos”. No celular, dá para tirar a foto na hora ou escolher da galeria. A foto é reduzida sozinha para o site ficar rápido.', dica: 'Fundo claro e luz natural (perto de uma janela) deixam o produto bonito sem estúdio.' },
       { titulo: 'Escolha a principal', texto: 'A primeira foto aparece no catálogo. Toque em “Principal” em outra foto para trocar. “Apagar” tira a foto.' },
       { titulo: 'Escreva a descrição e marque destaque', texto: 'Em “Descrição na vitrine”, conte para que serve, tamanho e cuidados. Marque “Destaque” para o produto aparecer primeiro, com selo. Salve.' },
+      { titulo: 'Ajude a cliente a achar', texto: 'Em “Palavras para a busca”, escreva outros nomes que a cliente usaria (ex.: soutien, noiva, preto). Elas não aparecem na vitrine, mas o produto é encontrado na busca.' },
     ],
   },
   {

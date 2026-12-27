@@ -10,7 +10,7 @@ export default async function Vender() {
   const { supabase, podeEditar, assinatura } = await exigirLoja()
   const lojaFisica = pode(assinatura, 'caixa')
   const [{ data: produtos }, { data: caixa }] = await Promise.all([
-    supabase.from('produtos').select('id, nome, preco, quantidade, codigo_barras, categoria').eq('ativo', true).order('nome').limit(5000),
+    supabase.from('produtos').select('id, nome, preco, quantidade, codigo_barras, categoria, palavras').eq('ativo', true).order('nome').limit(5000),
     supabase.from('caixas').select('id').eq('status', 'aberto').maybeSingle(),
   ])
   const lista = ((produtos ?? []) as ProdPdv[]).map((p) => ({ ...p, preco: Number(p.preco) }))

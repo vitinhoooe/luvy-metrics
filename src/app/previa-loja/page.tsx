@@ -7,8 +7,8 @@ import { CORES, type CorVitrine, type LojaVitrine } from '../loja/tipos'
 import { PRODUTOS_EXEMPLO } from '../previa/exemplo'
 import '../loja/vitrine.css'
 
-const EXTRAS: Record<string, { fotos?: string[]; descricao?: string; destaque?: boolean }> = {
-  '1': { fotos: ['/exemplo/lingerie-top.webp'], destaque: true, descricao: 'Sutiã de renda com bojo, alças reguláveis.\nTamanhos P ao GG.' },
+const EXTRAS: Record<string, { fotos?: string[]; descricao?: string; destaque?: boolean; palavras?: string }> = {
+  '1': { fotos: ['/exemplo/lingerie-top.webp'], destaque: true, palavras: 'soutien, noiva, presente, branco', descricao: 'Sutiã de renda com bojo, alças reguláveis.\nTamanhos P ao GG.' },
   '3': { fotos: ['/exemplo/lingerie-pijama.webp'], destaque: true, descricao: 'Pijama de cetim curto, short e blusinha. Leve e fresquinho.' },
   '4': { fotos: ['/exemplo/lingerie-bodies.webp'], descricao: 'Body de renda, fecho de colchete. Tamanhos P ao G.' },
   '6': { fotos: ['/exemplo/lingerie-camisola.webp'], descricao: 'Camisola de microfibra, toque macio. Tamanho único.' },
@@ -38,7 +38,7 @@ export default async function PreviaLoja({ searchParams }: { searchParams: Promi
         id: p.id, nome: p.nome, categoria: p.categoria,
         preco: ['6', '8'].includes(p.id) ? Math.round(p.preco * 0.85 * 10) / 10 - 0.01 : p.preco,
         preco_de: ['6', '8'].includes(p.id) ? p.preco : null,
-        disponivel: Math.min(p.quantidade, 20), foto: x.fotos?.[0] ?? null, fotos: x.fotos ?? [], descricao: x.descricao ?? null, destaque: !!x.destaque,
+        disponivel: Math.min(p.quantidade, 20), foto: x.fotos?.[0] ?? null, fotos: x.fotos ?? [], descricao: x.descricao ?? null, palavras: x.palavras ?? null, destaque: !!x.destaque,
       }
     }).sort((a, b) => Number(b.destaque) - Number(a.destaque)),
   }

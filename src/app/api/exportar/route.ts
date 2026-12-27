@@ -21,9 +21,9 @@ export async function GET(req: NextRequest) {
   let corpo = ''
 
   if (tipo === 'produtos') {
-    const { data } = await supabase.from('produtos').select('nome, categoria, codigo_barras, sku, fornecedor, custo, preco, quantidade, estoque_minimo, ativo').order('nome').limit(50000)
-    corpo = csv(['Produto', 'Categoria', 'Código de barras', 'SKU', 'Fornecedor', 'Custo', 'Preço', 'Estoque', 'Estoque mínimo', 'Ativo'],
-      (data ?? []).map((p) => [p.nome, p.categoria, p.codigo_barras, p.sku, p.fornecedor, Number(p.custo), Number(p.preco), p.quantidade, p.estoque_minimo, p.ativo ? 'sim' : 'não']))
+    const { data } = await supabase.from('produtos').select('nome, categoria, codigo_barras, sku, fornecedor, custo, preco, quantidade, estoque_minimo, ativo, palavras').order('nome').limit(50000)
+    corpo = csv(['Produto', 'Categoria', 'Código de barras', 'SKU', 'Fornecedor', 'Custo', 'Preço', 'Estoque', 'Estoque mínimo', 'Ativo', 'Palavras para a busca'],
+      (data ?? []).map((p) => [p.nome, p.categoria, p.codigo_barras, p.sku, p.fornecedor, Number(p.custo), Number(p.preco), p.quantidade, p.estoque_minimo, p.ativo ? 'sim' : 'não', p.palavras]))
   } else if (tipo === 'vendas') {
     const { data } = await supabase.from('venda_itens')
       .select('nome, quantidade, preco_unit, custo_unit, vendas!inner(numero, criado_em, canal, forma_pagamento, status, desconto, total)')

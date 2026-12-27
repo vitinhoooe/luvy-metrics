@@ -8,11 +8,11 @@ import { ChatAtendente } from './ChatAtendente'
 import { serifa } from './fonte'
 import { linkWhatsApp } from '@/lib/pedidos'
 import { formatarCep, freteBrasil } from '@/lib/frete'
+import { achou } from '@/lib/busca'
 import { vendeAdulto } from '@/lib/adulto'
 import { aoFalharMiniatura, miniatura } from '@/lib/miniatura'
 
 type Linha = { p: ProdutoVitrine; qtd: number }
-const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 const iniciais = (s: string) => s.split(/\s+/).filter((w) => w.length > 2).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || s[0]?.toUpperCase()
 
 /** Vitrine pública da loja. `simular`: prévia sem banco (não grava pedido). */
@@ -54,8 +54,8 @@ export function Vitrine({ loja, simular }: { loja: LojaVitrine; simular?: boolea
 
   const categorias = useMemo(() => Array.from(new Set(loja.produtos.map((p) => p.categoria).filter(Boolean))) as string[], [loja.produtos])
   const lista = useMemo(() => {
-    const t = norm(busca.trim())
-    return loja.produtos.filter((p) => (!cat || p.categoria === cat) && (!t || norm(p.nome).includes(t)))
+    const t = busca.trim()
+    return loja.produtos.filter((p) => (!cat || p.categoria === cat) && (!t || achou(t, p.nome, p.categoria, p.palavras)))
   }, [loja.produtos, cat, busca])
 
   const qtdNa = (id: string) => carrinho.find((l) => l.p.id === id)?.qtd ?? 0

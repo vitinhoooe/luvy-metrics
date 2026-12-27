@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: 'Etiquetas' }
 export default async function PaginaEtiquetas({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
   const { supabase, loja, podeEditar } = await exigirLoja()
   const { p } = await searchParams
-  const { data } = await supabase.from('produtos').select('id, nome, preco, codigo_barras, quantidade, categoria').eq('ativo', true).order('nome').limit(5000)
+  const { data } = await supabase.from('produtos').select('id, nome, preco, codigo_barras, quantidade, categoria, palavras').eq('ativo', true).order('nome').limit(5000)
   const produtos = ((data ?? []) as ProdEtiqueta[]).map((x) => ({ ...x, preco: Number(x.preco) }))
   return (
     <>

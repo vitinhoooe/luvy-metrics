@@ -26,7 +26,7 @@ export default async function Produtos({ searchParams }: { searchParams: Promise
     .order('nome')
     .limit(2000)
   const busca = q.trim().slice(0, 80).replace(/[%,()]/g, ' ')
-  if (busca) consulta = consulta.or(`nome.ilike.%${busca}%,codigo_barras.eq.${busca},categoria.ilike.%${busca}%`)
+  if (busca) consulta = consulta.or(`nome.ilike.%${busca}%,codigo_barras.eq.${busca},categoria.ilike.%${busca}%,palavras.ilike.%${busca}%`)
   if (filtro === 'esgotado') consulta = consulta.eq('quantidade', 0)
   const { data } = await consulta
 
