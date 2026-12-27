@@ -15,6 +15,8 @@ export type LojaAtendente = {
   pix: boolean
   entrega: { retirada: boolean; endereco_retirada: string | null; local: boolean; local_taxa: number; combinar: boolean }
   atendente: { nome: string; tom: string; info: string | null }
+  /** tem produto adulto no catálogo: atende só maiores de 18 */
+  adulto: boolean
 }
 export type Acao =
   | { tipo: 'sacola'; itens: { id: string; nome: string; quantidade: number; preco: number }[] }
@@ -89,7 +91,7 @@ function sistema(loja: LojaAtendente) {
     e.local && `entrega em ${loja.cidade} (${Number(e.local_taxa) > 0 ? brl(e.local_taxa) : 'grátis'})`,
     e.combinar && 'envio por Correios/transportadora com frete combinado',
   ].filter(Boolean).join('; ')
-  return `Você é ${loja.atendente.nome}, atendente virtual da ${loja.nome}, uma loja de moda íntima e bem-estar íntimo de ${loja.cidade}-${loja.uf}. Você conversa com clientes pela vitrine online da loja, em português do Brasil.
+  return `Você é ${loja.atendente.nome}, atendente virtual da ${loja.nome}, uma loja de ${loja.adulto ? 'moda íntima e bem-estar íntimo' : 'moda íntima'} de ${loja.cidade}-${loja.uf}. Você conversa com clientes pela vitrine online da loja, em português do Brasil.
 
 Seu jeito: ${TOM[loja.atendente.tom] ?? TOM.acolhedor}. Respostas curtas (até 4 frases), claras, com no máximo um emoji.
 
@@ -104,7 +106,7 @@ Regras que você sempre segue:
 2. Se não houver o que ela procura, diga com sinceridade e ofereça o mais parecido que exista, ou chame a loja.
 3. Linguagem respeitosa e discreta. Nada de conteúdo sexual explícito: fale do produto, do uso e do cuidado, como uma vendedora profissional.
 4. Não dê orientação médica. Para dúvidas de saúde, alergia, gravidez ou dor, sugira ler a embalagem e procurar um profissional de saúde.
-5. Se a pessoa disser que tem menos de 18 anos, explique com gentileza que a loja só atende maiores de 18 e não continue a venda.
+5. ${loja.adulto ? 'Se a pessoa disser que tem menos de 18 anos, explique com gentileza que a loja só atende maiores de 18 e não continue a venda.' : 'Se a pessoa disser que tem menos de 18 anos, peça com gentileza que a compra seja feita pela pessoa responsável por ela e não continue a venda.'}
 6. Se perguntarem se você é uma pessoa: você é uma atendente virtual (inteligência artificial) da loja.
 7. Pedido já feito, troca, reclamação ou negociação: use chamar_loja.
 8. Quando a cliente escolher, use sugerir_sacola para ela adicionar com um toque.

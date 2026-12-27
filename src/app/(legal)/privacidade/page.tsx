@@ -85,7 +85,7 @@ export default function Privacidade() {
       <p>Para isso, fale com a gente por <Contato />. Respondemos em até 15 dias. Você também pode reclamar à ANPD (<a href="https://www.gov.br/anpd" target="_blank" rel="noopener noreferrer">gov.br/anpd</a>).</p>
 
       <h2>10. Menores de idade</h2>
-      <p>O LuvyMetrics e as vitrines das lojas são para maiores de 18 anos. Não coletamos dados de menores de forma consciente. Se isso acontecer, apagamos os dados assim que soubermos.</p>
+      <p>O LuvyMetrics é para maiores de 18 anos. As compras nas vitrines devem ser feitas por maiores de 18 anos, e as vitrines com produtos adultos pedem confirmação de idade. Não coletamos dados de menores de forma consciente. Se isso acontecer, apagamos os dados assim que soubermos.</p>
 
       <h2>11. Mudanças nesta política</h2>
       <p>Podemos atualizar esta política. A data no topo mostra a última mudança. Mudanças importantes serão avisadas no sistema ou por e-mail.</p>

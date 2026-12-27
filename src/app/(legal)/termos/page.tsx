@@ -53,7 +53,7 @@ export default function Termos() {
       <p>Você, como dona ou dono da loja, é responsável por:</p>
       <ul>
         <li>vender somente produtos permitidos por lei, com as autorizações exigidas (por exemplo, da Anvisa, quando for o caso), e cumprir as regras do Código de Defesa do Consumidor nas suas vendas;</li>
-        <li>vender somente para maiores de 18 anos. A vitrine tem uma confirmação de idade, mas a responsabilidade pela venda é da loja;</li>
+        <li>vender produtos adultos somente para maiores de 18 anos. A vitrine pede confirmação de idade quando reconhece produtos adultos no catálogo, mas a responsabilidade pela venda é da loja;</li>
         <li>tudo o que publicar na vitrine: fotos, textos, preços, prazos, frete e trocas;</li>
         <li>as informações que der ao atendente virtual (como prazos, frete e regras da loja);</li>
         <li>os dados dos seus clientes. A loja é a <strong>controladora</strong> desses dados (LGPD) e o LuvyMetrics apenas os processa para prestar o serviço, como explicado na <Link href="/privacidade">Política de Privacidade</Link>;</li>

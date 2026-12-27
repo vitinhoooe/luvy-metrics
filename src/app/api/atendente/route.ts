@@ -2,6 +2,7 @@ import { previaLiberada } from '@/lib/previa'
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { atendenteDisponivel, responder, type LojaAtendente, type Mensagem, type ProdutoAtendente } from '@/lib/atendente'
+import { vendeAdulto } from '@/lib/adulto'
 import { PRODUTOS_EXEMPLO } from '../../previa/exemplo'
 
 // Conversa do atendente IA da vitrine. Público (a cliente não tem login).
@@ -14,7 +15,7 @@ const ERROS: Record<string, string> = {
   CONVERSA_LONGA: 'Esta conversa ficou longa. Para continuar, fale com a loja pelo WhatsApp.',
 }
 
-type Vitrine = LojaAtendente & { fechada: boolean; produtos: ProdutoAtendente[]; atendente: LojaAtendente['atendente'] & { ativo: boolean } }
+type Vitrine = Omit<LojaAtendente, 'adulto'> & { fechada: boolean; produtos: ProdutoAtendente[]; atendente: LojaAtendente['atendente'] & { ativo: boolean } }
 
 export async function POST(req: NextRequest) {
   let corpo: { slug?: string; conversa?: string | null; mensagem?: string }
@@ -32,6 +33,7 @@ export async function POST(req: NextRequest) {
       nome: 'Amor & Cia', cidade: 'Recife', uf: 'PE', whatsapp: '81999999999', pix: true,
       entrega: { retirada: true, endereco_retirada: 'Rua do Exemplo, 100 - Boa Vista', local: true, local_taxa: 10, combinar: true },
       atendente: { nome: 'Lia', tom: 'acolhedor', info: 'Entregamos em embalagem discreta, sem o nome da loja.' },
+      adulto: false,
     }
     const catalogo = PRODUTOS_EXEMPLO.map((p) => ({ id: p.id, nome: p.nome, categoria: p.categoria, preco: p.preco, disponivel: Math.min(p.quantidade, 20) }))
     const historico = Array.isArray((corpo as { historico?: Mensagem[] }).historico) ? (corpo as { historico: Mensagem[] }).historico.slice(-16) : []
@@ -58,7 +60,7 @@ export async function POST(req: NextRequest) {
   const catalogo = vit.produtos.map((p) => ({ ...p, preco: Number(p.preco), preco_de: p.preco_de ? Number(p.preco_de) : null }))
 
   try {
-    const r = await responder(vit, catalogo, historico, mensagem)
+    const r = await responder({ ...vit, adulto: vendeAdulto(vit) }, catalogo, historico, mensagem)
     await supabase.rpc('salvar_mensagens', {
       p_conversa: id, p_cliente: mensagem, p_atendente: r.texto,
       p_chamou: r.acoes.some((a) => a.tipo === 'whatsapp'), p_sacola: r.acoes.some((a) => a.tipo === 'sacola'),

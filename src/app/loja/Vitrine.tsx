@@ -8,6 +8,7 @@ import { ChatAtendente } from './ChatAtendente'
 import { serifa } from './fonte'
 import { linkWhatsApp } from '@/lib/pedidos'
 import { formatarCep, freteBrasil } from '@/lib/frete'
+import { vendeAdulto } from '@/lib/adulto'
 import { aoFalharMiniatura, miniatura } from '@/lib/miniatura'
 
 type Linha = { p: ProdutoVitrine; qtd: number }
@@ -20,7 +21,8 @@ export function Vitrine({ loja, simular }: { loja: LojaVitrine; simular?: boolea
   const router = useRouter()
   const chaveCarrinho = `luvy-carrinho-${loja.slug}`
 
-  const [maior, setMaior] = useState<boolean | null>(null)
+  const adulto = useMemo(() => vendeAdulto(loja), [loja])
+  const [maior, setMaior] = useState<boolean | null>(adulto ? null : true)
   const [cat, setCat] = useState<string>('')
   const [busca, setBusca] = useState('')
   const [carrinho, setCarrinho] = useState<Linha[]>([])
@@ -39,12 +41,12 @@ export function Vitrine({ loja, simular }: { loja: LojaVitrine; simular?: boolea
 
   // aviso de maioridade e sacola guardados só neste navegador
   useEffect(() => {
-    try { setMaior(localStorage.getItem('luvy-18') === 'sim') } catch { setMaior(false) }
+    if (adulto) { try { setMaior(localStorage.getItem('luvy-18') === 'sim') } catch { setMaior(false) } }
     try {
       const salvo = JSON.parse(localStorage.getItem(chaveCarrinho) ?? '[]') as { id: string; qtd: number }[]
       setCarrinho(salvo.flatMap((s) => { const p = loja.produtos.find((x) => x.id === s.id); return p ? [{ p, qtd: Math.min(s.qtd, p.disponivel) }] : [] }).filter((l) => l.qtd > 0))
     } catch {}
-  }, [chaveCarrinho, loja.produtos])
+  }, [adulto, chaveCarrinho, loja.produtos])
   useEffect(() => {
     try { localStorage.setItem(chaveCarrinho, JSON.stringify(carrinho.map((l) => ({ id: l.p.id, qtd: l.qtd })))) } catch {}
   }, [carrinho, chaveCarrinho])
@@ -214,7 +216,7 @@ export function Vitrine({ loja, simular }: { loja: LojaVitrine; simular?: boolea
         </button>
       )}
 
-      {/* a atendente só aparece depois de a cliente confirmar que tem 18 anos */}
+      {/* em loja com produto adulto, a atendente só aparece depois da confirmação de 18 anos */}
       {loja.atendente?.ativo && maior === true && (
         <ChatAtendente slug={loja.slug} nomeAtendente={loja.atendente.nome || 'Lia'} nomeLoja={loja.nome} whatsapp={loja.whatsapp} aoAdicionar={adicionarVarios} />
       )}
@@ -239,7 +241,7 @@ export function Vitrine({ loja, simular }: { loja: LojaVitrine; simular?: boolea
             <p>Seus dados são usados só para este pedido.</p>
           </div>
         </div>
-        <p className="vt-feito">Venda somente para maiores de 18 anos · Loja criada com <a href="/" target="_blank" rel="noopener">LuvyMetrics</a></p>
+        <p className="vt-feito">{adulto && 'Venda somente para maiores de 18 anos · '}Loja criada com <a href="/" target="_blank" rel="noopener">LuvyMetrics</a></p>
       </footer>
 
       {aberto2 && (() => {

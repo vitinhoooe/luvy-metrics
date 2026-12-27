@@ -14,9 +14,9 @@ const EXTRAS: Record<string, { fotos?: string[]; descricao?: string; destaque?: 
   '6': { fotos: ['/exemplo/lingerie-camisola.webp'], descricao: 'Camisola de microfibra, toque macio. Tamanho único.' },
 }
 
-export default async function PreviaLoja({ searchParams }: { searchParams: Promise<{ cor?: string; capa?: string }> }) {
+export default async function PreviaLoja({ searchParams }: { searchParams: Promise<{ cor?: string; capa?: string; adulto?: string }> }) {
   if (!previaLiberada()) notFound()
-  const { cor, capa } = await searchParams
+  const { cor, capa, adulto } = await searchParams
   const loja: LojaVitrine = {
     fechada: false, nome: 'Amor & Cia', slug: 'previa', cidade: 'Recife', uf: 'PE',
     cor: (Object.keys(CORES).includes(cor ?? '') ? cor : 'rosa') as CorVitrine,
@@ -42,5 +42,7 @@ export default async function PreviaLoja({ searchParams }: { searchParams: Promi
       }
     }).sort((a, b) => Number(b.destaque) - Number(a.destaque)),
   }
+  // ?adulto=1 mostra como fica o aviso de 18 anos
+  if (adulto === '1') loja.produtos.push({ id: 'adulto', nome: 'Lubrificante à base d’água', categoria: 'Cosméticos', preco: 29.9, disponivel: 5, foto: null })
   return <Vitrine loja={loja} simular />
 }
