@@ -43,7 +43,7 @@ const FERRAMENTAS: Anthropic.Tool[] = [
       additionalProperties: false,
       required: ['termo', 'preco_maximo'],
       properties: {
-        termo: { type: 'string', description: 'Palavras do que a cliente procura (ex.: "lubrificante", "óleo massagem", "presente casal"). Vazio para listar tudo.' },
+        termo: { type: 'string', description: 'Palavras do que a cliente procura (ex.: "sutiã renda", "pijama", "presente"). Vazio para listar tudo.' },
         preco_maximo: { anyOf: [{ type: 'number' }, { type: 'null' }], description: 'Preço máximo em reais, se a cliente disse um limite. Senão null.' },
       },
     },
@@ -89,7 +89,7 @@ function sistema(loja: LojaAtendente) {
     e.local && `entrega em ${loja.cidade} (${Number(e.local_taxa) > 0 ? brl(e.local_taxa) : 'grátis'})`,
     e.combinar && 'envio por Correios/transportadora com frete combinado',
   ].filter(Boolean).join('; ')
-  return `Você é ${loja.atendente.nome}, atendente virtual da ${loja.nome}, uma loja de produtos para bem-estar íntimo de ${loja.cidade}-${loja.uf}. Você conversa com clientes pela vitrine online da loja, em português do Brasil.
+  return `Você é ${loja.atendente.nome}, atendente virtual da ${loja.nome}, uma loja de moda íntima e bem-estar íntimo de ${loja.cidade}-${loja.uf}. Você conversa com clientes pela vitrine online da loja, em português do Brasil.
 
 Seu jeito: ${TOM[loja.atendente.tom] ?? TOM.acolhedor}. Respostas curtas (até 4 frases), claras, com no máximo um emoji.
 

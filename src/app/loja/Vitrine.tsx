@@ -223,7 +223,7 @@ export function Vitrine({ loja, simular }: { loja: LojaVitrine; simular?: boolea
         <div className="vt-rodape-grade">
           <div>
             <h4>{loja.nome}</h4>
-            <p>{loja.sobre || `Bem-estar íntimo em ${loja.cidade} · ${loja.uf}, com atendimento acolhedor e discreto.`}</p>
+            <p>{loja.sobre || `Moda íntima em ${loja.cidade} · ${loja.uf}, com atendimento acolhedor e discreto.`}</p>
           </div>
           <div>
             <h4>Atendimento</h4>

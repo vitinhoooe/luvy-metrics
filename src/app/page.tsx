@@ -10,9 +10,9 @@ const sora = Sora({ subsets: ['latin'], weight: ['400', '500', '600', '700'], va
 const mono = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--mk-mono' })
 
 export const metadata: Metadata = {
-  title: 'LuvyMetrics — Loja online e controle de estoque para bem-estar íntimo',
+  title: 'LuvyMetrics — Loja online e controle de estoque para lojas de lingerie',
   description:
-    'Site próprio com Pix e cartão pelo Mercado Pago, estoque único com a loja física e atendente virtual 24h. Para lojas de bem-estar íntimo. Planos a partir de R$ 67 por mês, 7 dias grátis, sem cartão.',
+    'Site próprio com Pix e cartão pelo Mercado Pago, estoque único com a loja física e atendente virtual 24h. Para lojas de lingerie e moda íntima. Planos a partir de R$ 67 por mês, 7 dias grátis, sem cartão.',
 }
 
 // código do link de parceira (maria-bonitta-lingerie) → nome para a faixa de boas-vindas

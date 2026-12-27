@@ -124,14 +124,14 @@ export function relatorioExemplo(hoje = new Date('2026-11-26T15:00:00-03:00')): 
     if (v > 0) horas.push({ dia: d, hora: Number(h), vendas: v, total: v * 84 })
   }
   const prod: [string, number[]][] = [
-    ['Gel beijável morango 30ml', [62, 58, 60, 66]],
-    ['Lubrificante à base d’água 60g', [55, 52, 54, 57]],
-    ['Preservativo texturizado c/3', [70, 48, 45, 58]],
-    ['Kit fantasia enfermeira', [34, 9, 7, 12]],
+    ['Calcinha fio duplo algodão', [62, 58, 60, 66]],
+    ['Sutiã de renda com bojo', [55, 52, 54, 57]],
+    ['Meia-calça fio 40', [70, 48, 45, 58]],
+    ['Conjunto de renda vinho', [34, 9, 7, 12]],
     ['Body de renda preto', [18, 31, 14, 39]],
-    ['Vibrador bullet recarregável', [21, 33, 22, 30]],
-    ['Óleo de massagem ylang-ylang', [16, 29, 25, 19]],
-    ['Jogo de dados eróticos', [12, 26, 11, 15]],
+    ['Pijama de cetim curto', [21, 33, 22, 30]],
+    ['Camisola de microfibra', [16, 29, 25, 19]],
+    ['Robe de cetim', [12, 26, 11, 15]],
   ]
   const temporadas = prod.flatMap(([nome, q]) => q.map((qtd, i) => ({ tri: i + 1, nome, qtd, total: qtd * 40 })))
   const m = meses.at(-1)!.total, mAnt = meses.at(-2)!.total * 26 / 30

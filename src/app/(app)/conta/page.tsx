@@ -16,7 +16,7 @@ async function salvarLoja(fd: FormData) {
   const cidade = String(fd.get('cidade') ?? '').trim().slice(0, 80)
   const uf = String(fd.get('uf') ?? '').toUpperCase()
   const whatsapp = String(fd.get('whatsapp') ?? '').replace(/\D/g, '').slice(0, 13) || null
-  const categorias = fd.getAll('categorias').map(String).filter((c) => (CATEGORIAS as readonly string[]).includes(c))
+  const categorias = fd.getAll('categorias').map(String).filter((c) => (CATEGORIAS as readonly string[]).includes(c) || loja.categorias.includes(c))
   if (nome.length < 2 || cidade.length < 2 || !(UFS as readonly string[]).includes(uf)) return
   // dados da loja: editáveis mesmo com plano vencido (não é recurso pago)
   await supabase.from('lojas').update({ nome, cidade, uf, whatsapp, categorias }).eq('id', loja.id)
@@ -44,7 +44,8 @@ export default async function Conta() {
           <div className="lv-campo">
             <span className="lv-rotulo">Categorias</span>
             <div className="lv-chips">
-              {CATEGORIAS.map((c) => <label key={c} className="lv-chip"><input type="checkbox" name="categorias" value={c} defaultChecked={loja.categorias.includes(c)} />{c}</label>)}
+              {/* as que a loja marcou antes continuam, mesmo fora da lista atual */}
+              {[...new Set<string>([...CATEGORIAS, ...loja.categorias])].map((c) => <label key={c} className="lv-chip"><input type="checkbox" name="categorias" value={c} defaultChecked={loja.categorias.includes(c)} />{c}</label>)}
             </div>
           </div>
           <div><button className="lv-btn" type="submit">Salvar</button></div>

@@ -377,7 +377,7 @@ export default function LandingMosaik({ fundo3d = false, indicacao }: { fundo3d?
         </nav>
 
         <div className="mk-hero-copy">
-          <p className="mk-hero-tag reveal" style={d(0)}>Para lojas de bem-estar íntimo que vendem na loja e na internet</p>
+          <p className="mk-hero-tag reveal" style={d(0)}>Para lojas de lingerie e moda íntima que vendem na loja e na internet</p>
           <h1 className="reveal" style={d(60)}>
             <span>Menos tempo na planilha.</span>
             <strong>Mais tempo vendendo.</strong>
@@ -573,7 +573,7 @@ export default function LandingMosaik({ fundo3d = false, indicacao }: { fundo3d?
             <a href="#video" className="mk-btn-white" onClick={tocarVideo}>Ver o vídeo de novo</a>
           </div>
           <hr className="reveal" style={d(380)} />
-          <small className="reveal" style={d(440)}>Feito para lojistas de bem-estar íntimo do Brasil.</small>
+          <small className="reveal" style={d(440)}>Feito para lojistas de moda íntima do Brasil.</small>
         </div>
       </section>
 
@@ -582,7 +582,7 @@ export default function LandingMosaik({ fundo3d = false, indicacao }: { fundo3d?
         <div className="mk-foot-top">
           <div className="mk-foot-brand">
             <Logo />
-            <p>Loja online e controle de estoque para bem-estar íntimo.</p>
+            <p>Loja online e controle de estoque para moda íntima.</p>
             {(WHATSAPP || INSTAGRAM) && (
               <div className="mk-social">
                 {INSTAGRAM && <a href={`https://instagram.com/${INSTAGRAM}`} className="glass" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><I n="insta" s={18} /></a>}

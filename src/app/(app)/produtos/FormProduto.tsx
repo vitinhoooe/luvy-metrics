@@ -90,7 +90,7 @@ export function FormProduto({ p = {}, podeEditar, salvo }: { p?: ProdutoForm; po
         </div>
         <div className="lv-campo">
           <label htmlFor="descricao">Descrição na vitrine</label>
-          <textarea id="descricao" name="descricao" rows={3} maxLength={1000} defaultValue={p.descricao ?? ''} placeholder="Ex.: Gel beijável sabor morango, 30 ml. Esquenta ao contato e não mancha. Embalagem discreta." />
+          <textarea id="descricao" name="descricao" rows={3} maxLength={1000} defaultValue={p.descricao ?? ''} placeholder="Ex.: Sutiã de renda com bojo removível, veste do P ao GG. Alça regulável. Lavar à mão." />
           <small>Aparece quando a cliente toca no produto. Conte para que serve, tamanho e cuidados.</small>
         </div>
         <label className="lv-check">

@@ -8,7 +8,7 @@ type Acao =
   | { tipo: 'whatsapp'; motivo: string }
 type Msg = { papel: 'cliente' | 'atendente'; texto: string; acoes?: Acao[] }
 
-const SUGESTOES = ['Quero um presente para casal', 'Qual lubrificante vocês indicam?', 'A entrega é discreta?']
+const SUGESTOES = ['Quero ajuda para dar um presente', 'Quais tamanhos vocês têm?', 'Como funciona a entrega?']
 
 /** Chat do atendente IA na vitrine. */
 export function ChatAtendente({

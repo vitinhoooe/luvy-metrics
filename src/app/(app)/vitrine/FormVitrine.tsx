@@ -82,7 +82,7 @@ export function FormVitrine({ c, nomeLoja, podeEditar, simular }: { c: ConfigVit
         </div>
         <div className="lv-campo">
           <label htmlFor="vitrine_sobre">Sobre a loja (aparece no rodapé da vitrine)</label>
-          <textarea id="vitrine_sobre" name="vitrine_sobre" rows={2} maxLength={400} defaultValue={c.vitrine_sobre ?? ''} placeholder="Ex.: Loja de bem-estar íntimo em Recife desde 2019. Atendimento acolhedor e entrega discreta." />
+          <textarea id="vitrine_sobre" name="vitrine_sobre" rows={2} maxLength={400} defaultValue={c.vitrine_sobre ?? ''} placeholder="Ex.: Loja de lingerie em Recife desde 2019. Atendimento acolhedor e entrega discreta." />
         </div>
 
         <h2 style={{ marginTop: 6 }}>Pix pela sua chave (o dinheiro cai direto na sua conta)</h2>
