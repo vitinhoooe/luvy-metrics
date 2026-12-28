@@ -1,6 +1,7 @@
 'use client'
 import { useActionState, useState } from 'react'
 import { Enviar, Mensagem, type Estado } from '@/components/Enviar'
+import { RAMOS, type Ramo } from '@/lib/ramos'
 import { CORES, type CorVitrine } from '../../loja/tipos'
 import { salvarVitrine } from './acoes'
 import { REGIOES, type FreteRegioes } from '@/lib/frete'
@@ -33,7 +34,7 @@ export type ConfigVitrine = {
 const tipoDaChave = (c: string | null) =>
   !c ? 'celular' : c.includes('@') ? 'email' : c.startsWith('+') ? 'celular' : c.includes('-') ? 'aleatoria' : c.length === 14 ? 'cnpj' : 'cpf'
 
-export function FormVitrine({ c, nomeLoja, podeEditar, simular }: { c: ConfigVitrine; nomeLoja: string; podeEditar: boolean; simular?: boolean }) {
+export function FormVitrine({ c, ramo, nomeLoja, podeEditar, simular }: { c: ConfigVitrine; ramo: Ramo; nomeLoja: string; podeEditar: boolean; simular?: boolean }) {
   const simulado = async (): Promise<Estado> => ({ ok: 'Prévia: nada foi salvo.' })
   const [estado, acao] = useActionState<Estado, FormData>(simular ? simulado : salvarVitrine, null)
   const [cor, setCor] = useState<CorVitrine>(c.vitrine_cor)
@@ -67,7 +68,7 @@ export function FormVitrine({ c, nomeLoja, podeEditar, simular }: { c: ConfigVit
         </div>
         <div className="lv-campo">
           <label htmlFor="vitrine_descricao">Frase de boas-vindas</label>
-          <input id="vitrine_descricao" name="vitrine_descricao" className="lv-input" maxLength={140} value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="Ex.: Moda íntima e pijamas, com carinho." />
+          <input id="vitrine_descricao" name="vitrine_descricao" className="lv-input" maxLength={140} value={desc} onChange={(e) => setDesc(e.target.value)} placeholder={RAMOS[ramo].ex.frase} />
         </div>
 
         <div className="linha">
@@ -82,7 +83,7 @@ export function FormVitrine({ c, nomeLoja, podeEditar, simular }: { c: ConfigVit
         </div>
         <div className="lv-campo">
           <label htmlFor="vitrine_sobre">Sobre a loja (aparece no rodapé da vitrine)</label>
-          <textarea id="vitrine_sobre" name="vitrine_sobre" rows={2} maxLength={400} defaultValue={c.vitrine_sobre ?? ''} placeholder="Ex.: Loja de lingerie em Recife desde 2019. Atendimento acolhedor e entrega discreta." />
+          <textarea id="vitrine_sobre" name="vitrine_sobre" rows={2} maxLength={400} defaultValue={c.vitrine_sobre ?? ''} placeholder={RAMOS[ramo].ex.sobreLoja} />
         </div>
 
         <h2 style={{ marginTop: 6 }}>Pix pela sua chave (o dinheiro cai direto na sua conta)</h2>
@@ -164,7 +165,7 @@ export function FormVitrine({ c, nomeLoja, podeEditar, simular }: { c: ConfigVit
         <div className="mv-topo"><span className="mv-mono">{nomeLoja.slice(0, 2).toUpperCase()}</span><strong>{nomeLoja}</strong><span className="mv-sacola">Sacola</span></div>
         <h3>{desc || `Boas-vindas à ${nomeLoja}`}</h3>
         <div className="mv-grade">
-          {['Sutiã de renda', 'Calcinha fio duplo', 'Pijama de cetim', 'Body de renda'].map((n) => (
+          {RAMOS[ramo].ex.produtos.map((n) => (
             <div key={n}><i /><b>{n}</b><span>Adicionar</span></div>
           ))}
         </div>

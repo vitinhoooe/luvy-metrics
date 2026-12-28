@@ -1,10 +1,12 @@
 'use client'
 import { useActionState } from 'react'
 import { Enviar, Mensagem } from '@/components/Enviar'
-import { CATEGORIAS, UFS } from '@/lib/constantes'
+import { SeletorRamo } from '@/components/SeletorRamo'
+import { UFS } from '@/lib/constantes'
+import type { Ramo } from '@/lib/ramos'
 import { criarLoja } from './acoes'
 
-export function FormComecar() {
+export function FormComecar({ ramo }: { ramo: Ramo }) {
   const [estado, acao] = useActionState(criarLoja, null)
   return (
     <form action={acao} className="lv-form">
@@ -30,14 +32,7 @@ export function FormComecar() {
         <input id="whatsapp" name="whatsapp" className="lv-input" inputMode="tel" placeholder="(11) 91234-5678" />
         <small>Usado depois no botão “Falar com a loja” da vitrine.</small>
       </div>
-      <div className="lv-campo">
-        <span className="lv-rotulo">O que você vende?</span>
-        <div className="lv-chips">
-          {CATEGORIAS.map((c) => (
-            <label key={c} className="lv-chip"><input type="checkbox" name="categorias" value={c} />{c}</label>
-          ))}
-        </div>
-      </div>
+      <SeletorRamo inicial={ramo} />
       <Mensagem estado={estado} />
       <Enviar className="lv-btn grande cheio" enviando="Criando sua loja…">Criar minha loja</Enviar>
     </form>

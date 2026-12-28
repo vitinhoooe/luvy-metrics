@@ -2,7 +2,9 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { revalidatePath } from 'next/cache'
 import { exigirLoja } from '@/lib/sessao'
-import { CATEGORIAS, UFS } from '@/lib/constantes'
+import { UFS } from '@/lib/constantes'
+import { LISTA_RAMOS, RAMOS, lerRamo } from '@/lib/ramos'
+import { SeletorRamo } from '@/components/SeletorRamo'
 import { PLANOS } from '@/lib/planos'
 import { Icone } from '@/components/Icone'
 import { sair } from '../../(conta)/acoes'
@@ -16,10 +18,11 @@ async function salvarLoja(fd: FormData) {
   const cidade = String(fd.get('cidade') ?? '').trim().slice(0, 80)
   const uf = String(fd.get('uf') ?? '').toUpperCase()
   const whatsapp = String(fd.get('whatsapp') ?? '').replace(/\D/g, '').slice(0, 13) || null
-  const categorias = fd.getAll('categorias').map(String).filter((c) => (CATEGORIAS as readonly string[]).includes(c) || loja.categorias.includes(c))
+  const ramo = lerRamo(fd.get('ramo') ?? loja.ramo)
+  const categorias = fd.getAll('categorias').map(String).filter((c) => LISTA_RAMOS.some((r) => RAMOS[r].categorias.includes(c)) || loja.categorias.includes(c))
   if (nome.length < 2 || cidade.length < 2 || !(UFS as readonly string[]).includes(uf)) return
   // dados da loja: editáveis mesmo com plano vencido (não é recurso pago)
-  await supabase.from('lojas').update({ nome, cidade, uf, whatsapp, categorias }).eq('id', loja.id)
+  await supabase.from('lojas').update({ nome, cidade, uf, whatsapp, ramo, categorias }).eq('id', loja.id)
   revalidatePath('/', 'layout')
 }
 
@@ -41,13 +44,8 @@ export default async function Conta() {
             <div className="lv-campo"><label htmlFor="uf">UF</label><select id="uf" name="uf" defaultValue={loja.uf}>{UFS.map((u) => <option key={u}>{u}</option>)}</select></div>
           </div>
           <div className="lv-campo"><label htmlFor="whatsapp">WhatsApp</label><input id="whatsapp" name="whatsapp" className="lv-input" inputMode="tel" defaultValue={loja.whatsapp ?? ''} /></div>
-          <div className="lv-campo">
-            <span className="lv-rotulo">Categorias</span>
-            <div className="lv-chips">
-              {/* as que a loja marcou antes continuam, mesmo fora da lista atual */}
-              {[...new Set<string>([...CATEGORIAS, ...loja.categorias])].map((c) => <label key={c} className="lv-chip"><input type="checkbox" name="categorias" value={c} defaultChecked={loja.categorias.includes(c)} />{c}</label>)}
-            </div>
-          </div>
+          {/* as categorias que a loja marcou antes continuam, mesmo fora da lista do ramo */}
+          <SeletorRamo key={loja.ramo} inicial={lerRamo(loja.ramo)} marcadas={loja.categorias} />
           <div><button className="lv-btn" type="submit">Salvar</button></div>
         </form>
 

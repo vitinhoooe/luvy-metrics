@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { exigirLoja } from '@/lib/sessao'
+import { lerRamo } from '@/lib/ramos'
 import { pode } from '@/lib/planos'
 import { origem } from '@/lib/origem'
 import { FormVitrine, type ConfigVitrine } from './FormVitrine'
@@ -47,7 +48,7 @@ export default async function PaginaVitrine() {
       )}
       <MarcaVitrine logo={cfg?.vitrine_logo ?? null} capa={cfg?.vitrine_capa ?? null} nomeLoja={loja.nome} podeEditar={podeEditar} />
       <MercadoPago conectado={!!cfg?.mp_ativo} conta={cfg?.mp_conta ?? null} descritor={cfg?.mp_descritor ?? null} podeEditar={podeEditar} />
-      <FormVitrine c={c} nomeLoja={loja.nome} podeEditar={podeEditar} />
+      <FormVitrine ramo={lerRamo(loja.ramo)} c={c} nomeLoja={loja.nome} podeEditar={podeEditar} />
     </>
   )
 }

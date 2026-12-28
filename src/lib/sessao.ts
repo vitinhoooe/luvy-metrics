@@ -3,6 +3,7 @@ import { cache } from 'react'
 import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
+import type { Ramo } from '@/lib/ramos'
 import { emDia, pode, type Assinatura, type Recurso } from '@/lib/planos'
 
 export type Loja = {
@@ -12,6 +13,7 @@ export type Loja = {
   cidade: string
   uf: string
   categorias: string[]
+  ramo: Ramo
   whatsapp: string | null
 }
 
@@ -25,7 +27,7 @@ export const contexto = cache(async () => {
 
   const { data: loja } = await supabase
     .from('lojas')
-    .select('id, nome, slug, cidade, uf, categorias, whatsapp')
+    .select('id, nome, slug, cidade, uf, categorias, whatsapp, ramo')
     .eq('dono', user.id)
     .maybeSingle<Loja>()
 

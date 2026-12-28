@@ -14,7 +14,7 @@ export default async function PreviaVitrine({ searchParams }: { searchParams: Pr
       <Compartilhar link="https://luvymetrics.com.br/loja/amor-e-cia" nomeLoja="Amor & Cia" abrir="/previa-loja" />
       <MarcaVitrine simular logo={null} capa={null} nomeLoja="Amor & Cia" podeEditar />
       <MercadoPago simular conectado={conectado} conta={conectado ? 'AMORECIA.LOJA' : null} descritor={conectado ? 'AMOR CIA' : null} podeEditar />
-      <FormVitrine
+      <FormVitrine ramo="intima"
         simular
         nomeLoja="Amor & Cia"
         podeEditar

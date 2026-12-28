@@ -1,13 +1,14 @@
 import Link from 'next/link'
 import { brl, num } from '@/lib/formato'
 import { Icone } from '@/components/Icone'
-import { PRODUTOS_EXEMPLO } from '../exemplo'
+import { produtosExemplo } from '../exemplo'
 
-export default function PreviaProdutos() {
+export default async function PreviaProdutos({ searchParams }: { searchParams: Promise<{ ramo?: string }> }) {
+  const produtos = produtosExemplo((await searchParams).ramo)
   return (
     <>
       <div className="lv-top">
-        <div><h1>Produtos e estoque</h1><p>8 produtos · 96 unidades</p></div>
+        <div><h1>Produtos e estoque</h1><p>{produtos.length} produtos · {produtos.reduce((s, p) => s + p.quantidade, 0)} unidades</p></div>
         <div className="lv-acoes">
           <Link href="/previa/etiquetas" className="lv-btn sec">Etiquetas</Link>
           <span className="lv-btn sec"><Icone nome="importar" />Importar planilha</span>
@@ -25,7 +26,7 @@ export default function PreviaProdutos() {
         <table className="lv-tabela">
           <thead><tr><th>Produto</th><th className="dir">Estoque</th><th className="dir esconde-cel">Custo</th><th className="dir">Preço</th><th className="dir esconde-cel">Margem</th></tr></thead>
           <tbody>
-            {PRODUTOS_EXEMPLO.map((p) => {
+            {produtos.map((p) => {
               const m = ((p.preco - p.custo) / p.preco) * 100
               return (
                 <tr key={p.id}>

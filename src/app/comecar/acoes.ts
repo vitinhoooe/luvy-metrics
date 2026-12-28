@@ -4,8 +4,12 @@ import { cookies } from 'next/headers'
 import { COOKIE_PARCEIRO, COOKIE_REF, codigoValido, parceiroValido, registrarEvento } from '@/lib/prospeccao'
 import { contexto, mensagemErro } from '@/lib/sessao'
 import { slugify } from '@/lib/formato'
-import { CATEGORIAS, UFS } from '@/lib/constantes'
+import { UFS } from '@/lib/constantes'
+import { COOKIE_RAMO, LISTA_RAMOS, RAMOS, lerRamo } from '@/lib/ramos'
 import type { Estado } from '@/components/Enviar'
+
+// a pessoa pode marcar uma categoria e trocar de ramo depois: vale a de qualquer ramo
+const TODAS = new Set(LISTA_RAMOS.flatMap((r) => RAMOS[r].categorias))
 
 export async function criarLoja(_: Estado, fd: FormData): Promise<Estado> {
   const { supabase, user, loja } = await contexto()
@@ -16,7 +20,8 @@ export async function criarLoja(_: Estado, fd: FormData): Promise<Estado> {
   const cidade = String(fd.get('cidade') ?? '').trim()
   const uf = String(fd.get('uf') ?? '').toUpperCase()
   const whatsapp = String(fd.get('whatsapp') ?? '').replace(/\D/g, '') || null
-  const categorias = fd.getAll('categorias').map(String).filter((c) => (CATEGORIAS as readonly string[]).includes(c))
+  const ramo = lerRamo(fd.get('ramo'))
+  const categorias = fd.getAll('categorias').map(String).filter((c) => TODAS.has(c))
 
   if (nome.length < 2) return { erro: 'Informe o nome da loja.' }
   if (cidade.length < 2) return { erro: 'Informe a cidade.' }
@@ -28,10 +33,11 @@ export async function criarLoja(_: Estado, fd: FormData): Promise<Estado> {
   // tenta o endereço; se já existir, acrescenta um número
   for (let i = 0; i < 6; i++) {
     const slug = i === 0 ? base : `${base.slice(0, 36)}-${Math.floor(100 + Math.random() * 900)}`
-    const { data, error } = await supabase.from('lojas').insert({ dono: user.id, nome, slug, cidade, uf, categorias, whatsapp }).select('id').single()
+    const { data, error } = await supabase.from('lojas').insert({ dono: user.id, nome, slug, cidade, uf, ramo, categorias, whatsapp }).select('id').single()
     if (!error) {
       // veio de um link da prospecção? avisa o CRM que essa loja começou o teste
       const jar = await cookies()
+      jar.delete(COOKIE_RAMO)
       const ref = jar.get(COOKIE_REF)?.value
       if (codigoValido(ref)) await registrarEvento(ref, 'cadastro', data.id)
       // veio pelo link de um parceiro? a loja fica marcada com ele (é a base da comissão)

@@ -73,4 +73,4 @@ export const telefoneBonito = (n: string) =>
   n.length === 11 ? `(${n.slice(0, 2)}) ${n.slice(2, 7)}-${n.slice(7)}` : `(${n.slice(0, 2)}) ${n.slice(2, 6)}-${n.slice(6)}`
 
 export const MENSAGEM_FORNECEDOR = (loja: string) =>
-  `Olá! Sou da ${loja}, uma loja de produtos íntimos, e encontrei o contato de vocês no site. Queria saber as condições para lojista: tabela de preços, pedido mínimo, formas de pagamento e prazo de entrega. Obrigada!`
+  `Olá! Sou da ${loja}, uma loja de moda íntima, e encontrei o contato de vocês no site. Queria saber as condições para lojista: tabela de preços, pedido mínimo, formas de pagamento e prazo de entrega. Obrigada!`

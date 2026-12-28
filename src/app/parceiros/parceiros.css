@@ -38,6 +38,7 @@
 .pc-sec h2 { margin-bottom: clamp(28px, 4vw, 48px); }
 .pc-escuro { max-width: none; background: var(--vinho); color: var(--creme); }
 .pc-escuro > * { max-width: 1112px; margin-left: auto; margin-right: auto; }
+.pc .pc-escuro > h2 { max-width: 1112px; }
 .pc-escuro .pc-kick { color: var(--rose); }
 
 .pc-passos { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
@@ -79,7 +80,7 @@
 .pc-fim { text-align: center; background: var(--rose); padding: clamp(64px, 9vw, 112px) 20px; }
 .pc-fim h2 { margin: 0 auto 12px; }
 .pc-fim p { margin: 0 auto 26px; max-width: 460px; }
-.pc-fim .pc-zap { margin: 18px 0 0; font-size: 14px; font-weight: 600; }
+.pc-fim .pc-zap { margin: 18px auto 0; font-size: 14px; font-weight: 600; }
 .pc-rodape { text-align: center; font-size: 13px; color: var(--dim); padding: 26px; }
 
 @media (max-width: 900px) {

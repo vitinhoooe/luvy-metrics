@@ -4,10 +4,12 @@ import { COOKIE_REF, codigoValido, registrarEvento } from '@/lib/prospeccao'
 // Link rastreado da prospecção: luvymetrics.com.br/r/<codigo> → conta o clique, lembra o código e abre a landing.
 const ROBO = /bot|crawl|spider|preview|facebookexternalhit|whatsapp|slack|telegram|discord|googleimageproxy|curl|wget/i
 
+const DESTINOS: Record<string, string> = { p: '/parceiros', semijoias: '/semijoias', maquiagem: '/maquiagem' }
+
 export async function GET(request: NextRequest, { params }: { params: Promise<{ codigo: string }> }) {
   const codigo = (await params).codigo.toLowerCase()
-  // ?d=p: e-mail de parceria abre a página dos parceiros em vez da landing
-  const destino = new URL(request.nextUrl.searchParams.get('d') === 'p' ? '/parceiros' : '/', request.nextUrl.origin)
+  // ?d=p abre a página dos parceiros; ?d=semijoias e ?d=maquiagem abrem a página do ramo
+  const destino = new URL(DESTINOS[request.nextUrl.searchParams.get('d') ?? ''] ?? '/', request.nextUrl.origin)
   if (!codigoValido(codigo)) return NextResponse.redirect(destino)
 
   destino.searchParams.set('utm_source', 'prospeccao')

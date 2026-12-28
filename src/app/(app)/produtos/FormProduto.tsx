@@ -2,7 +2,7 @@
 import { useActionState, useState } from 'react'
 import { Enviar, Mensagem } from '@/components/Enviar'
 import { brl, paraNumero } from '@/lib/formato'
-import { CATEGORIAS } from '@/lib/constantes'
+import { RAMOS, type Ramo } from '@/lib/ramos'
 import { movimentar, salvarProduto } from './acoes'
 
 export type ProdutoForm = {
@@ -25,7 +25,7 @@ export type ProdutoForm = {
 
 const dinheiro = (v?: number) => (v || v === 0 ? String(v).replace('.', ',') : '')
 
-export function FormProduto({ p = {}, podeEditar, salvo }: { p?: ProdutoForm; podeEditar: boolean; salvo?: boolean }) {
+export function FormProduto({ p = {}, ramo, podeEditar, salvo }: { p?: ProdutoForm; ramo: Ramo; podeEditar: boolean; salvo?: boolean }) {
   const [estado, acao] = useActionState(salvarProduto, salvo ? { ok: 'Produto salvo. Cadastre o próximo.' } : null)
   const [custo, setCusto] = useState(dinheiro(p.custo))
   const [preco, setPreco] = useState(dinheiro(p.preco))
@@ -46,7 +46,7 @@ export function FormProduto({ p = {}, podeEditar, salvo }: { p?: ProdutoForm; po
           <div className="lv-campo">
             <label htmlFor="categoria">Categoria</label>
             <input id="categoria" name="categoria" className="lv-input" defaultValue={p.categoria ?? ''} list="categorias" maxLength={60} />
-            <datalist id="categorias">{CATEGORIAS.map((x) => <option key={x} value={x} />)}</datalist>
+            <datalist id="categorias">{RAMOS[ramo].categorias.map((x) => <option key={x} value={x} />)}</datalist>
           </div>
           <div className="lv-campo">
             <label htmlFor="codigo_barras">Código de barras</label>
@@ -91,12 +91,12 @@ export function FormProduto({ p = {}, podeEditar, salvo }: { p?: ProdutoForm; po
         </div>
         <div className="lv-campo">
           <label htmlFor="descricao">Descrição na vitrine</label>
-          <textarea id="descricao" name="descricao" rows={3} maxLength={1000} defaultValue={p.descricao ?? ''} placeholder="Ex.: Sutiã de renda com bojo removível, veste do P ao GG. Alça regulável. Lavar à mão." />
+          <textarea id="descricao" name="descricao" rows={3} maxLength={1000} defaultValue={p.descricao ?? ''} placeholder={RAMOS[ramo].ex.descricao} />
           <small>Aparece quando a cliente toca no produto. Conte para que serve, tamanho e cuidados.</small>
         </div>
         <div className="lv-campo">
           <label htmlFor="palavras">Palavras para a busca</label>
-          <input id="palavras" name="palavras" className="lv-input" defaultValue={p.palavras ?? ''} maxLength={300} placeholder="Ex.: soutien, presente, noiva, sem costura, preto" />
+          <input id="palavras" name="palavras" className="lv-input" defaultValue={p.palavras ?? ''} maxLength={300} placeholder={RAMOS[ramo].ex.palavras} />
           <small>Separe por vírgula. Não aparecem na vitrine, mas o produto é encontrado quando alguém busca por elas.</small>
         </div>
         <label className="lv-check">

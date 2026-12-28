@@ -8,16 +8,16 @@ type Acao =
   | { tipo: 'whatsapp'; motivo: string }
 type Msg = { papel: 'cliente' | 'atendente'; texto: string; acoes?: Acao[] }
 
-const SUGESTOES = ['Quero ajuda para dar um presente', 'Quais tamanhos vocês têm?', 'Como funciona a entrega?']
-
 /** Chat do atendente IA na vitrine. */
 export function ChatAtendente({
-  slug, nomeAtendente, nomeLoja, whatsapp, aoAdicionar,
+  slug, nomeAtendente, nomeLoja, whatsapp, sugestoes, discreta, aoAdicionar,
 }: {
   slug: string
   nomeAtendente: string
   nomeLoja: string
   whatsapp: string | null
+  sugestoes: string[]
+  discreta: boolean
   aoAdicionar: (itens: { id: string; quantidade: number }[]) => void
 }) {
   const chave = `luvy-chat-${slug}`
@@ -81,8 +81,8 @@ export function ChatAtendente({
           <div className="vt-chat-corpo" aria-live="polite">
             {msgs.length === 0 && (
               <div className="vt-chat-oi">
-                <p>Oi! Sou a {nomeAtendente}, atendente virtual da loja. Posso te ajudar a escolher, tirar dúvidas de entrega e pagamento. Tudo com discrição 💜</p>
-                <div className="vt-chat-sug">{SUGESTOES.map((s) => <button key={s} onClick={() => enviar(s)}>{s}</button>)}</div>
+                <p>Oi! Sou a {nomeAtendente}, atendente virtual da loja. Posso te ajudar a escolher, tirar dúvidas de entrega e pagamento{discreta ? '. Tudo com discrição' : ''} 💜</p>
+                <div className="vt-chat-sug">{sugestoes.map((s) => <button key={s} onClick={() => enviar(s)}>{s}</button>)}</div>
               </div>
             )}
             {msgs.map((m, i) => (

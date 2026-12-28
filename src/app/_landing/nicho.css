@@ -1,0 +1,19 @@
+/* Páginas dos ramos (/semijoias, /maquiagem): mesma base da página de parceria, cor própria por ramo */
+.nc-semijoias { --vinho: #33260f; --rose: #ecc985; --rosa: #96650f; --creme: #f8f2e6; --tinta: #2a2010; --dim: #6a5d47; }
+.nc-maquiagem { --vinho: #4a1730; --rose: #f2b6c1; --rosa: #c2355f; --creme: #fbeff0; --tinta: #331021; --dim: #745461; }
+.nc .pc-hero { grid-template-columns: .92fr 1.08fr; }
+.nc-tela { margin: 0; }
+.nc-tela img { display: block; width: 100%; height: auto; border-radius: 16px; border: 1px solid rgba(0,0,0,.08); box-shadow: 0 30px 60px -28px rgba(40,20,20,.45); }
+.nc-tela figcaption { font-size: 13px; color: var(--dim); margin-top: 12px; line-height: 1.5; }
+.nc-tela figcaption b { display: block; color: var(--tinta); font-size: 16px; }
+.nc-telas { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 3vw, 36px); }
+.nc-planos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.nc-plano { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); border-radius: 22px; padding: 26px; }
+.nc-plano h3 { font-size: 17px; }
+.nc-plano strong { display: block; font-family: var(--pc-serif), Georgia, serif; font-weight: 500; font-size: 42px; letter-spacing: -.02em; margin: 6px 0 10px; }
+.nc-plano strong small { font: 500 15px var(--pc-sans), sans-serif; letter-spacing: 0; }
+.nc-plano p { margin: 0; font-size: 15px; opacity: .82; }
+.nc-planos-pe { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; margin-top: 26px; }
+.nc-planos-pe .pc-btn { background: var(--rose); color: var(--tinta) !important; }
+.nc-planos-pe p { margin: 0; font-size: 14px; }
+@media (max-width: 900px) { .nc .pc-hero, .nc-telas, .nc-planos { grid-template-columns: 1fr; } }

@@ -1,6 +1,7 @@
 import 'server-only'
 import Anthropic from '@anthropic-ai/sdk'
 import { brl } from './formato'
+import { RAMOS, lerRamo, type Ramo } from './ramos'
 
 // Atendente da vitrine: volume alto e respostas curtas → Haiku (o mais barato).
 // Ele SÓ fala de produtos que vêm das ferramentas (catálogo real da loja).
@@ -11,6 +12,7 @@ export type LojaAtendente = {
   nome: string
   cidade: string
   uf: string
+  ramo?: Ramo
   whatsapp: string | null
   pix: boolean
   entrega: { retirada: boolean; endereco_retirada: string | null; local: boolean; local_taxa: number; combinar: boolean }
@@ -45,7 +47,7 @@ const FERRAMENTAS: Anthropic.Tool[] = [
       additionalProperties: false,
       required: ['termo', 'preco_maximo'],
       properties: {
-        termo: { type: 'string', description: 'Palavras do que a cliente procura (ex.: "sutiã renda", "pijama", "presente"). Vazio para listar tudo.' },
+        termo: { type: 'string', description: 'Palavras do que a cliente procura (ex.: "sutiã renda", "brinco argola", "batom", "presente"). Vazio para listar tudo.' },
         preco_maximo: { anyOf: [{ type: 'number' }, { type: 'null' }], description: 'Preço máximo em reais, se a cliente disse um limite. Senão null.' },
       },
     },
@@ -91,15 +93,17 @@ function sistema(loja: LojaAtendente) {
     e.local && `entrega em ${loja.cidade} (${Number(e.local_taxa) > 0 ? brl(e.local_taxa) : 'grátis'})`,
     e.combinar && 'envio por Correios/transportadora com frete combinado',
   ].filter(Boolean).join('; ')
-  return `Você é ${loja.atendente.nome}, atendente virtual da ${loja.nome}, uma loja de ${loja.adulto ? 'moda íntima e bem-estar íntimo' : 'moda íntima'} de ${loja.cidade}-${loja.uf}. Você conversa com clientes pela vitrine online da loja, em português do Brasil.
+  const ramo = lerRamo(loja.ramo)
+  const discreta = ramo === 'intima' || loja.adulto
+  const tipo = ramo === 'intima' && loja.adulto ? 'de moda íntima e bem-estar íntimo' : RAMOS[ramo].loja
+  return `Você é ${loja.atendente.nome}, atendente virtual da ${loja.nome}, uma loja ${tipo} em ${loja.cidade}-${loja.uf}. Você conversa com clientes pela vitrine online da loja, em português do Brasil.
 
 Seu jeito: ${TOM[loja.atendente.tom] ?? TOM.acolhedor}. Respostas curtas (até 4 frases), claras, com no máximo um emoji.
 
 Como a loja funciona:
 - Entrega: ${entregas || 'combinar com a loja'}.
 - Pagamento: ${loja.pix ? 'Pix (o QR Code aparece ao finalizar o pedido) ou ' : ''}combinar com a loja.
-- Compra discreta: a embalagem não identifica o conteúdo.
-- Para comprar, a cliente adiciona os produtos à sacola e finaliza o pedido na própria vitrine.
+${discreta ? '- Compra discreta: a embalagem não identifica o conteúdo.\n' : ''}- Para comprar, a cliente adiciona os produtos à sacola e finaliza o pedido na própria vitrine.
 
 Regras que você sempre segue:
 1. Só cite produtos, preços e disponibilidade que vieram da ferramenta buscar_produtos nesta conversa. Nunca invente produto, preço, prazo, promoção ou característica que não esteja nos dados.

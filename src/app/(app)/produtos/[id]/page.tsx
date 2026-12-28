@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { exigirLoja } from '@/lib/sessao'
+import { lerRamo } from '@/lib/ramos'
 import { dataHora, num } from '@/lib/formato'
 import { FormMovimento, FormProduto, type ProdutoForm } from '../FormProduto'
 import { FotosProduto } from '../FotosProduto'
@@ -14,7 +15,7 @@ const TIPO: Record<string, string> = {
 }
 
 export default async function Produto({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ novo?: string }> }) {
-  const { supabase, podeEditar } = await exigirLoja()
+  const { supabase, loja, podeEditar } = await exigirLoja()
   const { id } = await params
   const { novo } = await searchParams
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound()
@@ -43,7 +44,7 @@ export default async function Produto({ params, searchParams }: { params: Promis
       <div className="lv-grid c2" style={{ alignItems: 'start' }}>
         <div className="lv-card">
           <h2>Dados do produto</h2>
-          <FormProduto p={produto} podeEditar={podeEditar} />
+          <FormProduto ramo={lerRamo(loja.ramo)} p={produto} podeEditar={podeEditar} />
         </div>
         <div className="lv-grid">
           <div className="lv-card">

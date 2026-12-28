@@ -8,6 +8,7 @@ import { ChatAtendente } from './ChatAtendente'
 import { serifa } from './fonte'
 import { linkWhatsApp } from '@/lib/pedidos'
 import { formatarCep, freteBrasil } from '@/lib/frete'
+import { RAMOS, lerRamo } from '@/lib/ramos'
 import { achou } from '@/lib/busca'
 import { vendeAdulto } from '@/lib/adulto'
 import { aoFalharMiniatura, miniatura } from '@/lib/miniatura'
@@ -22,6 +23,9 @@ export function Vitrine({ loja, simular }: { loja: LojaVitrine; simular?: boolea
   const chaveCarrinho = `luvy-carrinho-${loja.slug}`
 
   const adulto = useMemo(() => vendeAdulto(loja), [loja])
+  const ramo = RAMOS[lerRamo(loja.ramo)]
+  // embalagem discreta só faz sentido (e só é prometida) em moda íntima e produto adulto
+  const discreta = lerRamo(loja.ramo) === 'intima' || adulto
   const [maior, setMaior] = useState<boolean | null>(adulto ? null : true)
   const [cat, setCat] = useState<string>('')
   const [busca, setBusca] = useState('')
@@ -130,7 +134,7 @@ export function Vitrine({ loja, simular }: { loja: LojaVitrine; simular?: boolea
       )}
 
       <div className="vt-faixa" role="note">
-        <span>Embalagem discreta</span><i aria-hidden>✦</i>
+        {discreta && <><span>Embalagem discreta</span><i aria-hidden>✦</i></>}
         <span>{loja.mercadopago ? 'Pix ou cartão' : loja.pix ? 'Pagamento por Pix' : 'Pagamento combinado'}</span><i aria-hidden>✦</i>
         <span>{loja.entrega.local ? `Entrega em ${loja.cidade}` : loja.entrega.combinar ? 'Enviamos para todo o Brasil' : 'Retirada na loja'}</span>
       </div>
@@ -156,7 +160,7 @@ export function Vitrine({ loja, simular }: { loja: LojaVitrine; simular?: boolea
           <span className="vt-hero-rot">{loja.nome}</span>
           <h1>{loja.descricao || `Boas-vindas à ${loja.nome}`}</h1>
           <ul className="vt-selos">
-            <li>Compra discreta</li>
+            {discreta && <li>Compra discreta</li>}
             {(loja.mercadopago || loja.pix) && <li>{loja.mercadopago ? 'Pix ou cartão com segurança' : 'Pix na hora'}</li>}
             {loja.entrega.retirada && <li>Retirada na loja</li>}
             {loja.entrega.local && <li>Entrega em {loja.cidade}</li>}
@@ -218,14 +222,14 @@ export function Vitrine({ loja, simular }: { loja: LojaVitrine; simular?: boolea
 
       {/* em loja com produto adulto, a atendente só aparece depois da confirmação de 18 anos */}
       {loja.atendente?.ativo && maior === true && (
-        <ChatAtendente slug={loja.slug} nomeAtendente={loja.atendente.nome || 'Lia'} nomeLoja={loja.nome} whatsapp={loja.whatsapp} aoAdicionar={adicionarVarios} />
+        <ChatAtendente slug={loja.slug} nomeAtendente={loja.atendente.nome || 'Lia'} nomeLoja={loja.nome} whatsapp={loja.whatsapp} sugestoes={ramo.sugestoes} discreta={discreta} aoAdicionar={adicionarVarios} />
       )}
 
       <footer className="vt-rodape">
         <div className="vt-rodape-grade">
           <div>
             <h4>{loja.nome}</h4>
-            <p>{loja.sobre || `Moda íntima em ${loja.cidade} · ${loja.uf}, com atendimento acolhedor e discreto.`}</p>
+            <p>{loja.sobre || `${ramo.sobre} em ${loja.cidade} · ${loja.uf}, com atendimento acolhedor${discreta ? ' e discreto' : ''}.`}</p>
           </div>
           <div>
             <h4>Atendimento</h4>
@@ -236,7 +240,7 @@ export function Vitrine({ loja, simular }: { loja: LojaVitrine; simular?: boolea
           </div>
           <div>
             <h4>Sua compra</h4>
-            <p>Embalagem sem identificação do conteúdo.</p>
+            {discreta && <p>Embalagem sem identificação do conteúdo.</p>}
             <p>{loja.mercadopago ? 'Pix ou cartão pelo Mercado Pago' : loja.pix ? 'Pix direto para a loja' : 'Pagamento combinado com a loja'}</p>
             <p>Seus dados são usados só para este pedido.</p>
           </div>
@@ -265,7 +269,7 @@ export function Vitrine({ loja, simular }: { loja: LojaVitrine; simular?: boolea
                 <h2>{p.nome}</h2>
                 {p.preco_de ? <b className="vt-promo grande"><s>{brl(p.preco_de)}</s>{brl(p.preco)}</b> : <b className="grande">{brl(p.preco)}</b>}
                 {p.descricao ? <p className="vt-modal-desc">{p.descricao}</p> : <p className="vt-modal-desc apagado">Dúvidas sobre este produto? Fale com a loja.</p>}
-                <ul className="vt-modal-garantias"><li>Embalagem discreta</li>{p.disponivel > 0 && p.disponivel <= 3 && <li>{p.disponivel === 1 ? 'Última unidade' : `Últimas ${p.disponivel} unidades`}</li>}</ul>
+                <ul className="vt-modal-garantias">{discreta && <li>Embalagem discreta</li>}{p.disponivel > 0 && p.disponivel <= 3 && <li>{p.disponivel === 1 ? 'Última unidade' : `Últimas ${p.disponivel} unidades`}</li>}</ul>
                 {p.disponivel <= 0 ? <button className="vt-btn cheio" disabled>Indisponível</button> : q ? (
                   <div className="vt-qtd"><button onClick={() => por(p, -1)} aria-label="Menos">−</button><span>{q} na sacola</span><button onClick={() => por(p, 1)} disabled={q >= p.disponivel} aria-label="Mais">+</button></div>
                 ) : <button className="vt-btn cheio" onClick={() => por(p, 1)}>Adicionar à sacola</button>}

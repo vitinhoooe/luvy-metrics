@@ -109,7 +109,7 @@ const TAREFAS: [string, string][] = [
   ['Mandar o status do pedido um por um', 'Um toque avisa a cliente no WhatsApp. Rastreio colado em lote.'],
   ['Adivinhar o que vende mais no fim do ano', 'O histórico mostra o que saiu em cada época, e os dias e horários de pico.'],
 ]
-// telas reais do app (dados de exemplo)
+// telas reais do software (dados de exemplo)
 const TELAS: [string, string, string][] = [
   ['hoje', 'Hoje', 'Quanto vendeu, quanto lucrou e o que precisa de você.'],
   ['vender', 'Venda na loja', 'Toca no produto, escolhe o Pix, pronto. O estoque baixa na hora.'],
@@ -181,7 +181,7 @@ const GRUPOS: { g: string; itens: { icone: string; t: string; x: string }[] }[] 
   { g: 'Entender e começar', itens: [
     { icone: 'grafico', t: 'Histórico de vendas', x: 'Hoje, semana, mês e ano comparados com o período anterior, os dias e horários de pico e o que vende mais em cada época do ano.' },
     { icone: 'planilha', t: 'Sua planilha em minutos', x: 'Arraste o Excel. A IA entende as colunas e você confere antes de importar.' },
-    { icone: 'play', t: 'Central de Ajuda', x: 'Dentro do app, com passo a passo de cada tela e vídeo da loja online pronta. Sem depender de ninguém para configurar.' },
+    { icone: 'play', t: 'Central de Ajuda', x: 'Dentro do software, com passo a passo de cada tela e vídeo da loja online pronta. Sem depender de ninguém para configurar.' },
   ] },
 ]
 
@@ -191,7 +191,7 @@ const FAQ = [
   ['Vocês fazem o site da minha loja?', 'O site já vem no Pro. Sua loja online usa o mesmo estoque da loja física e vem com seu logo, sua cor e as fotos dos produtos, aviso de maioridade, frete para todo o Brasil e Pix ou cartão pelo Mercado Pago, sem comissão por venda. Você deixa tudo pronto em 6 passos, com tutorial e vídeo.'],
   ['Como funciona a atendente IA?', 'Ela conversa com suas clientes na vitrine, 24 horas. Só fala dos produtos que você tem em estoque, ajuda a escolher, coloca na sacola e passa para você no WhatsApp quando é troca, reclamação ou pedido já feito. Ela se apresenta como atendente virtual, nunca como pessoa. Nos planos Pro e Business são até 500 conversas por mês, com até 10 perguntas cada. Quando passa disso, a cliente é levada para o seu WhatsApp.'],
   ['Quanto vou vender a mais?', 'Depende da sua loja, e a gente não promete número. O que entregamos é controle: você vai saber todo dia o que vendeu, quanto lucrou, o que está acabando e o que está parado.'],
-  ['Não manjo de tecnologia. Vou conseguir usar?', 'Se você usa o WhatsApp, usa o LuvyMetrics. Arraste sua planilha e o estoque entra sozinho. Vender na loja é tocar no produto e finalizar. E dentro do app tem a Central de Ajuda, com o passo a passo de cada tela.'],
+  ['Não manjo de tecnologia. Vou conseguir usar?', 'Se você usa o WhatsApp, usa o LuvyMetrics. Arraste sua planilha e o estoque entra sozinho. Vender na loja é tocar no produto e finalizar. E dentro do software tem a Central de Ajuda, com o passo a passo de cada tela.'],
   ['Quanto tempo leva para começar?', 'Se você já tem planilha de estoque, dá para começar no mesmo dia: arraste o arquivo, confira as colunas e pronto. Dá também para importar as vendas antigas, para o “O que repor” funcionar desde o primeiro dia.'],
   ['Já uso planilha. Qual a diferença?', 'A planilha não baixa o estoque quando você vende, não calcula a taxa de cada canal e não avisa quando algo está acabando. O LuvyMetrics faz tudo isso, e você importa a sua planilha no primeiro dia.'],
   ['Por que o Pro está R$ 197?', 'É o preço de lançamento para quem entra agora. Quem assina no lançamento paga R$ 197 por 12 meses, mesmo que o preço suba depois para R$ 297.'],
@@ -405,7 +405,7 @@ export default function LandingMosaik({ fundo3d = false, indicacao }: { fundo3d?
       {/* VÍDEO */}
       <section className="mk-video mk-sec">
         <span className="mk-label reveal">Por dentro</span>
-        <h2 className="reveal" style={d(100)}><span>Um tour completo pelo app.</span> <strong>Em menos de um minuto e meio.</strong></h2>
+        <h2 className="reveal" style={d(100)}><span>Um tour completo pelo software.</span> <strong>Em menos de um minuto e meio.</strong></h2>
         <div className="mk-video-box reveal" style={d(200)}><VideoReal /></div>
         <div className="mk-capitulos reveal" style={d(260)} aria-label="Capítulos do vídeo">
           <span>Pule para:</span>
@@ -463,7 +463,7 @@ export default function LandingMosaik({ fundo3d = false, indicacao }: { fundo3d?
             </figure>
           ))}
         </div>
-        <p className="mk-telas-nota reveal">Telas do app com dados de exemplo.</p>
+        <p className="mk-telas-nota reveal">Telas do software com dados de exemplo.</p>
       </section>
 
       {/* SEM × COM */}
@@ -592,6 +592,7 @@ export default function LandingMosaik({ fundo3d = false, indicacao }: { fundo3d?
           </div>
           <div className="mk-foot-cols">
             <div><h6>Produto</h6><a href="#video">Vídeo</a><a href="#tudo">O que vem</a><a href="#tempo">Seu tempo</a><a href="#precos">Preços</a></div>
+            <div><h6>Outros ramos</h6><a href="/semijoias">Semijoias e acessórios</a><a href="/maquiagem">Maquiagem e cosméticos</a></div>
             <div><h6>Conta</h6><a href="/entrar">Entrar</a><a href={SIGNUP_URL}>Testar grátis</a></div>
             <div><h6>Ajuda</h6><a href="#duvidas">Dúvidas</a>{WHATSAPP && <a href={WHATSAPP} target="_blank" rel="noopener noreferrer">WhatsApp</a>}</div>
             <div><h6>Legal</h6><a href="/termos">Termos de Uso</a><a href="/privacidade">Privacidade</a><a href="mailto:luvymetrics@gmail.com">luvymetrics@gmail.com</a></div>

@@ -215,7 +215,7 @@ html:not(.mk-ready) .mk .reveal { transition: none; }
 .mk-foot-brand p { margin-top: 14px; color: var(--dim); font-size: 14px; }
 .mk-social { display: flex; gap: 10px; margin-top: 20px; }
 .mk-social a { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; color: #e4e4e6; }
-.mk-foot-cols { display: grid; grid-template-columns: repeat(4, auto); gap: clamp(32px, 5vw, 80px); }
+.mk-foot-cols { display: grid; grid-template-columns: repeat(5, auto); gap: clamp(28px, 3.6vw, 64px); }
 .mk-foot-cols div { display: flex; flex-direction: column; gap: 11px; font-size: 14px; }
 .mk-foot-cols h6 { font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--faint); margin-bottom: 6px; }
 .mk-foot-cols a { color: var(--dim); transition: color .25s, transform .25s var(--ease); width: fit-content; }

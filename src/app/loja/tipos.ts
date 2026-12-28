@@ -1,4 +1,5 @@
 import type { FreteRegioes } from '@/lib/frete'
+import type { Ramo } from '@/lib/ramos'
 
 export type CorVitrine = 'rosa' | 'vinho' | 'violeta' | 'noite' | 'nude' | 'esmeralda' | 'coral' | 'oceano'
 
@@ -21,6 +22,7 @@ export type LojaVitrine = {
   slug: string
   cidade: string
   uf: string
+  ramo?: Ramo
   cor: CorVitrine
   descricao: string | null
   whatsapp: string | null

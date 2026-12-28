@@ -19,7 +19,7 @@ const VAZIO: Omit<MeuFornecedor, 'id'> & { id: string } = {
   pedido_minimo: null, pagamento: null, nota: null, obs: null, ultimo_pedido: null, diretorio_id: null,
 }
 
-export function MeusFornecedores({ fornecedores, resumo, loja, simular }: { fornecedores: MeuFornecedor[]; resumo: ResumoFornecedor[]; loja: string; simular?: boolean }) {
+export function MeusFornecedores({ fornecedores, resumo, loja, simular, temDiretorio = true }: { fornecedores: MeuFornecedor[]; resumo: ResumoFornecedor[]; loja: string; simular?: boolean; temDiretorio?: boolean }) {
   const [editando, setEditando] = useState<MeuFornecedor | null>(null)
   const porNome = new Map(resumo.map((r) => [chave(r.nome), r]))
   const cadastrados = new Set(fornecedores.map((f) => chave(f.nome)))
@@ -63,7 +63,7 @@ export function MeusFornecedores({ fornecedores, resumo, loja, simular }: { forn
       {lista.length === 0 ? (
         <div className="lv-card lv-vazio">
           <h3>Nenhum fornecedor ainda</h3>
-          <p>Cadastre de quem você compra para ter contato, prazo e pedido mínimo num lugar só, ou salve um do diretório.</p>
+          <p>Cadastre de quem você compra para ter contato, prazo e pedido mínimo num lugar só{temDiretorio ? ', ou salve um do diretório' : ''}.</p>
         </div>
       ) : (
         <div className="lv-forn-grade">

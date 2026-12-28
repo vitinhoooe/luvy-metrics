@@ -47,7 +47,7 @@ export async function mapearComIA(cabecalhos: string[], amostra: unknown[][]): P
       max_tokens: 2000,
       output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA } },
       system:
-        'Você liga colunas de planilhas de estoque de lojas brasileiras de moda íntima e bem-estar íntimo aos campos de um sistema. ' +
+        'Você liga colunas de planilhas de estoque de lojas brasileiras (moda íntima, semijoias, maquiagem, roupas e outros ramos) aos campos de um sistema. ' +
         'Use o cabeçalho E os exemplos. Cada coluna só pode ir para um campo. Se nenhum coluna servir para um campo, use null. ' +
         'Custo é o preço de compra; preço é o preço de venda ao cliente (normalmente o maior dos dois). ' +
         'Código de barras tem 8 a 14 dígitos; códigos curtos ou com letras são código interno (sku). ' +
