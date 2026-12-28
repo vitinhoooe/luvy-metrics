@@ -27,7 +27,7 @@ export default function Privacidade() {
             <tr><td>Quem assina</td><td>Dados do pagamento da assinatura (feito na Stripe; não recebemos o número do cartão)</td><td>Cobrar o plano, liberar o acesso, emitir recibos</td></tr>
             <tr><td>Quem assina</td><td>Produtos, estoque, vendas, fornecedores e relatórios cadastrados</td><td>Funcionamento do sistema</td></tr>
             <tr><td>Clientes da loja</td><td>Nome, WhatsApp, endereço de entrega e itens do pedido feito na vitrine</td><td>Registrar o pedido e permitir que a loja entregue</td></tr>
-            <tr><td>Clientes da loja</td><td>Nome, WhatsApp (se a loja informar), parcelas, vencimentos e pagamentos das vendas fiado, digitados pela loja</td><td>Permitir que a loja controle o que tem a receber e lembre a cliente do vencimento</td></tr>
+            <tr><td>Clientes da loja</td><td>Nome, WhatsApp (se a loja informar), parcelas, vencimentos e pagamentos das vendas fiado, e peças em condicional, digitados pela loja</td><td>Permitir que a loja controle o que tem a receber e o que está com a cliente, e lembre a cliente da data</td></tr>
             <tr><td>Clientes da loja</td><td>Mensagens trocadas com o atendente virtual</td><td>Responder as perguntas sobre os produtos e a loja</td></tr>
             <tr><td>Todos</td><td>Endereço IP, data e hora de acesso, tipo de navegador</td><td>Segurança, prevenção de fraude e cumprimento do Marco Civil da Internet</td></tr>
           </tbody>
@@ -63,7 +63,7 @@ export default function Privacidade() {
         <li>Dados da conta e da loja: enquanto a conta existir. Se você pedir a exclusão, apagamos em até 30 dias, exceto o que a lei mandar guardar.</li>
         <li>Registros de acesso: 6 meses (Marco Civil da Internet, art. 15).</li>
         <li>Dados de cobrança: pelo prazo exigido pela legislação fiscal.</li>
-        <li>Conversas do atendente, pedidos da vitrine e vendas fiado: enquanto a loja mantiver a conta, ou até a loja pedir a exclusão.</li>
+        <li>Conversas do atendente, pedidos da vitrine, vendas fiado e condicionais: enquanto a loja mantiver a conta, ou até a loja pedir a exclusão.</li>
       </ul>
 
       <h2>7. Segurança</h2>

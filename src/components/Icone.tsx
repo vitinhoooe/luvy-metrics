@@ -26,6 +26,7 @@ const P: Record<string, string> = {
   imprimir: 'M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z',
   etiqueta: 'M3 12V4h8l10 10-8 8zM7.5 8h.01',
   fiado: 'M5 4h14v17l-3-2-2 2-2-2-2 2-2-2-3 2zM9 9h6M9 13h4',
+  condicional: 'M6 8h12l1 13H5zM9 8a3 3 0 016 0M15 15H9M11.5 12.5L9 15l2.5 2.5',
   clientes: 'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 20a6.5 6.5 0 0113 0M16 4.5a3.5 3.5 0 010 6.5M18 14a6 6 0 013.5 6',
 }
 

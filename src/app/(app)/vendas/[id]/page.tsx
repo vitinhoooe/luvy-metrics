@@ -1,8 +1,8 @@
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import type { Metadata } from 'next'
-import { exigirEdicao, exigirLoja } from '@/lib/sessao'
+import { exigirEdicao, exigirLoja, mensagemErro } from '@/lib/sessao'
 import { brl, dataHora } from '@/lib/formato'
 import { nomeForma } from '@/lib/constantes'
 import { diaBr, hojeBr, nomeParcela, type Parcela } from '@/lib/fiado'
@@ -14,7 +14,8 @@ async function cancelar(fd: FormData) {
   'use server'
   const { supabase } = await exigirEdicao('pdv')
   const id = String(fd.get('id') ?? '')
-  await supabase.rpc('cancelar_venda', { p_venda: id })
+  const { error } = await supabase.rpc('cancelar_venda', { p_venda: id })
+  if (error && /^[0-9a-f-]{36}$/i.test(id)) redirect(`/vendas/${id}?erro=${encodeURIComponent(mensagemErro(error))}`)
   revalidatePath(`/vendas/${id}`)
   revalidatePath('/vendas')
   revalidatePath('/painel')
@@ -22,15 +23,21 @@ async function cancelar(fd: FormData) {
   revalidatePath('/fiado')
 }
 
-export default async function Venda({ params }: { params: Promise<{ id: string }> }) {
+export default async function Venda({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ erro?: string }> }) {
   const { supabase, podeEditar } = await exigirLoja()
   const { id } = await params
+  const { erro } = await searchParams
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound()
-  const [{ data: v }, { data: itens }] = await Promise.all([
+  const [{ data: v }, { data: itens }, { data: trocas }] = await Promise.all([
     supabase.from('vendas').select('*').eq('id', id).maybeSingle(),
     supabase.from('venda_itens').select('id, produto_id, nome, quantidade, preco_unit, custo_unit').eq('venda_id', id),
+    // o que voltou nesta venda (se ela é uma troca) e as trocas feitas depois a partir dela
+    supabase.from('troca_itens').select('id, venda_id, origem_id, item_id, nome, quantidade, valor, origem:vendas!troca_itens_origem_id_fkey(numero), troca:vendas!troca_itens_venda_id_fkey(numero, status)').or(`venda_id.eq.${id},origem_id.eq.${id}`),
   ])
   if (!v) notFound()
+  const um = <T,>(x: T | T[]) => (Array.isArray(x) ? x[0] : x)
+  const voltou = (trocas ?? []).filter((t) => t.venda_id === id)
+  const saiu = (trocas ?? []).filter((t) => t.origem_id === id && um(t.troca)?.status === 'concluida')
   const cancelada = v.status === 'cancelada'
   let parcelas: Parcela[] = []
   if (v.forma_pagamento === 'fiado') {
@@ -47,8 +54,9 @@ export default async function Venda({ params }: { params: Promise<{ id: string }
           <h1>Venda #{v.numero} {cancelada && <span className="lv-selo erro">cancelada</span>}</h1>
           <p><Link href="/vendas">← Vendas</Link> · {dataHora(v.criado_em)} · {v.canal === 'historico' ? 'Histórico' : nomeForma(v.forma_pagamento)}{v.cliente_nome ? ` · ${v.cliente_nome}` : ''}</p>
         </div>
-        {v.canal !== 'historico' && <div className="lv-acoes"><Link href={`/vendas/${v.id}/recibo`} className="lv-btn sec"><Icone nome="imprimir" />Recibo</Link></div>}
+        {v.canal !== 'historico' && <div className="lv-acoes"><Link href={`/vendas/${v.id}/recibo`} className="lv-btn sec"><Icone nome="imprimir" />Recibo</Link>{!cancelada && podeEditar && (itens ?? []).length > 0 && <Link href={`/vendas/${v.id}/troca`} className="lv-btn sec">Trocar ou devolver</Link>}</div>}
       </div>
+      {erro && <p className="lv-msg erro" role="alert" style={{ maxWidth: 640, marginBottom: 12 }}>{erro.slice(0, 200)}</p>}
       <div className="lv-card" style={{ maxWidth: 640 }}>
         <div className="lv-lista">
           {(itens ?? []).map((i) => (
@@ -57,10 +65,12 @@ export default async function Venda({ params }: { params: Promise<{ id: string }
               <span className="fim">{brl(i.quantidade * Number(i.preco_unit))}</span>
             </div>
           ))}
+          {voltou.map((t) => <div key={t.id}><span>Voltou {t.quantidade}× {t.nome} · <Link href={`/vendas/${t.origem_id}`} style={{ textDecoration: 'underline' }}>venda #{um(t.origem)?.numero}</Link></span><span className="fim">− {brl(t.valor)}</span></div>)}
           {Number(v.desconto) > 0 && <div><span>Desconto</span><span className="fim">− {brl(v.desconto)}</span></div>}
-          <div><strong>Total</strong><span className="fim"><strong>{brl(v.total)}</strong></span></div>
+          <div><strong>{Number(v.total) < 0 ? 'Devolvido à cliente' : 'Total'}</strong><span className="fim"><strong>{brl(Math.abs(Number(v.total)))}</strong></span></div>
           <div><span style={{ color: 'var(--dim)' }}>Lucro bruto</span><span className="fim">{brl(Number(v.total) - Number(v.custo_total))}</span></div>
         </div>
+        {saiu.length > 0 && <p className="lv-msg alerta" style={{ marginTop: 14 }}>Teve troca: {saiu.map((t, n) => <span key={t.id}>{n > 0 && ', '}{t.quantidade}× {t.nome} voltou na <Link href={`/vendas/${t.venda_id}`} style={{ textDecoration: 'underline' }}>venda #{um(t.troca)?.numero}</Link></span>)}.</p>}
         {parcelas.length > 0 && (
           <>
             <h2 style={{ marginTop: 20 }}>Fiado</h2>
@@ -80,7 +90,7 @@ export default async function Venda({ params }: { params: Promise<{ id: string }
         {!cancelada && podeEditar && v.canal !== 'historico' && (
           <form action={cancelar} style={{ marginTop: 16 }}>
             <input type="hidden" name="id" value={v.id} />
-            <button className="lv-btn perigo pq" type="submit">Cancelar venda e devolver ao estoque</button>
+            <button className="lv-btn perigo pq" type="submit">{voltou.length ? 'Cancelar esta troca' : 'Cancelar venda e devolver ao estoque'}</button>
           </form>
         )}
       </div>

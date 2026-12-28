@@ -15,6 +15,7 @@ const PRINCIPAL = [
   { href: '/caixa', nome: 'Caixa', icone: 'caixa' },
   { href: '/vendas', nome: 'Vendas', icone: 'vendas' },
   { href: '/fiado', nome: 'Fiado', icone: 'fiado' },
+  { href: '/condicional', nome: 'Condicional', icone: 'condicional' },
   { href: '/calculadora', nome: 'Calculadora de preço', icone: 'calculadora' },
   { href: '/vitrine', nome: 'Vitrine online', icone: 'vitrine' },
   { href: '/pedidos', nome: 'Pedidos da vitrine', icone: 'pedidos' },
@@ -36,6 +37,8 @@ const ACOES = [
   { href: '/produtos/importar', nome: 'Importar planilha', icone: 'importar', dica: 'excel csv planilha' },
   { href: '/caixa', nome: 'Abrir ou fechar o caixa', icone: 'caixa', dica: 'caixa troco gaveta' },
   { href: '/fiado', nome: 'Fiado: quem está devendo', icone: 'fiado', dica: 'fiado crediário parcela atraso devendo cobrar receber caderneta' },
+  { href: '/condicional', nome: 'Condicional: o que está com clientes', icone: 'condicional', dica: 'condicional provar provador levou sacola maleta devolver volta' },
+  { href: '/vendas', nome: 'Trocar ou devolver uma peça', icone: 'vendas', dica: 'troca devolução devolver trocar tamanho defeito' },
   { href: '/produtos/etiquetas', nome: 'Imprimir etiquetas', icone: 'etiqueta', dica: 'etiqueta código de barras preço imprimir impressora' },
   { href: '/calculadora', nome: 'Calcular um preço', icone: 'calculadora', dica: 'preço margem taxa' },
   { href: '/pedidos', nome: 'Ver pedidos da vitrine', icone: 'pedidos', dica: 'pedido site online cliente' },
@@ -55,7 +58,7 @@ const ACOES = [
 
 // na prévia (sem login) os links apontam para as telas de exemplo
 const PREVIA: Record<string, string> = {
-  '/painel': '/previa', '/vender': '/previa/vender', '/produtos': '/previa/produtos', '/caixa': '/previa/caixa', '/fiado': '/previa/fiado', '/produtos/etiquetas': '/previa/etiquetas',
+  '/painel': '/previa', '/vender': '/previa/vender', '/produtos': '/previa/produtos', '/caixa': '/previa/caixa', '/fiado': '/previa/fiado', '/condicional': '/previa/condicional', '/produtos/etiquetas': '/previa/etiquetas',
   '/vendas': '/previa/vendas', '/vendas/historico': '/previa/vendas/historico', '/calculadora': '/previa/calculadora', '/planos': '/previa/planos',
   '/produtos/importar': '/previa/importar', '/vitrine': '/previa/vitrine', '/pedidos': '/previa/pedidos', '/repor': '/previa/repor', '/repor?v=parado': '/previa/repor?v=parado', '/clientes': '/previa/clientes', '/fornecedores': '/previa/fornecedores', '/vendas/importar': '/previa/importar-vendas', '/integracoes': '/previa/integracoes', '/ajuda': '/previa/ajuda','/atendente': '/previa/atendente', '/produtos/novo': '/previa/produtos', '/produtos?filtro=baixo': '/previa/produtos', '/conta': '/previa/planos',
 }

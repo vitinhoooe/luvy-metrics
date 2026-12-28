@@ -167,6 +167,26 @@ export const GUIAS: Guia[] = [
     ],
   },
   {
+    slug: 'condicional', grupo: 'vender', tempo: '2 min', titulo: 'Mandar peças em condicional',
+    resumo: 'Saiba o que está com cada cliente, até quando, e o que virou venda.',
+    tela: { href: '/condicional', nome: 'Abrir Condicional' },
+    passos: [
+      { titulo: 'Registre a saída', texto: 'Em Vender, escolha as peças e toque em “Condicional” no lugar da forma de pagamento. Informe a cliente e até quando ela devolve. As peças saem do estoque, mas ainda não contam como venda.' },
+      { titulo: 'Acompanhe a volta', texto: 'A tela Condicional mostra o que está com cada cliente e o que passou da data. “Lembrar” abre o WhatsApp com a lista escrita, e você confere antes de enviar.' },
+      { titulo: 'Feche quando ela voltar', texto: 'Clique em “Cliente voltou” e marque com quantas peças ela ficou. Essas viram venda (até no fiado) e o resto volta ao estoque.' },
+    ],
+  },
+  {
+    slug: 'troca', grupo: 'vender', tempo: '1 min', titulo: 'Fazer troca ou devolução',
+    resumo: 'A peça volta ao estoque e vira crédito na nova.',
+    tela: { href: '/vendas', nome: 'Abrir Vendas' },
+    passos: [
+      { titulo: 'Abra a venda', texto: 'Em Vendas, clique na venda e depois em “Trocar ou devolver”.' },
+      { titulo: 'Diga o que voltou e o que ela leva', texto: 'Marque a peça devolvida e procure a nova. O software mostra quanto a cliente paga ou quanto você devolve, já com o desconto da compra.' },
+      { titulo: 'Errou?', texto: 'Abra a venda da troca e clique em “Cancelar esta troca”. O estoque volta como estava.' },
+    ],
+  },
+  {
     slug: 'fiado', grupo: 'vender', tempo: '2 min', titulo: 'Vender fiado e receber as parcelas',
     resumo: 'Quem deve, quanto e quando vence, sem caderninho.',
     tela: { href: '/fiado', nome: 'Abrir Fiado' },

@@ -8,6 +8,8 @@ export type DadosRecibo = {
   itens: { nome: string; quantidade: number; preco_unit: number }[]
   subtotal: number
   desconto: number
+  /** crédito do que voltou, quando a venda é uma troca (total negativo = devolvido à cliente) */
+  credito?: number
   total: number
   forma: string
   cliente: string | null
@@ -33,7 +35,8 @@ export function reciboTexto(r: DadosRecibo) {
     '',
     ...r.itens.map((i) => `${i.quantidade}x ${i.nome}: ${brl(i.quantidade * i.preco_unit)}`),
     ...(r.desconto > 0 ? [`Desconto: -${brl(r.desconto)}`] : []),
-    `*Total: ${brl(r.total)}*`,
+    ...(r.credito ? [`Crédito da troca: -${brl(r.credito)}`] : []),
+    r.total < 0 ? `*Devolvido à cliente: ${brl(-r.total)}*` : `*Total: ${brl(r.total)}*`,
     `Pagamento: ${r.forma}`,
     ...(r.parcelas.length ? ['', ...r.parcelas.map((p) => `${nomeParcela(p)}: ${brl(p.valor)} ${p.pago_em ? '(paga)' : `até ${diaBr(p.vence_em)}`}`)] : []),
     '',

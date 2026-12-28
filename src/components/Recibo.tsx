@@ -34,7 +34,8 @@ function Papel({ r }: { r: DadosRecibo }) {
       </section>
       <section>
         {r.desconto > 0 && <><div><span>Subtotal</span><span>{brl(r.subtotal)}</span></div><div><span>Desconto</span><span>- {brl(r.desconto)}</span></div></>}
-        <div className="total"><strong>Total</strong><strong>{brl(r.total)}</strong></div>
+        {!!r.credito && <div><span>Crédito da troca</span><span>- {brl(r.credito)}</span></div>}
+        <div className="total"><strong>{r.total < 0 ? 'Devolvido' : 'Total'}</strong><strong>{brl(Math.abs(r.total))}</strong></div>
         <div><span>Pagamento</span><span>{r.forma}</span></div>
       </section>
       {r.parcelas.length > 0 && (
