@@ -7,7 +7,7 @@ import { CANAIS_PDV, FORMAS_PAGAMENTO } from '@/lib/constantes'
 import { diaBr, dividir, hojeBr, MAX_PARCELAS, somarMeses } from '@/lib/fiado'
 import { Icone } from '@/components/Icone'
 import { criarCondicional } from '../condicional/acoes'
-import { finalizarVenda, type DadosFiado } from './acoes'
+import { finalizarVenda, type DadosFiado, type ItemCarrinho } from './acoes'
 
 const FIADO_VAZIO = { cliente: '', whatsapp: '', entrada: '', formaEntrada: 'pix', parcelas: 1, primeiro: '' }
 
@@ -15,12 +15,17 @@ export type ProdPdv = { id: string; nome: string; preco: number; quantidade: num
 type Linha = { p: ProdPdv; qtd: number }
 
 
-export function Pdv({ produtos, caixaAberto, podeEditar, simular, fiado, lojaFisica = true }: { fiado?: boolean; produtos: ProdPdv[]; caixaAberto: boolean; podeEditar: boolean; simular?: boolean; lojaFisica?: boolean }) {
+type Resultado = { erro: string } | { ok: true; id: string; numero: number; total: number }
+/** Quando quem vende é a vendedora: sem fiado nem condicional, com limite de desconto. */
+export type ModoVendedora = { descontoMax: number; vender?: (itens: ItemCarrinho[], forma: string, desconto: number, canal: string) => Promise<Resultado> }
+
+export function Pdv({ produtos, caixaAberto, podeEditar, simular, fiado, lojaFisica = true, equipe = [], vendedora }: { equipe?: { id: string; nome: string }[]; vendedora?: ModoVendedora; fiado?: boolean; produtos: ProdPdv[]; caixaAberto: boolean; podeEditar: boolean; simular?: boolean; lojaFisica?: boolean }) {
   const [busca, setBusca] = useState('')
   const [carrinho, setCarrinho] = useState<Linha[]>([])
   const [forma, setForma] = useState<string>('pix')
   const [canal, setCanal] = useState<string>(lojaFisica ? 'balcao' : 'whatsapp')
   const [desconto, setDesconto] = useState('')
+  const [quem, setQuem] = useState('')
   const [erro, setErro] = useState<string | null>(null)
   const [feito, setFeito] = useState<{ id: string; numero: number; total: number } | null>(null)
   const [fi, setFi] = useState(FIADO_VAZIO)
@@ -84,6 +89,7 @@ export function Pdv({ produtos, caixaAberto, podeEditar, simular, fiado, lojaFis
   function finalizar() {
     setErro(null)
     if ((forma === 'fiado' || condicional) && !fi.cliente.trim()) return setErro('Informe o nome da cliente.')
+    if (vendedora && desc > Math.round(subtotal * vendedora.descontoMax) / 100 + 0.001) return setErro(`O seu desconto vai até ${brl(Math.round(subtotal * vendedora.descontoMax) / 100)} nesta venda. Para dar mais, fale com a dona da loja.`)
     if (forma === 'fiado' && !parcelas.length) return setErro('A entrada precisa ser menor que o total da venda.')
     if (condicional) {
       iniciar(async () => {
@@ -100,20 +106,22 @@ export function Pdv({ produtos, caixaAberto, podeEditar, simular, fiado, lojaFis
     iniciar(async () => {
       const r = simular
         ? { ok: true as const, id: '', numero: ++numeroSimulado.current, total }
-        : await finalizarVenda(carrinho.map((l) => ({ produto_id: l.p.id, quantidade: l.qtd, preco_unit: Number(l.p.preco) })), forma, desc, canal, dados)
+        : vendedora?.vender ? await vendedora.vender(carrinho.map((l) => ({ produto_id: l.p.id, quantidade: l.qtd, preco_unit: Number(l.p.preco) })), forma, desc, canal)
+        : await finalizarVenda(carrinho.map((l) => ({ produto_id: l.p.id, quantidade: l.qtd, preco_unit: Number(l.p.preco) })), forma, desc, canal, dados, quem || undefined)
       if ('erro' in r && r.erro) return setErro(r.erro)
       if ('ok' in r) {
         setEstoque((m) => { const n = new Map(m); carrinho.forEach((l) => n.set(l.p.id, (n.get(l.p.id) ?? 0) - l.qtd)); return n })
         setFeito({ id: r.id ?? '', numero: r.numero ?? 0, total: r.total ?? 0 })
         setComemora({ numero: r.numero ?? 0, total: r.total ?? 0 })
         window.setTimeout(() => setComemora(null), 1500)
-        setCarrinho([]); setDesconto(''); setBusca('')
+        setCarrinho([]); setDesconto(''); setBusca(''); setQuem('')
         if (dados) { setFi(FIADO_VAZIO); setForma('pix') } // a próxima venda não sai fiado sem querer
         buscaRef.current?.focus()
       }
     })
   }
 
+  if (!produtos.length && vendedora) return <div className="lv-card lv-vazio"><h3>A loja ainda não tem produtos</h3><p>Quando a dona cadastrar, eles aparecem aqui.</p></div>
   if (!produtos.length) {
     return (
       <div className="lv-card lv-vazio">
@@ -177,7 +185,7 @@ export function Pdv({ produtos, caixaAberto, podeEditar, simular, fiado, lojaFis
         {feito && (
           <div className="lv-msg ok lv-feito-msg">
             <span>Venda #{feito.numero} registrada · {brl(feito.total)}</span>
-            <Link href={simular ? '/previa/recibo' : `/vendas/${feito.id}/recibo`} className="lv-btn sec pq"><Icone nome="imprimir" />Recibo</Link>
+            <Link href={simular ? '/previa/recibo' : vendedora ? `/minhas-vendas/${feito.id}` : `/vendas/${feito.id}/recibo`} className="lv-btn sec pq"><Icone nome="imprimir" />Recibo</Link>
           </div>
         )}
         {saiu !== null && (
@@ -202,7 +210,7 @@ export function Pdv({ produtos, caixaAberto, podeEditar, simular, fiado, lojaFis
             </div>
           ))
         )}
-        {!condicional && <div className="lv-campo" style={{ marginTop: 12 }}>
+        {!condicional && !(vendedora && vendedora.descontoMax <= 0) && <div className="lv-campo" style={{ marginTop: 12 }}>
           <label htmlFor="desconto">Desconto (R$)</label>
           <input id="desconto" className="lv-input mono" inputMode="decimal" value={desconto} onChange={(e) => setDesconto(e.target.value)} placeholder="0,00" />
         </div>}
@@ -218,8 +226,14 @@ export function Pdv({ produtos, caixaAberto, podeEditar, simular, fiado, lojaFis
             <button key={f.id} type="button" role="radio" aria-checked={forma === f.id} className={`lv-chip${forma === f.id ? ' on' : ''}`} onClick={() => setForma(f.id)}>{f.nome}</button>
           ))}
           {fiado && <button type="button" role="radio" aria-checked={forma === 'fiado'} className={`lv-chip${forma === 'fiado' ? ' on' : ''}`} onClick={() => setForma('fiado')}>Fiado</button>}
-          <button type="button" role="radio" aria-checked={condicional} className={`lv-chip${condicional ? ' on' : ''}`} onClick={() => setForma('condicional')} title="A cliente leva para provar e paga só o que ficar">Condicional</button>
+          {!vendedora && <button type="button" role="radio" aria-checked={condicional} className={`lv-chip${condicional ? ' on' : ''}`} onClick={() => setForma('condicional')} title="A cliente leva para provar e paga só o que ficar">Condicional</button>}
         </div>
+        {!condicional && equipe.length > 0 && (
+          <div className="lv-campo" style={{ marginBottom: 12 }}>
+            <label htmlFor="quem">Quem vendeu</label>
+            <select id="quem" value={quem} onChange={(e) => setQuem(e.target.value)}><option value="">Eu, sem comissão</option>{equipe.map((m) => <option key={m.id} value={m.id}>{m.nome}</option>)}</select>
+          </div>
+        )}
         {forma === 'fiado' && (
           <div className="lv-fiado-form" onChange={() => setErro(null)}>
             <div className="lv-campo larga"><label htmlFor="fi-cliente">Nome da cliente</label><input id="fi-cliente" className="lv-input" maxLength={80} value={fi.cliente} onChange={(e) => setFi({ ...fi, cliente: e.target.value })} /></div>

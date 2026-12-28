@@ -6,7 +6,7 @@ const ITENS: Record<Plano, { sim: string[]; nao: string[] }> = {
     nao: ['Caixa e venda de loja física', 'Atendente IA 24h', 'Mais de 200 produtos'],
   },
   starter: {
-    sim: ['Produtos e estoque sem limite', 'Importação de planilha com IA', 'PDV da loja e caixa do dia', 'Preço certo por canal', 'Lucro real de cada venda'],
+    sim: ['Produtos e estoque sem limite', 'Importação de planilha com IA', 'PDV da loja e caixa do dia', 'Acesso para a vendedora, com comissão', 'Preço certo por canal', 'Lucro real de cada venda'],
     nao: ['Site próprio', 'Atendente IA 24h'],
   },
   pro: {

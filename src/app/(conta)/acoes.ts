@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { cookies } from 'next/headers'
 import { origem } from '@/lib/origem'
+import { TOKEN } from '@/lib/equipe'
 import { COOKIE_PARCEIRO, parceiroValido } from '@/lib/prospeccao'
 import type { Estado } from '@/components/Enviar'
 
@@ -43,19 +44,22 @@ export async function criarConta(_: Estado, fd: FormData): Promise<Estado> {
 
   // veio pelo link de um parceiro? guarda na conta, para valer mesmo se ela confirmar o e-mail em outro aparelho
   const parceiro = (await cookies()).get(COOKIE_PARCEIRO)?.value
+  // veio por um convite de equipe? guarda na conta e volta para o convite depois de confirmar o e-mail
+  const c = String(fd.get('convite') ?? '')
+  const convite = TOKEN.test(c) ? c : null
   const supabase = await createClient()
   const { data, error } = await supabase.auth.signUp({
     email,
     password: senha,
     options: {
-      emailRedirectTo: `${await origem()}/auth/callback?next=/comecar`,
-      ...(parceiroValido(parceiro) ? { data: { parceiro } } : {}),
+      emailRedirectTo: `${await origem()}/auth/callback?next=${convite ? `/convite/${convite}` : '/comecar'}`,
+      ...(convite ? { data: { convite } } : parceiroValido(parceiro) ? { data: { parceiro } } : {}),
     },
   })
   if (error) return { erro: traduzir(error.message) }
   // com confirmação de e-mail ligada no Supabase, não há sessão ainda
   if (!data.session) return { ok: `Enviamos um link de confirmação para ${email}. Abra o e-mail para ativar sua conta.` }
-  redirect('/comecar')
+  redirect(convite ? `/convite/${convite}` : '/comecar')
 }
 
 export async function recuperarSenha(_: Estado, fd: FormData): Promise<Estado> {

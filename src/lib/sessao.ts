@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
 import type { Ramo } from '@/lib/ramos'
+import type { VendedoraAtual } from '@/lib/equipe'
 import { emDia, pode, type Assinatura, type Recurso } from '@/lib/planos'
 
 export type Loja = {
@@ -43,12 +44,31 @@ export const contexto = cache(async () => {
   return { supabase, user, loja, assinatura } as const
 })
 
+/** A conta é de vendedora de alguma loja? (null = não). A vendedora não tem loja própria: só usa as funções equipe_* do banco. */
+export const vendedoraAtual = cache(async (): Promise<VendedoraAtual | null> => {
+  const { supabase, user, loja } = await contexto()
+  if (!user || loja) return null
+  const { data } = await supabase.rpc('equipe_eu')
+  return (data as VendedoraAtual | null) ?? null
+})
+
+/** Para as telas e ações da vendedora. */
+export async function exigirVendedora() {
+  const { supabase, user, loja } = await contexto()
+  if (!user) redirect('/entrar')
+  if (loja) redirect('/vender')
+  const eu = await vendedoraAtual()
+  if (!eu) redirect('/comecar')
+  return { supabase, user, eu }
+}
+
 const LIVRES = ['/planos', '/conta', '/ajuda']
 
 /** Para páginas do app: exige login e loja criada. */
 export async function exigirLoja() {
   const c = await contexto()
   if (!c.user) redirect('/entrar')
+  if (!c.loja && (await vendedoraAtual())) redirect('/balcao')
   if (!c.loja || !c.assinatura) redirect('/comecar')
   // teste ou plano acabou: só Planos, Minha conta e Ajuda ficam abertos (os dados continuam guardados)
   if (!emDia(c.assinatura)) {
@@ -71,6 +91,15 @@ export async function exigirEdicao(recurso?: Recurso) {
 export function mensagemErro(e: unknown): string {
   const m = e instanceof Error ? e.message : typeof e === 'object' && e && 'message' in e ? String((e as { message: unknown }).message) : String(e)
   if (m.includes('ESTOQUE_INSUFICIENTE')) return `Estoque insuficiente: ${m.split('ESTOQUE_INSUFICIENTE:')[1] ?? ''}`.trim()
+  if (m.includes('EQUIPE_SEM_ACESSO')) return 'Seu acesso está parado. Fale com a dona da loja.'
+  if (m.includes('DESCONTO_ACIMA')) return `O seu desconto vai até ${Number(m.split('DESCONTO_ACIMA:')[1]?.match(/^[\d.]+/)?.[0] ?? 0).toLocaleString('pt-BR')}%. Para dar mais, fale com a dona da loja.`
+  if (m.includes('CONVITE_TEM_LOJA')) return 'Esta conta já é dona de uma loja. Use outra conta para entrar na equipe.'
+  if (m.includes('CONVITE_OUTRA_LOJA')) return 'Esta conta já está na equipe de uma loja. Use outra conta.'
+  if (m.includes('CONVITE_VENCIDO') || m.includes('SEM_LOGIN')) return 'Este link não vale mais. Peça um novo para a dona da loja.'
+  if (m.includes('MEMBRO_INVALIDO')) return 'Esta vendedora já tem acesso ou foi desligada. Atualize a tela.'
+  if (m.includes('FORMA_INVALIDA')) return 'Escolha a forma de pagamento.'
+  if (m.includes('CANAL_INVALIDO')) return 'Escolha onde a venda aconteceu.'
+  if (m.includes('QUANTIDADE_INVALIDA')) return 'Confira as quantidades da venda.'
   if (m.includes('SEM_ACESSO') || m.includes('row-level security')) return 'Seu teste ou plano acabou. Escolha um plano para continuar editando.'
   if (m.includes('PRODUTO_NAO_ENCONTRADO')) return 'Produto não encontrado.'
   if (m.includes('FIADO_SEM_CLIENTE')) return 'Informe o nome da cliente.'

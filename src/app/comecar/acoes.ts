@@ -2,7 +2,7 @@
 import { redirect } from 'next/navigation'
 import { cookies } from 'next/headers'
 import { COOKIE_PARCEIRO, COOKIE_REF, codigoValido, parceiroValido, registrarEvento } from '@/lib/prospeccao'
-import { contexto, mensagemErro } from '@/lib/sessao'
+import { contexto, mensagemErro, vendedoraAtual } from '@/lib/sessao'
 import { slugify } from '@/lib/formato'
 import { UFS } from '@/lib/constantes'
 import { COOKIE_RAMO, LISTA_RAMOS, RAMOS, lerRamo } from '@/lib/ramos'
@@ -15,6 +15,7 @@ export async function criarLoja(_: Estado, fd: FormData): Promise<Estado> {
   const { supabase, user, loja } = await contexto()
   if (!user) redirect('/entrar')
   if (loja) redirect('/painel')
+  if (await vendedoraAtual()) redirect('/balcao')
 
   const nome = String(fd.get('nome') ?? '').trim()
   const cidade = String(fd.get('cidade') ?? '').trim()

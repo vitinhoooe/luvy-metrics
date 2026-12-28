@@ -9,7 +9,7 @@ export type ItemCarrinho = { produto_id: string; quantidade: number; preco_unit:
 
 export type DadosFiado = { cliente: string; whatsapp: string; entrada: number; formaEntrada: string; parcelas: number; primeiro: string }
 
-export async function finalizarVenda(itens: ItemCarrinho[], forma: string, desconto: number, canal = 'balcao', fiado?: DadosFiado) {
+export async function finalizarVenda(itens: ItemCarrinho[], forma: string, desconto: number, canal = 'balcao', fiado?: DadosFiado, vendedora?: string) {
   try {
     const { supabase, assinatura } = await exigirEdicao('pdv')
     if (canal === 'balcao' && !pode(assinatura, 'caixa')) return { erro: 'Venda de loja física faz parte do Starter e do Pro. Escolha WhatsApp ou Instagram.' }
@@ -45,6 +45,8 @@ export async function finalizarVenda(itens: ItemCarrinho[], forma: string, desco
     }
     const { data, error } = await chamada
     if (error) return { erro: mensagemErro(error) }
+    // a venda já está feita: se a comissão falhar, dá para dizer quem vendeu na tela da venda
+    if (vendedora) await supabase.rpc('atribuir_vendedora', { p_venda: data, p_membro: vendedora })
     const { data: venda } = await supabase.from('vendas').select('numero, total').eq('id', data).single()
     revalidatePath('/painel')
     revalidatePath('/caixa')

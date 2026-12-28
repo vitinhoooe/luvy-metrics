@@ -177,6 +177,17 @@ export const GUIAS: Guia[] = [
     ],
   },
   {
+    slug: 'equipe', grupo: 'vender', tempo: '2 min', titulo: 'Dar acesso à vendedora e calcular a comissão',
+    resumo: 'Ela entra com a senha dela, só para vender. A comissão sai pronta.',
+    tela: { href: '/equipe', nome: 'Abrir Equipe' },
+    passos: [
+      { titulo: 'Cadastre a vendedora', texto: 'Em Equipe, informe o nome, a comissão e o desconto máximo que ela pode dar sozinha.' },
+      { titulo: 'Mande o link de acesso', texto: 'Clique em “Dar acesso” e mande o link para ela. Ela cria a própria senha e entra em uma tela só de vendas: não vê custo, lucro, faturamento nem as vendas das outras.', dica: 'O link vale por 7 dias e só funciona uma vez.' },
+      { titulo: 'Vende no mesmo computador?', texto: 'Ela nem precisa de acesso. Em Vender, escolha o nome dela em “Quem vendeu” antes de finalizar.' },
+      { titulo: 'Feche o mês', texto: 'A tela Equipe mostra quanto cada uma vendeu e a comissão, já com trocas e cancelamentos. Saiu da loja? “Desligar” tira o acesso na hora.' },
+    ],
+  },
+  {
     slug: 'troca', grupo: 'vender', tempo: '1 min', titulo: 'Fazer troca ou devolução',
     resumo: 'A peça volta ao estoque e vira crédito na nova.',
     tela: { href: '/vendas', nome: 'Abrir Vendas' },

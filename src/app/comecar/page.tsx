@@ -2,7 +2,8 @@ import { redirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
 import { COOKIE_RAMO, lerRamo } from '@/lib/ramos'
-import { contexto } from '@/lib/sessao'
+import { contexto, vendedoraAtual } from '@/lib/sessao'
+import { TOKEN } from '@/lib/equipe'
 import { FormComecar } from './FormComecar'
 import '../app.css'
 import { Logotipo } from '@/components/Marca'
@@ -10,9 +11,13 @@ import { Logotipo } from '@/components/Marca'
 export const metadata: Metadata = { title: 'Sua loja' }
 
 export default async function Comecar() {
-  const { user, loja } = await contexto()
+  const { supabase, user, loja } = await contexto()
   if (!user) redirect('/entrar')
   if (loja) redirect('/painel')
+  if (await vendedoraAtual()) redirect('/balcao')
+  // criou a conta por um convite de equipe e confirmou o e-mail (talvez em outro aparelho): volta para o convite
+  const convite = (user.user_metadata as { convite?: unknown } | undefined)?.convite
+  if (typeof convite === 'string' && TOKEN.test(convite) && (await supabase.rpc('equipe_convite', { p_token: convite })).data) redirect(`/convite/${convite}`)
   return (
     <div className="lv">
       <div className="lv-comecar">

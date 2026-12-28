@@ -20,6 +20,7 @@ const PRINCIPAL = [
   { href: '/vitrine', nome: 'Vitrine online', icone: 'vitrine' },
   { href: '/pedidos', nome: 'Pedidos da vitrine', icone: 'pedidos' },
   { href: '/clientes', nome: 'Clientes', icone: 'clientes' },
+  { href: '/equipe', nome: 'Equipe', icone: 'equipe' },
   { href: '/fornecedores', nome: 'Fornecedores', icone: 'fornecedores' },
   { href: '/atendente', nome: 'Atendente IA', icone: 'atendente' },
   { href: '/integracoes', nome: 'Integrações', icone: 'integracoes' },
@@ -46,6 +47,7 @@ const ACOES = [
   { href: '/repor', nome: 'O que repor', icone: 'repor', dica: 'acabando repor comprar fornecedor reposição' },
   { href: '/repor?v=parado', nome: 'Dinheiro parado / promoção', icone: 'repor', dica: 'parado encalhado promoção desconto' },
   { href: '/clientes', nome: 'Clientes', icone: 'clientes', dica: 'cliente recompra sumidas fiéis' },
+  { href: '/equipe', nome: 'Equipe e comissões', icone: 'equipe', dica: 'vendedora funcionária funcionário comissão acesso senha equipe' },
   { href: '/fornecedores', nome: 'Fornecedores', icone: 'fornecedores', dica: 'fornecedor distribuidora atacado fabricante comprar' },
   { href: '/atendente', nome: 'Atendente IA e conversas', icone: 'atendente', dica: 'ia bot chat conversa robô' },
   { href: '/vendas/importar', nome: 'Importar vendas antigas', icone: 'importar', dica: 'histórico vendas antigas sistema anterior relatório' },
@@ -58,14 +60,14 @@ const ACOES = [
 
 // na prévia (sem login) os links apontam para as telas de exemplo
 const PREVIA: Record<string, string> = {
-  '/painel': '/previa', '/vender': '/previa/vender', '/produtos': '/previa/produtos', '/caixa': '/previa/caixa', '/fiado': '/previa/fiado', '/condicional': '/previa/condicional', '/produtos/etiquetas': '/previa/etiquetas',
+  '/painel': '/previa', '/vender': '/previa/vender', '/produtos': '/previa/produtos', '/caixa': '/previa/caixa', '/fiado': '/previa/fiado', '/condicional': '/previa/condicional', '/equipe': '/previa/equipe', '/produtos/etiquetas': '/previa/etiquetas',
   '/vendas': '/previa/vendas', '/vendas/historico': '/previa/vendas/historico', '/calculadora': '/previa/calculadora', '/planos': '/previa/planos',
   '/produtos/importar': '/previa/importar', '/vitrine': '/previa/vitrine', '/pedidos': '/previa/pedidos', '/repor': '/previa/repor', '/repor?v=parado': '/previa/repor?v=parado', '/clientes': '/previa/clientes', '/fornecedores': '/previa/fornecedores', '/vendas/importar': '/previa/importar-vendas', '/integracoes': '/previa/integracoes', '/ajuda': '/previa/ajuda','/atendente': '/previa/atendente', '/produtos/novo': '/previa/produtos', '/produtos?filtro=baixo': '/previa/produtos', '/conta': '/previa/planos',
 }
 // plano sem loja física (Revendedora): some o Caixa e, na barra do celular, entra Vendas no lugar
 const BAIXO_SEM_CAIXA = BAIXO.map((i) => (i.href === '/caixa' ? { href: '/vendas', nome: 'Vendas', icone: 'vendas' } : i))
 const visiveis = <T extends { href: string }>(l: T[], semCaixa?: boolean, previa?: boolean) =>
-  l.filter((i) => (i.href !== '/caixa' || !semCaixa) && (i.href !== '/fiado' || FIADO_LIGADO || previa))
+  l.filter((i) => ((i.href !== '/caixa' && i.href !== '/equipe') || !semCaixa) && (i.href !== '/fiado' || FIADO_LIGADO || previa))
 const rota = (href: string, previa?: boolean) => (previa ? PREVIA[href] ?? '/previa' : href)
 const ativo = (p: string, href: string) => (href === '/previa' ? p === href : p === href || p.startsWith(href + '/'))
 

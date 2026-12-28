@@ -21,7 +21,7 @@ export default async function Vendas({ searchParams }: { searchParams: Promise<{
 
   const { data } = await supabase
     .from('vendas')
-    .select('id, numero, canal, forma_pagamento, total, custo_total, desconto, status, criado_em')
+    .select('id, numero, canal, forma_pagamento, total, custo_total, desconto, status, criado_em, vendedora:equipe(nome)')
     .gte('criado_em', periodo.desde())
     .order('criado_em', { ascending: false })
     .limit(1000)
@@ -55,7 +55,7 @@ export default async function Vendas({ searchParams }: { searchParams: Promise<{
             <tbody>
               {vendas.map((v) => (
                 <tr key={v.id} style={{ opacity: v.status === 'cancelada' ? 0.5 : 1 }}>
-                  <td><Link href={`/vendas/${v.id}`} className="nome">#{v.numero}</Link><div className="sub">{dataHora(v.criado_em)}{v.status === 'cancelada' ? ' · cancelada' : ''}</div></td>
+                  <td><Link href={`/vendas/${v.id}`} className="nome">#{v.numero}</Link><div className="sub">{dataHora(v.criado_em)}{v.vendedora ? ` · ${(Array.isArray(v.vendedora) ? v.vendedora[0] : v.vendedora)?.nome ?? ''}` : ''}{v.status === 'cancelada' ? ' · cancelada' : ''}</div></td>
                   <td className="esconde-cel">{CANAL[v.canal] ?? v.canal}</td>
                   <td>{v.canal === 'historico' ? '—' : nomeForma(v.forma_pagamento)}</td>
                   <td className="dir">{brl(v.total)}</td>

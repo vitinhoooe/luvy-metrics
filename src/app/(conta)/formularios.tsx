@@ -25,11 +25,12 @@ export function FormEntrar({ voltar, erroLink }: { voltar?: string; erroLink?: b
   )
 }
 
-export function FormCriar() {
+export function FormCriar({ convite }: { convite?: string }) {
   const [estado, acao] = useActionState(criarConta, null)
   if (estado?.ok) return <p className="lv-msg ok" role="status">{estado.ok}</p>
   return (
     <form action={acao} className="lv-form">
+      {convite && <input type="hidden" name="convite" value={convite} />}
       <div className="lv-campo">
         <label htmlFor="email">E-mail</label>
         <input id="email" name="email" type="email" className="lv-input" autoComplete="email" required />
@@ -43,8 +44,8 @@ export function FormCriar() {
         <span>Tenho 18 anos ou mais e aceito os <a href="/termos" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a>.</span>
       </label>
       <Mensagem estado={estado} />
-      <Enviar className="lv-btn grande cheio" enviando="Criando conta…">Começar teste grátis</Enviar>
-      <BotaoGoogle proximo="/comecar" />
+      <Enviar className="lv-btn grande cheio" enviando="Criando conta…">{convite ? 'Criar meu acesso' : 'Começar teste grátis'}</Enviar>
+      <BotaoGoogle proximo={convite ? `/convite/${convite}` : '/comecar'} />
     </form>
   )
 }

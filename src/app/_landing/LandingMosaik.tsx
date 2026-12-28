@@ -144,7 +144,7 @@ const PLANOS = [
   },
   {
     nome: 'Starter', para: 'Para controlar estoque, caixa e preço da loja.', preco: '97', periodo: '/mês', dia: 'R$ 3,23', nota: 'Cobrado por mês, sem fidelidade.',
-    cta: 'Testar o Starter', itens: ['Estoque e catálogo sem limite de produtos', 'PDV da loja e caixa do dia', 'Importação de planilha com IA', 'Calculadora de preço por canal (loja, maquininha, site e marketplaces)', 'Lucro real de cada venda', 'Histórico de vendas: mês a mês, dias e horários de pico'],
+    cta: 'Testar o Starter', itens: ['Estoque e catálogo sem limite de produtos', 'PDV da loja e caixa do dia', 'Acesso para a vendedora, com comissão por venda', 'Importação de planilha com IA', 'Calculadora de preço por canal (loja, maquininha, site e marketplaces)', 'Lucro real de cada venda', 'Histórico de vendas: mês a mês, dias e horários de pico'],
     sem: 'Sem site próprio e sem atendente IA', destaque: false, selo: '',
   },
   {

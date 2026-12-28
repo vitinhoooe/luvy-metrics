@@ -501,6 +501,20 @@ a.lv-card:hover, .lv-lista > a:hover { border-color: var(--line-2); }
 .lv-baixo { background: linear-gradient(90deg, #1a1120, #34163a); }
 .lv-baixo a.on { background: linear-gradient(135deg, rgba(240,80,140,.32), rgba(162,58,142,.2)); }
 
+/* equipe */
+.lv-equipe-mes { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.lv-equipe-mes strong { min-width: 150px; text-align: center; }
+.lv-equipe-mes > span { color: var(--dim); font-size: 14px; }
+.lv-equipe-mes > button { margin-left: auto; }
+.lv-equipe-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+.lv-equipe-topo h2 { margin-bottom: 2px; overflow-wrap: anywhere; }
+.lv-equipe-topo p { color: var(--dim); font-size: 13px; }
+.lv-equipe-link { margin-top: 14px; padding: 12px; border: 1px solid var(--line-2); border-radius: 12px; display: grid; gap: 10px; font-size: 13px; }
+.lv-venda-quem { margin-top: 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 14px; }
+.lv-venda-quem form { display: flex; gap: 8px; align-items: center; }
+.lv-side-fim .lv-btn { width: 100%; }
+@media (max-width: 860px) { .lv-baixo.lv-baixo-2 { grid-template-columns: 1fr 1fr; } }
+
 /* botões: o principal é o degradê da marca */
 .lv-btn { background: var(--grad); border-color: transparent; box-shadow: var(--sombra-rosa); background-size: 140% 140%; background-position: 0% 50%; transition: transform .15s, background-position .5s var(--ease), box-shadow .3s, opacity .2s; }
 .lv-btn:hover { background: var(--grad); background-size: 140% 140%; background-position: 100% 50%; box-shadow: 0 10px 26px rgba(162,58,142,.32); }

@@ -26,6 +26,7 @@ export default function Privacidade() {
             <tr><td>Quem assina</td><td>Nome, e-mail, senha (guardada de forma cifrada), dados da loja (nome, cidade, WhatsApp, chave Pix, endereço de retirada)</td><td>Criar e manter a conta, entrar no sistema, mostrar a vitrine</td></tr>
             <tr><td>Quem assina</td><td>Dados do pagamento da assinatura (feito na Stripe; não recebemos o número do cartão)</td><td>Cobrar o plano, liberar o acesso, emitir recibos</td></tr>
             <tr><td>Quem assina</td><td>Produtos, estoque, vendas, fornecedores e relatórios cadastrados</td><td>Funcionamento do sistema</td></tr>
+            <tr><td>Vendedoras da loja</td><td>Nome e comissão informados pela loja, e-mail e senha (cifrada) de quem recebe acesso, e as vendas que cada uma registrou</td><td>Permitir que a vendedora registre vendas e que a loja calcule a comissão</td></tr>
             <tr><td>Clientes da loja</td><td>Nome, WhatsApp, endereço de entrega e itens do pedido feito na vitrine</td><td>Registrar o pedido e permitir que a loja entregue</td></tr>
             <tr><td>Clientes da loja</td><td>Nome, WhatsApp (se a loja informar), parcelas, vencimentos e pagamentos das vendas fiado, e peças em condicional, digitados pela loja</td><td>Permitir que a loja controle o que tem a receber e o que está com a cliente, e lembre a cliente da data</td></tr>
             <tr><td>Clientes da loja</td><td>Mensagens trocadas com o atendente virtual</td><td>Responder as perguntas sobre os produtos e a loja</td></tr>

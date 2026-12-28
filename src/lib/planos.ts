@@ -28,6 +28,8 @@ export const RECURSOS = {
   pdv: ['revendedora', 'starter', 'pro', 'business'],
   // loja física: abrir/fechar caixa e venda no balcão (fora do Revendedora para ele não substituir o Starter)
   caixa: ['starter', 'pro', 'business'],
+  // acesso de vendedora e comissão (o banco confere a mesma lista em equipe_liberada)
+  equipe: ['starter', 'pro', 'business'],
   calculadora: ['revendedora', 'starter', 'pro', 'business'],
   radar: ['revendedora', 'starter', 'pro', 'business'],
   espiao: ['revendedora', 'starter', 'pro', 'business'],
