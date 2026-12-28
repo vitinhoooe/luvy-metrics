@@ -17,11 +17,13 @@ const IDS = FORMATOS.map((f) => f.id)
 
 function Etiqueta({ p, f, o }: { p: ProdEtiqueta; f: Formato; o: Opcoes }) {
   const b = p.codigo_barras ? barras128(p.codigo_barras) : null
+  // nome comprido encurta, mas a cor e o tamanho aparecem sempre
+  const [base, ...fim] = p.nome.split(' · ')
   const m = b ? larguraModulo(f, b.modulos) : 0
   return (
     <div className="lv-etq" style={{ width: `${f.larg}mm`, height: `${f.alt}mm`, fontSize: `${Math.min(f.alt / 11, 2.5)}mm` }}>
       {o.loja && <span className="loja">{o.loja}</span>}
-      <span className="nome">{p.nome}</span>
+      <span className="nome"><span>{base}</span>{fim.length > 0 && <b>&nbsp;· {fim.join(' · ')}</b>}</span>
       {b && (
         <svg viewBox={`-10 0 ${b.modulos + 20} 10`} preserveAspectRatio="none" shapeRendering="crispEdges" style={{ width: `${(b.modulos + 20) * m}mm` }} aria-hidden>
           {b.barras.map((x) => <rect key={x.x} x={x.x} y={0} width={x.l} height={10} />)}

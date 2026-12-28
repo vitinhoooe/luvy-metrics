@@ -2,11 +2,12 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { exigirLoja } from '@/lib/sessao'
 import { brl, num, qtd } from '@/lib/formato'
+import { contarProdutos } from '@/lib/variacoes'
 import { Icone } from '@/components/Icone'
 
 export const metadata: Metadata = { title: 'Produtos e estoque' }
 
-type Prod = { id: string; nome: string; categoria: string | null; codigo_barras: string | null; custo: number; preco: number; quantidade: number; estoque_minimo: number }
+type Prod = { id: string; nome: string; categoria: string | null; codigo_barras: string | null; custo: number; preco: number; quantidade: number; estoque_minimo: number; grupo: string | null }
 
 const FILTROS = [
   { id: '', nome: 'Todos' },
@@ -21,7 +22,7 @@ export default async function Produtos({ searchParams }: { searchParams: Promise
 
   let consulta = supabase
     .from('produtos')
-    .select('id, nome, categoria, codigo_barras, custo, preco, quantidade, estoque_minimo')
+    .select('id, nome, categoria, codigo_barras, custo, preco, quantidade, estoque_minimo, grupo')
     .eq('ativo', true)
     .order('nome')
     .limit(2000)
@@ -41,7 +42,7 @@ export default async function Produtos({ searchParams }: { searchParams: Promise
       <div className="lv-top">
         <div>
           <h1>Produtos e estoque</h1>
-          <p>{qtd(lista.length, 'produto', 'produtos')} · {qtd(totalUn, 'unidade', 'unidades')}</p>
+          <p>{qtd(contarProdutos(lista), 'produto', 'produtos')} · {qtd(totalUn, 'unidade', 'unidades')}</p>
         </div>
         <div className="lv-acoes">
           <Link href="/produtos/etiquetas" className="lv-btn sec">Etiquetas</Link>

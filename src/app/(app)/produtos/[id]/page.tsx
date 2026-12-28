@@ -4,7 +4,8 @@ import type { Metadata } from 'next'
 import { exigirLoja } from '@/lib/sessao'
 import { lerRamo } from '@/lib/ramos'
 import { dataHora, num } from '@/lib/formato'
-import { FormMovimento, FormProduto, type ProdutoForm } from '../FormProduto'
+import { ordenarTamanhos } from '@/lib/variacoes'
+import { FormMovimento, FormProduto, FormVariacao, type ProdutoForm } from '../FormProduto'
 import { FotosProduto } from '../FotosProduto'
 import { arquivarProduto } from '../acoes'
 
@@ -25,6 +26,10 @@ export default async function Produto({ params, searchParams }: { params: Promis
     supabase.from('movimentos').select('id, tipo, quantidade, motivo, criado_em').eq('produto_id', id).order('criado_em', { ascending: false }).limit(30),
   ])
   if (!p) notFound()
+  const { data: opcoes } = p.grupo
+    ? await supabase.from('produtos').select('id, cor, tamanho, quantidade, estoque_minimo').eq('grupo', p.grupo).eq('ativo', true).limit(100)
+    : { data: null }
+  const irmaos = (opcoes ?? []).sort((a, b) => (a.cor ?? '').localeCompare(b.cor ?? '', 'pt-BR') || ordenarTamanhos(a.tamanho ?? '', b.tamanho ?? ''))
   const produto = { ...p, custo: Number(p.custo), preco: Number(p.preco) } as ProdutoForm & { quantidade: number; estoque_minimo: number }
 
   return (
@@ -44,11 +49,25 @@ export default async function Produto({ params, searchParams }: { params: Promis
       <div className="lv-grid c2" style={{ alignItems: 'start' }}>
         <div className="lv-card">
           <h2>Dados do produto</h2>
-          <FormProduto ramo={lerRamo(loja.ramo)} p={produto} podeEditar={podeEditar} />
+          <FormProduto key={produto.id} ramo={lerRamo(loja.ramo)} p={produto} podeEditar={podeEditar} />
         </div>
         <div className="lv-grid">
           <div className="lv-card">
-            <h2>Fotos na vitrine</h2>
+            <h2>Tamanhos e cores</h2>
+            {irmaos.length > 0 ? (
+              <div className="lv-chips" style={{ marginBottom: 14 }}>
+                {irmaos.map((i) => (
+                  <Link key={i.id} href={`/produtos/${i.id}`} className={`lv-chip${i.id === p.id ? ' on' : ''}`}>
+                    {[i.cor, i.tamanho].filter(Boolean).join(' · ')}<em>{i.quantidade}</em>
+                  </Link>
+                ))}
+              </div>
+            ) : <p style={{ color: 'var(--dim)', fontSize: 14, marginBottom: 12 }}>Tem outra cor ou tamanho? Adicione aqui. A cliente vê um produto só e escolhe.</p>}
+            <FormVariacao key={irmaos.length} id={produto.id!} temGrupo={!!p.grupo} podeEditar={podeEditar} />
+          </div>
+          <div className="lv-card">
+            <h2>Fotos na vitrine{p.grupo && <small>{[p.cor, p.tamanho].filter(Boolean).join(' · ')}</small>}</h2>
+            {p.grupo && <p style={{ color: 'var(--dim)', fontSize: 13, marginBottom: 10 }}>Basta pôr a foto em um tamanho de cada cor: os outros usam a mesma.</p>}
             <FotosProduto produtoId={produto.id!} fotos={(p.fotos ?? []) as string[]} podeEditar={podeEditar} />
           </div>
           <div className="lv-card">
@@ -72,7 +91,7 @@ export default async function Produto({ params, searchParams }: { params: Promis
           {podeEditar && (
             <form action={arquivarProduto}>
               <input type="hidden" name="id" value={produto.id} />
-              <button className="lv-btn perigo pq" type="submit">Remover do catálogo</button>
+              <button className="lv-btn perigo pq" type="submit">{p.grupo ? 'Remover só esta opção' : 'Remover do catálogo'}</button>
               <p style={{ color: 'var(--dim)', fontSize: 12.5, marginTop: 6 }}>O histórico de vendas deste produto continua guardado.</p>
             </form>
           )}

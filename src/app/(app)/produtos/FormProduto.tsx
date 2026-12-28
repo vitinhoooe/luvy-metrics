@@ -3,7 +3,8 @@ import { useActionState, useState } from 'react'
 import { Enviar, Mensagem } from '@/components/Enviar'
 import { brl, paraNumero } from '@/lib/formato'
 import { RAMOS, type Ramo } from '@/lib/ramos'
-import { movimentar, salvarProduto } from './acoes'
+import { TAMANHOS_PRONTOS, chaveComb, combinar, lerLista, MAX_VARIACOES } from '@/lib/variacoes'
+import { adicionarVariacao, movimentar, salvarProduto } from './acoes'
 
 export type ProdutoForm = {
   id?: string
@@ -21,6 +22,10 @@ export type ProdutoForm = {
   palavras?: string | null
   destaque?: boolean
   fotos?: string[]
+  grupo?: string | null
+  grupo_nome?: string | null
+  cor?: string | null
+  tamanho?: string | null
 }
 
 const dinheiro = (v?: number) => (v || v === 0 ? String(v).replace('.', ',') : '')
@@ -33,6 +38,7 @@ export function FormProduto({ p = {}, ramo, podeEditar, salvo }: { p?: ProdutoFo
   const v = paraNumero(preco) ?? 0
   const margem = v > 0 ? ((v - c) / v) * 100 : null
   const novo = !p.id
+  const [variar, setVariar] = useState(false)
 
   return (
     <form action={acao} className="lv-form" key={p.id ?? (salvo ? 'novo-salvo' : 'novo')}>
@@ -40,18 +46,24 @@ export function FormProduto({ p = {}, ramo, podeEditar, salvo }: { p?: ProdutoFo
       <fieldset disabled={!podeEditar} style={{ border: 0, display: 'grid', gap: 14 }}>
         <div className="lv-campo">
           <label htmlFor="nome">Nome do produto</label>
-          <input id="nome" name="nome" className="lv-input" defaultValue={p.nome} maxLength={160} required autoFocus={novo} />
+          <input id="nome" name="nome" className="lv-input" defaultValue={p.grupo ? p.grupo_nome ?? p.nome : p.nome} maxLength={160} required autoFocus={novo} />
         </div>
+        {p.grupo && (
+          <div className="linha">
+            <div className="lv-campo"><label htmlFor="cor">Cor</label><input id="cor" name="cor" className="lv-input" defaultValue={p.cor ?? ''} maxLength={40} /></div>
+            <div className="lv-campo"><label htmlFor="tamanho">Tamanho</label><input id="tamanho" name="tamanho" className="lv-input" defaultValue={p.tamanho ?? ''} maxLength={20} /></div>
+          </div>
+        )}
         <div className="linha">
           <div className="lv-campo">
             <label htmlFor="categoria">Categoria</label>
             <input id="categoria" name="categoria" className="lv-input" defaultValue={p.categoria ?? ''} list="categorias" maxLength={60} />
             <datalist id="categorias">{RAMOS[ramo].categorias.map((x) => <option key={x} value={x} />)}</datalist>
           </div>
-          <div className="lv-campo">
+          {!variar && <div className="lv-campo">
             <label htmlFor="codigo_barras">Código de barras</label>
             <input id="codigo_barras" name="codigo_barras" className="lv-input" defaultValue={p.codigo_barras ?? ''} inputMode="numeric" maxLength={40} />
-          </div>
+          </div>}
         </div>
         <div className="linha">
           <div className="lv-campo">
@@ -70,7 +82,7 @@ export function FormProduto({ p = {}, ramo, podeEditar, salvo }: { p?: ProdutoFo
           </div>
         </div>
         <div className="linha">
-          {novo && (
+          {novo && !variar && (
             <div className="lv-campo">
               <label htmlFor="quantidade">Quantidade em estoque</label>
               <input id="quantidade" name="quantidade" className="lv-input mono" inputMode="numeric" defaultValue="0" />
@@ -85,6 +97,13 @@ export function FormProduto({ p = {}, ramo, podeEditar, salvo }: { p?: ProdutoFo
             <input id="fornecedor" name="fornecedor" className="lv-input" defaultValue={p.fornecedor ?? ''} maxLength={80} />
           </div>
         </div>
+        {novo && (
+          <label className="lv-check">
+            <input type="checkbox" name="variar" checked={variar} onChange={(e) => setVariar(e.target.checked)} />
+            <span>Este produto tem tamanhos ou cores</span>
+          </label>
+        )}
+        {novo && variar && <Grade />}
         <div className="lv-campo">
           <label htmlFor="sku">Código interno (SKU)</label>
           <input id="sku" name="sku" className="lv-input" defaultValue={p.sku ?? ''} maxLength={40} style={{ maxWidth: 260 }} />
@@ -107,11 +126,86 @@ export function FormProduto({ p = {}, ramo, podeEditar, salvo }: { p?: ProdutoFo
           <input type="checkbox" name="destaque" defaultChecked={p.destaque ?? false} />
           <span>Destaque: aparece primeiro na vitrine, com selo</span>
         </label>
+        {p.grupo && (
+          <label className="lv-check">
+            <input type="checkbox" name="aplicar" defaultChecked />
+            <span>Usar o mesmo preço, custo, categoria, fornecedor, descrição e vitrine em todos os tamanhos e cores</span>
+          </label>
+        )}
         <Mensagem estado={estado} />
         <div className="lv-acoes">
           <Enviar>{novo ? 'Cadastrar produto' : 'Salvar alterações'}</Enviar>
           {novo && <button type="submit" name="outro" value="1" className="lv-btn sec">Salvar e cadastrar outro</button>}
         </div>
+      </fieldset>
+    </form>
+  )
+}
+
+/** Tamanhos e cores de um produto novo: escolhe as opções e diz quanto tem de cada combinação. */
+function Grade() {
+  const [cores, setCores] = useState('')
+  const [tamanhos, setTamanhos] = useState('')
+  const [qtds, setQtds] = useState<Record<string, string>>({})
+  const lista = lerLista(tamanhos, 20)
+  const combs = combinar(lerLista(cores, 40), lista)
+  const alternar = (t: string) => setTamanhos((lista.includes(t) ? lista.filter((x) => x !== t) : [...lista, t]).join(', '))
+  return (
+    <div className="lv-grade-var">
+      <div className="lv-campo">
+        <label htmlFor="tamanhos">Tamanhos</label>
+        <div className="lv-chips">{TAMANHOS_PRONTOS.map((t) => <button key={t} type="button" className={`lv-chip${lista.includes(t) ? ' on' : ''}`} aria-pressed={lista.includes(t)} onClick={() => alternar(t)}>{t}</button>)}</div>
+        <input id="tamanhos" name="tamanhos" className="lv-input" value={tamanhos} onChange={(e) => setTamanhos(e.target.value)} placeholder="Ou escreva: 42, 44, 46" maxLength={300} />
+      </div>
+      <div className="lv-campo">
+        <label htmlFor="cores">Cores</label>
+        <input id="cores" name="cores" className="lv-input" value={cores} onChange={(e) => setCores(e.target.value)} placeholder="Ex.: Preto, Vermelho, Nude" maxLength={300} />
+        <small>Separe por vírgula. Se o produto só tem tamanho, deixe vazio.</small>
+      </div>
+      {combs.length > MAX_VARIACOES && <p className="lv-msg erro">São {combs.length} combinações. O máximo por produto é {MAX_VARIACOES}.</p>}
+      {combs.length > 0 && combs.length <= MAX_VARIACOES && (
+        <div className="lv-campo">
+          <span className="lv-rotulo">Quanto você tem de cada um</span>
+          <div className="lv-grade-qtds">
+            {combs.map((c, i) => {
+              const k = chaveComb(c)
+              const nome = [c.cor, c.tamanho].filter(Boolean).join(' · ')
+              return <label key={k}><span>{nome}</span><input name={`q_${i}`} className="lv-input mono" inputMode="numeric" placeholder="0" value={qtds[k] ?? ''} onChange={(e) => setQtds({ ...qtds, [k]: e.target.value })} aria-label={`Quantidade de ${nome}`} /></label>
+            })}
+          </div>
+          <small>Cada um tem o próprio estoque. O código de barras você cria depois, em Etiquetas.</small>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** Na tela do produto: acrescenta mais um tamanho ou cor. */
+export function FormVariacao({ id, temGrupo, podeEditar }: { id: string; temGrupo: boolean; podeEditar: boolean }) {
+  const [estado, acao] = useActionState(adicionarVariacao, null)
+  return (
+    <form action={acao} className="lv-form">
+      <input type="hidden" name="id" value={id} />
+      <fieldset disabled={!podeEditar} style={{ border: 0, display: 'grid', gap: 12 }}>
+        {!temGrupo && (
+          <div>
+            <span className="lv-rotulo">O que você já tem cadastrado é</span>
+            <div className="linha" style={{ marginTop: 6 }}>
+              <input name="cor_atual" className="lv-input" maxLength={40} placeholder="Cor (ex.: Preto)" aria-label="Cor do produto atual" />
+              <input name="tamanho_atual" className="lv-input" maxLength={20} placeholder="Tamanho (ex.: M)" aria-label="Tamanho do produto atual" />
+            </div>
+          </div>
+        )}
+        <div>
+          <span className="lv-rotulo">Adicionar opção</span>
+          <div className="linha" style={{ marginTop: 6 }}>
+            <input name="nova_cor" className="lv-input" maxLength={40} placeholder="Cor" aria-label="Cor nova" />
+            <input name="novo_tamanho" className="lv-input" maxLength={20} placeholder="Tamanho" aria-label="Tamanho novo" />
+            <input name="quantidade" className="lv-input mono" inputMode="numeric" placeholder="Quantidade" aria-label="Quantidade da opção nova" />
+          </div>
+        </div>
+        <Mensagem estado={estado} />
+        <div><Enviar>Adicionar</Enviar></div>
       </fieldset>
     </form>
   )

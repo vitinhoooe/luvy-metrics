@@ -2,6 +2,7 @@
 import { revalidatePath } from 'next/cache'
 import { exigirEdicao, mensagemErro } from '@/lib/sessao'
 import { mapearComIA } from '@/lib/ia'
+import { contarProdutos } from '@/lib/variacoes'
 import { LIMITE_PRODUTOS, LIMITES } from '@/lib/planos'
 import { mapearPorNome, type LinhaImport, type Mapeamento } from '@/lib/mapeamento'
 
@@ -38,9 +39,10 @@ export async function importar(linhas: LinhaImport[], modo: 'somar' | 'substitui
     if (!['somar', 'substituir', 'pular'].includes(modo)) return { erro: 'Escolha o que fazer com produtos repetidos.' }
     const limite = LIMITE_PRODUTOS[assinatura.plano]
     if (limite !== null) {
-      const { count } = await supabase.from('produtos').select('id', { count: 'exact', head: true }).eq('loja_id', loja.id).eq('ativo', true)
-      if ((count ?? 0) + linhas.length > limite) {
-        return { erro: `O plano Revendedora vai até ${limite} produtos. Você tem ${count ?? 0} e a planilha tem ${linhas.length}. Importe menos linhas ou passe para o Starter.` }
+      const { data: tem } = await supabase.from('produtos').select('id, grupo').eq('loja_id', loja.id).eq('ativo', true).limit(20000)
+      const count = contarProdutos(tem ?? [])
+      if (count + linhas.length > limite) {
+        return { erro: `O plano Revendedora vai até ${limite} produtos. Você tem ${count} e a planilha tem ${linhas.length}. Importe menos linhas ou passe para o Starter.` }
       }
     }
 

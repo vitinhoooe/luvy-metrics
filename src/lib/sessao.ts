@@ -80,6 +80,7 @@ export function mensagemErro(e: unknown): string {
   if (m.includes('RECEBIMENTO_FECHADO')) return 'Não dá para desfazer: este dinheiro entrou em um caixa que já foi fechado.'
   if (m.includes('VENDA_VAZIA')) return 'Adicione pelo menos um produto.'
   if (m.includes('LIMITE_5000_LINHAS')) return 'A planilha passa de 5.000 linhas. Divida em partes.'
+  if (m.includes('produtos_variacao_uq')) return 'Este produto já tem essa cor e esse tamanho.'
   if (m.includes('produtos_codigo_uq')) return 'Já existe um produto com esse código de barras.'
   if (m.includes('lojas_slug_key')) return 'Esse endereço de loja já está em uso. Escolha outro.'
   return m || 'Algo deu errado. Tente de novo.'

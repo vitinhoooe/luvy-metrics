@@ -2,12 +2,13 @@ export const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g
 
 const LIGACAO = new Set(['de', 'da', 'do', 'das', 'dos', 'para', 'pra', 'com', 'e', 'em', 'a', 'o', 'um', 'uma'])
 
-/** Todas as palavras digitadas precisam aparecer em algum dos campos, em qualquer ordem, sem ligar para acento ou plural. */
+/** Todas as palavras digitadas precisam aparecer em algum dos campos, em qualquer ordem, sem ligar para acento ou plural.
+ *  Palavra de 1 ou 2 letras junto de outras ("sutiã preto M") precisa começar uma palavra, senão o tamanho não filtra nada. */
 export function achou(busca: string, ...campos: (string | null | undefined)[]): boolean {
   const todas = norm(busca).split(/[\s,;]+/).filter(Boolean)
   const uteis = todas.filter((w) => !LIGACAO.has(w))
   const alvo = norm(campos.filter(Boolean).join(' '))
-  return (uteis.length ? uteis : todas).every((w) => alvo.includes(w) || (w.length > 3 && w.endsWith('s') && alvo.includes(w.slice(0, -1))))
+  return (uteis.length ? uteis : todas).every((w) => (w.length <= 2 && uteis.length > 1 ? alvo.split(/[^a-z0-9]+/).some((x) => x.startsWith(w)) : alvo.includes(w)) || (w.length > 3 && w.endsWith('s') && alvo.includes(w.slice(0, -1))))
 }
 
 /** "a, b;  c" → "a, b, c", sem repetir */

@@ -58,6 +58,18 @@ export const GUIAS: Guia[] = [
     ],
   },
   {
+    slug: 'tamanhos-e-cores', grupo: 'gestao', tempo: '2 min por produto', titulo: 'Cadastrar tamanhos e cores do mesmo produto',
+    resumo: 'Um produto só no catálogo, com o estoque de cada tamanho e cor separado.',
+    tela: { href: '/produtos/novo', nome: 'Cadastrar produto' },
+    passos: [
+      { titulo: 'Marque que tem tamanhos ou cores', texto: 'Em Novo produto, preencha nome e preço e marque “Este produto tem tamanhos ou cores”.' },
+      { titulo: 'Escolha as opções', texto: 'Toque nos tamanhos (P, M, G…) ou escreva os seus. Nas cores, separe por vírgula. O software monta todas as combinações.' },
+      { titulo: 'Diga quanto tem de cada uma', texto: 'Preencha a quantidade de cada combinação e cadastre. A que você deixar vazia entra com zero e aparece riscada para a cliente.' },
+      { titulo: 'Já tem o produto cadastrado?', texto: 'Abra o produto e use o quadro “Tamanhos e cores” para adicionar mais uma opção.' },
+      { titulo: 'Fotos, etiquetas e venda', texto: 'Ponha a foto em um tamanho de cada cor: os outros usam a mesma. Em Etiquetas, crie o código de cada tamanho. Na venda, busque por “sutiã preto M” ou passe o leitor.' },
+    ],
+  },
+  {
     slug: 'personalizar-vitrine', grupo: 'vitrine', tempo: '10 min', titulo: 'Deixar a vitrine com a cara da loja',
     resumo: 'Logo, foto de capa, cor, frase de boas-vindas, Instagram e horário.',
     tela: { href: '/vitrine', nome: 'Abrir Vitrine online' },

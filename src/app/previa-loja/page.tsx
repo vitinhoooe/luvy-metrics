@@ -15,9 +15,9 @@ const EXTRAS: Record<string, { fotos?: string[]; descricao?: string; destaque?: 
   '6': { fotos: ['/exemplo/lingerie-camisola.webp'], descricao: 'Camisola de microfibra, toque macio. Tamanho único.' },
 }
 
-export default async function PreviaLoja({ searchParams }: { searchParams: Promise<{ cor?: string; capa?: string; adulto?: string; ramo?: string }> }) {
+export default async function PreviaLoja({ searchParams }: { searchParams: Promise<{ cor?: string; capa?: string; adulto?: string; var?: string; ramo?: string }> }) {
   if (!previaLiberada()) notFound()
-  const { cor, capa, adulto, ramo: r } = await searchParams
+  const { cor, capa, adulto, var: opcoes, ramo: r } = await searchParams
   const ramo = lerRamo(r)
   const intima = ramo === 'intima'
   const loja: LojaVitrine = {
@@ -47,5 +47,10 @@ export default async function PreviaLoja({ searchParams }: { searchParams: Promi
   }
   // ?adulto=1 mostra como fica o aviso de 18 anos
   if (adulto === '1') loja.produtos.push({ id: 'adulto', nome: 'Lubrificante à base d’água', categoria: 'Cosméticos', preco: 29.9, disponivel: 5, foto: null })
+  // ?var=1 mostra um produto com cor e tamanho
+  if (opcoes === '1') {
+    const combs: [string, string, number, number][] = [['Preto', 'P', 4, 79.9], ['Preto', 'M', 0, 79.9], ['Preto', 'G', 2, 79.9], ['Vermelho', 'P', 3, 79.9], ['Vermelho', 'GG', 1, 89.9]]
+    loja.produtos.unshift(...combs.map(([cor, tamanho, disponivel, preco], i) => ({ id: `var${i}`, nome: `Conjunto de renda · ${cor} · ${tamanho}`, categoria: 'Conjuntos', preco, disponivel, foto: i === 3 ? '/exemplo/lingerie-top.webp' : null, fotos: i === 3 ? ['/exemplo/lingerie-top.webp'] : [], descricao: 'Sutiã e calcinha de renda.', grupo: 'g1', base: 'Conjunto de renda', cor, tamanho })))
+  }
   return <Vitrine loja={loja} simular />
 }

@@ -5,6 +5,7 @@ import { exigirEdicao, mensagemErro } from '@/lib/sessao'
 import { paraNumero } from '@/lib/formato'
 import { LIMITE_PRODUTOS } from '@/lib/planos'
 import { limparPalavras } from '@/lib/busca'
+import { MAX_VARIACOES, combinar, contarProdutos, lerLista, limparCor, limparTamanho, nomeVariacao } from '@/lib/variacoes'
 import type { Estado } from '@/components/Enviar'
 
 const texto = (fd: FormData, k: string, max = 160) => {
@@ -42,6 +43,9 @@ export async function salvarProduto(_: Estado, fd: FormData): Promise<Estado> {
     }
 
     if (id) {
+      const { data: atual } = await supabase.from('produtos').select('grupo, grupo_nome').eq('id', id).eq('loja_id', loja.id).maybeSingle()
+      if (!atual) return { erro: 'Produto não encontrado.' }
+      if (atual.grupo) return await salvarVariacao(supabase, loja.id, id, atual.grupo, atual.grupo_nome, dados, fd)
       let { error } = await supabase.from('produtos').update(dados).eq('id', id).eq('loja_id', loja.id)
       // preço novo menor que a promoção da vitrine: a promoção deixa de fazer sentido
       if (error?.message.includes('produtos_promo_chk')) {
@@ -51,9 +55,26 @@ export async function salvarProduto(_: Estado, fd: FormData): Promise<Estado> {
     } else {
       const limite = LIMITE_PRODUTOS[assinatura.plano]
       if (limite !== null) {
-        const { count } = await supabase.from('produtos').select('id', { count: 'exact', head: true }).eq('loja_id', loja.id).eq('ativo', true)
-        if ((count ?? 0) >= limite) return { erro: `O plano Revendedora vai até ${limite} produtos. Arquive os que não vende mais ou passe para o Starter.` }
+        // tamanhos e cores do mesmo produto contam como um só
+        const { data: tem } = await supabase.from('produtos').select('id, grupo').eq('loja_id', loja.id).eq('ativo', true).limit(20000)
+        if (contarProdutos(tem ?? []) >= limite) return { erro: `O plano Revendedora vai até ${limite} produtos. Arquive os que não vende mais ou passe para o Starter.` }
       }
+      if (fd.get('variar') === 'on') {
+        const combs = combinar(lerLista(fd.get('cores'), 40), lerLista(fd.get('tamanhos'), 20))
+        if (!combs.length) return { erro: 'Escolha pelo menos um tamanho ou escreva uma cor.' }
+        if (combs.length > MAX_VARIACOES) return { erro: `São ${combs.length} combinações. O máximo por produto é ${MAX_VARIACOES}.` }
+        const grupo = crypto.randomUUID()
+        const linhas = combs.map((c) => ({ ...dados, ...c, id: crypto.randomUUID(), grupo, grupo_nome: nome, nome: nomeVariacao(nome, c.cor, c.tamanho), codigo_barras: null, loja_id: loja.id, quantidade: 0 }))
+        const { error } = await supabase.from('produtos').insert(linhas)
+        if (error) return { erro: mensagemErro(error) }
+        novoId = linhas[0].id
+        for (const [i, l] of linhas.entries()) {
+          const q = Math.max(0, Math.round(paraNumero(fd.get(`q_${i}`)) ?? 0))
+          if (!q) continue
+          const { error: e2 } = await supabase.rpc('movimentar_estoque', { p_produto: l.id, p_qtd: q, p_tipo: 'entrada', p_motivo: 'Estoque inicial' })
+          if (e2) return { erro: `O produto foi criado, mas o estoque de ${l.nome} não entrou: ${mensagemErro(e2)} Confira em Produtos.` }
+        }
+      } else {
       const quantidade = Math.max(0, Math.round(paraNumero(fd.get('quantidade')) ?? 0))
       const { data, error } = await supabase.from('produtos').insert({ ...dados, loja_id: loja.id, quantidade: 0 }).select('id').single()
       if (error) return { erro: mensagemErro(error) }
@@ -62,6 +83,7 @@ export async function salvarProduto(_: Estado, fd: FormData): Promise<Estado> {
         const { error: e2 } = await supabase.rpc('movimentar_estoque', { p_produto: data.id, p_qtd: quantidade, p_tipo: 'entrada', p_motivo: 'Estoque inicial' })
         if (e2) return { erro: mensagemErro(e2) }
       }
+      }
     }
     revalidatePath('/produtos')
     if (!novoId) return { ok: 'Produto salvo.' }
@@ -69,6 +91,75 @@ export async function salvarProduto(_: Estado, fd: FormData): Promise<Estado> {
     return { erro: mensagemErro(e) }
   }
   redirect(fd.get('outro') === '1' ? '/produtos/novo?salvo=1' : `/produtos/${novoId}?novo=1`)
+}
+
+type Banco = Awaited<ReturnType<typeof exigirEdicao>>['supabase']
+
+/** Salva uma variação. Com "aplicar a todos", o que é do produto (nome, preço, descrição…) vai para os irmãos também. */
+async function salvarVariacao(supabase: Banco, lojaId: string, id: string, grupo: string, baseAntes: string | null, dados: Record<string, unknown> & { nome: string }, fd: FormData): Promise<Estado> {
+  const cor = limparCor(fd.get('cor')), tamanho = limparTamanho(fd.get('tamanho'))
+  if (!cor && !tamanho) return { erro: 'Informe a cor ou o tamanho desta opção.' }
+  const base = dados.nome
+  const mudar = async (ids: string[], v: Record<string, unknown>) => {
+    const { error } = await supabase.from('produtos').update(v).in('id', ids).eq('loja_id', lojaId)
+    // preço novo menor que a promoção da vitrine: a promoção deixa de fazer sentido
+    if (!error?.message.includes('produtos_promo_chk')) return error
+    return (await supabase.from('produtos').update({ ...v, preco_promocional: null }).in('id', ids).eq('loja_id', lojaId)).error
+  }
+  const erro = await mudar([id], { ...dados, grupo_nome: base, cor, tamanho, nome: nomeVariacao(base, cor, tamanho) })
+  if (erro) return { erro: mensagemErro(erro) }
+
+  const { data: irmaos } = await supabase.from('produtos').select('id, cor, tamanho').eq('grupo', grupo).eq('loja_id', lojaId).eq('ativo', true).neq('id', id)
+  const todos = fd.get('aplicar') === 'on'
+  if (irmaos?.length && todos) {
+    const { categoria, fornecedor, custo, preco, na_vitrine, destaque, descricao, palavras, atualizado_em } = dados
+    const e = await mudar(irmaos.map((i) => i.id), { categoria, fornecedor, custo, preco, na_vitrine, destaque, descricao, palavras, atualizado_em })
+    if (e) return { erro: `Esta opção foi salva, mas as outras não: ${mensagemErro(e)}` }
+  }
+  // o nome do produto é um só: mudou aqui, muda em todas as opções
+  if (irmaos?.length && base !== baseAntes) {
+    for (const i of irmaos) {
+      const { error } = await supabase.from('produtos').update({ grupo_nome: base, nome: nomeVariacao(base, i.cor, i.tamanho) }).eq('id', i.id).eq('loja_id', lojaId)
+      if (error) return { erro: mensagemErro(error) }
+    }
+  }
+  revalidatePath('/produtos', 'layout')
+  return { ok: irmaos?.length && todos ? 'Salvo em todos os tamanhos e cores.' : 'Produto salvo.' }
+}
+
+/** Acrescenta um tamanho ou cor. Em produto que ainda não tinha, a opção atual também ganha cor e tamanho. */
+export async function adicionarVariacao(_: Estado, fd: FormData): Promise<Estado> {
+  try {
+    const { supabase, loja } = await exigirEdicao('catalogo')
+    const id = String(fd.get('id') ?? '')
+    const cor = limparCor(fd.get('nova_cor')), tamanho = limparTamanho(fd.get('novo_tamanho'))
+    if (!cor && !tamanho) return { erro: 'Informe a cor ou o tamanho da opção nova.' }
+    const { data: p } = await supabase.from('produtos').select('nome, categoria, sku, fornecedor, custo, preco, estoque_minimo, na_vitrine, destaque, descricao, palavras, grupo, grupo_nome').eq('id', id).eq('loja_id', loja.id).eq('ativo', true).maybeSingle()
+    if (!p) return { erro: 'Produto não encontrado.' }
+    const base = p.grupo ? (p.grupo_nome ?? p.nome) : p.nome
+    const grupo = p.grupo ?? crypto.randomUUID()
+    if (!p.grupo) {
+      const c = limparCor(fd.get('cor_atual')), t = limparTamanho(fd.get('tamanho_atual'))
+      if (!c && !t) return { erro: 'Informe também a cor ou o tamanho do produto que você já tem.' }
+      if ((c ?? '').toLowerCase() === (cor ?? '').toLowerCase() && (t ?? '').toLowerCase() === (tamanho ?? '').toLowerCase()) return { erro: 'As duas opções estão iguais. Mude a cor ou o tamanho.' }
+      const { error } = await supabase.from('produtos').update({ grupo, grupo_nome: base, cor: c, tamanho: t, nome: nomeVariacao(base, c, t) }).eq('id', id).eq('loja_id', loja.id)
+      if (error) return { erro: mensagemErro(error) }
+    } else {
+      const { count } = await supabase.from('produtos').select('id', { count: 'exact', head: true }).eq('grupo', grupo).eq('loja_id', loja.id).eq('ativo', true)
+      if ((count ?? 0) >= MAX_VARIACOES) return { erro: `O máximo por produto é ${MAX_VARIACOES} opções.` }
+    }
+    const { data: nova, error } = await supabase.from('produtos').insert({ ...p, grupo, grupo_nome: base, cor, tamanho, nome: nomeVariacao(base, cor, tamanho), loja_id: loja.id, quantidade: 0 }).select('id').single()
+    if (error) return { erro: mensagemErro(error) }
+    const q = Math.max(0, Math.round(paraNumero(fd.get('quantidade')) ?? 0))
+    if (q) {
+      const { error: e2 } = await supabase.rpc('movimentar_estoque', { p_produto: nova.id, p_qtd: q, p_tipo: 'entrada', p_motivo: 'Estoque inicial' })
+      if (e2) return { erro: mensagemErro(e2) }
+    }
+    revalidatePath('/produtos', 'layout')
+    return { ok: `${[cor, tamanho].filter(Boolean).join(' · ')} adicionado.` }
+  } catch (e) {
+    return { erro: mensagemErro(e) }
+  }
 }
 
 export async function movimentar(_: Estado, fd: FormData): Promise<Estado> {
