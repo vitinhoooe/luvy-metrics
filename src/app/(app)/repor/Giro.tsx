@@ -3,6 +3,8 @@ import Link from 'next/link'
 import { useMemo, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { brl, num, qtd } from '@/lib/formato'
+import { AVISO_DIAS, dataCurta, diasAte, situacao, type ItemValidade } from '@/lib/validade'
+import { cuidarLote } from '../produtos/acoes'
 import { promocao } from './acoes'
 
 export type ItemGiro = {
@@ -22,9 +24,9 @@ export type ItemGiro = {
   valor_parado: number
 }
 
-type Props = { itens: ItemGiro[]; vista: 'repor' | 'parado'; diasParado: number; podeEditar: boolean; base: string; simular?: boolean }
+type Props = { itens: ItemGiro[]; validades: ItemValidade[]; hoje: string; vista: 'repor' | 'parado' | 'validade'; diasParado: number; podeEditar: boolean; base: string; simular?: boolean }
 
-export function Giro({ itens, vista, diasParado, podeEditar, base, simular }: Props) {
+export function Giro({ itens, validades, hoje, vista, diasParado, podeEditar, base, simular }: Props) {
   const [sel, setSel] = useState<Set<string>>(new Set())
   const [msg, setMsg] = useState<{ ok?: string; erro?: string } | null>(null)
   const [pct, setPct] = useState(15)
@@ -38,6 +40,10 @@ export function Giro({ itens, vista, diasParado, podeEditar, base, simular }: Pr
   const parados = useMemo(() => itens
     .filter((i) => i.quantidade > 0 && i.dias_sem_vender >= diasParado)
     .sort((a, b) => b.valor_parado - a.valor_parado), [itens, diasParado])
+
+  const lotes = useMemo(() => validades.map((l) => ({ ...l, dias: diasAte(l.vence_em, hoje) })), [validades, hoje])
+  const perto = lotes.filter((l) => l.dias <= AVISO_DIAS)
+  const vencidos = perto.filter((l) => l.dias < 0)
 
   const custoCompra = repor.reduce((s, i) => s + i.sugestao * Number(i.custo), 0)
   const totalParado = parados.reduce((s, i) => s + Number(i.valor_parado), 0)
@@ -65,6 +71,18 @@ export function Giro({ itens, vista, diasParado, podeEditar, base, simular }: Pr
     })
   }
 
+  function baixar(l: ItemValidade) {
+    setMsg(null)
+    iniciar(async () => {
+      if (simular) { setMsg({ ok: `Prévia: ${qtd(l.quantidade, 'unidade sairia', 'unidades sairiam')} do estoque.` }); return }
+      const fd = new FormData()
+      fd.set('lote', l.id)
+      fd.set('acao', 'baixar')
+      setMsg(await cuidarLote(null, fd))
+      router.refresh()
+    })
+  }
+
   async function copiar() {
     try { await navigator.clipboard.writeText(`Pedido de reposição\n\n${listaTexto}`); setCopiado(true); setTimeout(() => setCopiado(false), 2500) } catch {}
   }
@@ -78,9 +96,10 @@ export function Giro({ itens, vista, diasParado, podeEditar, base, simular }: Pr
       <div className="lv-chips lv-abas" style={{ marginBottom: 14 }}>
         {aba('repor', 'O que repor', repor.length)}
         {aba('parado', 'Dinheiro parado', parados.length)}
+        {aba('validade', 'Validade', perto.length)}
       </div>
 
-      {semHistorico && (
+      {semHistorico && vista !== 'validade' && (
         <p className="lv-msg info" style={{ marginBottom: 14 }}>
           As sugestões usam as suas vendas reais (loja física e vitrine). Com algumas semanas de vendas registradas, esta tela fica bem mais precisa.
         </p>
@@ -131,6 +150,43 @@ export function Giro({ itens, vista, diasParado, podeEditar, base, simular }: Pr
             </>
           )}
         </>
+      ) : vista === 'validade' ? (
+        <>
+          <div className="lv-grid c3" style={{ marginBottom: 14 }}>
+            <div className="lv-kpi"><span>Já venceu</span><strong>{num(vencidos.reduce((s, l) => s + l.quantidade, 0))}</strong><small>unidades para tirar da prateleira</small></div>
+            <div className="lv-kpi"><span>Vence em até {AVISO_DIAS} dias</span><strong>{num(perto.reduce((s, l) => s + (l.dias < 0 ? 0 : l.quantidade), 0))}</strong><small>unidades para vender primeiro</small></div>
+            <div className="lv-kpi destaque-suave"><span>Dinheiro em risco</span><strong>{brl(perto.reduce((s, l) => s + l.quantidade * l.custo, 0))}</strong><small>a preço de custo</small></div>
+          </div>
+          {lotes.length === 0 ? (
+            <div className="lv-card lv-vazio"><h3>Nenhuma validade informada</h3><p>Abra um produto e diga quantas unidades vencem em cada data. Quando chegar mercadoria nova, dá para informar junto.</p></div>
+          ) : (
+            <>
+              <div className="lv-tabela-wrap">
+                <table className="lv-tabela">
+                  <thead><tr><th style={{ width: 36 }} /><th>Produto</th><th>Validade</th><th className="dir">Unidades</th><th className="dir esconde-cel">Vitrine</th><th className="dir" /></tr></thead>
+                  <tbody>
+                    {lotes.slice(0, 500).map((l) => {
+                      const s = situacao(l.dias)
+                      return (
+                        <tr key={l.id} className={l.dias >= 0 && sel.has(l.produto_id) ? 'marcada' : ''}>
+                          <td>{podeEditar && l.dias >= 0 && <input type="checkbox" className="lv-sel" checked={sel.has(l.produto_id)} onChange={() => alternar(l.produto_id)} aria-label={`Selecionar ${l.nome}`} />}</td>
+                          <td><strong>{simular ? l.nome : <Link href={`/produtos/${l.produto_id}#validade`}>{l.nome}</Link>}</strong><div className="sub">{l.categoria ?? '—'}</div></td>
+                          <td>{dataCurta(l.vence_em)}<div><span className={`lv-semaforo ${s.cor}`}>{s.texto}</span></div></td>
+                          <td className="dir">{num(l.quantidade)}</td>
+                          <td className="dir esconde-cel">{l.preco_promocional ? <span className="lv-selo ok">de {brl(l.preco)} por {brl(l.preco_promocional)}</span> : brl(l.preco)}</td>
+                          <td className="dir">{podeEditar && l.dias < 0 && <button className="lv-btn sec pq" disabled={pendente} onClick={() => baixar(l)}>Tirar do estoque</button>}</td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <p style={{ color: 'var(--dim)', fontSize: 12.5, marginTop: 10 }}>
+                Quando você vende, a conta tira primeiro o que está sem data e depois o que vence antes. Na prateleira, deixe na frente o que vence primeiro.
+              </p>
+            </>
+          )}
+        </>
       ) : (
         <>
           <div className="lv-grid c3" style={{ marginBottom: 14 }}>
@@ -162,18 +218,18 @@ export function Giro({ itens, vista, diasParado, podeEditar, base, simular }: Pr
               </table>
             </div>
           )}
-          {sel.size > 0 && (
-            <div className="lv-massa" role="region" aria-label="Promoção">
-              <strong>{sel.size} selecionados</strong>
-              <span style={{ fontSize: 13 }}>Promoção na vitrine:</span>
-              {[10, 15, 20, 30].map((p) => (
-                <button key={p} className={`lv-btn pq${pct === p ? '' : ' sec'}`} onClick={() => setPct(p)}>{p}%</button>
-              ))}
-              <button className="lv-btn pq" disabled={pendente} onClick={() => aplicar(pct)}>Aplicar {pct}% off</button>
-              <button className="lv-btn fant pq" disabled={pendente} onClick={() => aplicar(0)}>Tirar promoção</button>
-            </div>
-          )}
         </>
+      )}
+      {vista !== 'repor' && sel.size > 0 && (
+        <div className="lv-massa" role="region" aria-label="Promoção">
+          <strong>{qtd(sel.size, 'selecionado', 'selecionados')}</strong>
+          <span style={{ fontSize: 13 }}>Promoção na vitrine:</span>
+          {[10, 15, 20, 30].map((p) => (
+            <button key={p} className={`lv-btn pq${pct === p ? '' : ' sec'}`} onClick={() => setPct(p)}>{p}%</button>
+          ))}
+          <button className="lv-btn pq" disabled={pendente} onClick={() => aplicar(pct)}>Aplicar {pct}% off</button>
+          <button className="lv-btn fant pq" disabled={pendente} onClick={() => aplicar(0)}>Tirar promoção</button>
+        </div>
       )}
     </>
   )

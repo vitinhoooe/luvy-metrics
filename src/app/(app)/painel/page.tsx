@@ -4,6 +4,7 @@ import { exigirLoja } from '@/lib/sessao'
 import { pode } from '@/lib/planos'
 import { brl, dataHora, inicioDia, inicioMes, num, qtd } from '@/lib/formato'
 import { Icone } from '@/components/Icone'
+import { AVISO_DIAS, diasAte, hojeBr } from '@/lib/validade'
 import { nomeForma } from '@/lib/constantes'
 import { Numero } from '@/components/Numero'
 import { Tendencia } from '@/components/Tendencia'
@@ -27,7 +28,7 @@ export default async function Painel({ searchParams }: { searchParams: Promise<{
     supabase.from('produtos').select('id, nome, quantidade, estoque_minimo, custo, preco').eq('ativo', true).limit(5000),
     supabase.from('caixas').select('id, aberto_em').eq('status', 'aberto').maybeSingle(),
   ])
-  const [{ count: pedidosNovos }, { count: pedidosSemana }, { data: giro }, { count: nHistorico }, { count: nVendasPdv }, { count: nFornecedores }, { data: lojaVit }] = await Promise.all([
+  const [{ count: pedidosNovos }, { count: pedidosSemana }, { data: giro }, { count: nHistorico }, { count: nVendasPdv }, { count: nFornecedores }, { data: lojaVit }, { data: lotes }] = await Promise.all([
     supabase.from('pedidos').select('id', { count: 'exact', head: true }).eq('status', 'novo'),
     supabase.from('pedidos').select('id', { count: 'exact', head: true }).neq('status', 'cancelado').gte('criado_em', inicioDia(6)),
     supabase.rpc('giro_estoque', { p_dias: 30, p_cobertura: 30 }),
@@ -35,7 +36,10 @@ export default async function Painel({ searchParams }: { searchParams: Promise<{
     supabase.from('vendas').select('id', { count: 'exact', head: true }).in('canal', ['balcao', 'whatsapp', 'instagram']),
     supabase.from('fornecedores').select('id', { count: 'exact', head: true }),
     supabase.from('lojas').select('vitrine_ativa').eq('id', loja.id).maybeSingle(),
+    supabase.from('validades').select('vence_em, quantidade, produtos!inner(ativo)').eq('produtos.ativo', true).lte('vence_em', new Date(Date.parse(hojeBr()) + AVISO_DIAS * 86_400_000).toISOString().slice(0, 10)).limit(2000),
   ])
+  const unid = (f: (dias: number) => boolean) => (lotes ?? []).filter((l) => f(diasAte(l.vence_em, hojeBr()))).reduce((s, l) => s + l.quantidade, 0)
+  const vencidas = unid((d) => d < 0), vencendo = unid((d) => d >= 0)
   const recentes = (vendasMes ?? []) as Venda[]
   const giroLista = (giro ?? []) as { por_dia: number; sugestao: number; dias_restantes: number | null; quantidade: number; dias_sem_vender: number; valor_parado: number }[]
   const paraRepor = giroLista.filter((i) => Number(i.por_dia) > 0 && (i.sugestao > 0 || (i.dias_restantes ?? 999) <= 15)).length
@@ -89,6 +93,13 @@ export default async function Painel({ searchParams }: { searchParams: Promise<{
           <span>Chegou pedido pela sua vitrine. Confirme o pagamento para baixar o estoque.</span>
           <span className="lv-btn pq">Ver pedidos</span>
         </Link>
+      )}
+
+      {vencidas + vencendo > 0 && (
+        <div className="lv-aviso alerta" style={{ marginBottom: 14 }}>
+          <span><strong>{[vencidas > 0 && `${qtd(vencidas, 'unidade já venceu', 'unidades já venceram')}`, vencendo > 0 && `${qtd(vencendo, 'unidade vence', 'unidades vencem')} em até ${AVISO_DIAS} dias`].filter(Boolean).join(' e ')}.</strong></span>
+          <Link href="/repor?v=validade" className="lv-btn sec pq">Ver validade</Link>
+        </div>
       )}
 
       <PrimeirosPassos passos={passos} />

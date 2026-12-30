@@ -1,5 +1,8 @@
 // Prévia da tela de um produto (com fotos e descrição). Dados de exemplo, nada é gravado.
 import Link from 'next/link'
+import { hojeBr } from '@/lib/validade'
+import { Validade } from '../../(app)/produtos/Validade'
+import { FormMovimento } from '../../(app)/produtos/FormProduto'
 import { FotosProduto } from '../../(app)/produtos/FotosProduto'
 
 export default function PreviaProduto() {
@@ -13,6 +16,11 @@ export default function PreviaProduto() {
           <h2>Fotos na vitrine</h2>
           <FotosProduto simular produtoId="1" fotos={['/exemplo/gel-1.webp', '/exemplo/gel-2.webp']} podeEditar />
         </div>
+        <div className="lv-card">
+          <h2>Validade</h2>
+          <Validade id="1" estoque={12} hoje={hojeBr()} podeEditar lotes={[{ id: 'a', vence_em: new Date(Date.parse(hojeBr()) - 2 * 86_400_000).toISOString().slice(0, 10), quantidade: 2 }, { id: 'b', vence_em: new Date(Date.parse(hojeBr()) + 40 * 86_400_000).toISOString().slice(0, 10), quantidade: 6 }]} />
+        </div>
+        <div className="lv-card"><h2>Movimentar estoque</h2><FormMovimento id="1" atual={12} podeEditar /></div>
         <div className="lv-card lv-form">
           <h2>Na vitrine</h2>
           <div className="lv-campo">

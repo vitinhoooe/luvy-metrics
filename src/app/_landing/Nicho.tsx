@@ -51,7 +51,7 @@ const NICHOS: Record<'semijoias' | 'maquiagem', DadosNicho> = {
     recursos: [
       ['Catálogo em link com Pix', 'A cliente escolhe os produtos, monta a sacola e paga. Você manda um link em vez de foto por foto.'],
       ['Aviso de estoque baixo', 'Você diz com quantas unidades quer ser avisada. Quando chegar nesse número, o produto aparece na lista.'],
-      ['Busca que acha pela palavra', 'Coloque palavras escondidas no produto, como “nude” ou “pele oleosa”. A cliente busca e encontra.'],
+      ['Aviso de validade', 'Informe quantas unidades vencem em cada data. Faltando 60 dias, o software avisa a tempo de você vender.'],
       ['Fiado e parcelas', 'Quem levou, quanto falta e o que está atrasado. O lembrete sai pronto para o WhatsApp.'],
     ],
     telas: [
@@ -59,7 +59,7 @@ const NICHOS: Record<'semijoias' | 'maquiagem', DadosNicho> = {
       { arquivo: 'produtos', t: 'Produtos e estoque', x: 'Quanto tem, quanto custou e a margem de cada um.' },
     ],
     perguntas: [
-      ['Controla a validade?', 'Ainda não. Hoje ele controla estoque, vendas, fiado e o que precisa repor.'],
+      ['Controla a validade?', 'Sim. Você informa quantas unidades vencem em cada data e o software avisa quando faltarem 60 dias. Dá para pôr em promoção na vitrine antes de vencer.'],
       ['Tenho muitos produtos. Preciso cadastrar um por um?', 'Não. Se você já tem uma planilha, é só importar e conferir as colunas.'],
       ONDE, RECEBER, PRECO,
     ],

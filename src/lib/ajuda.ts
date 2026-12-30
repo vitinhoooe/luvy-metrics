@@ -228,6 +228,16 @@ export const GUIAS: Guia[] = [
     ],
   },
   {
+    slug: 'validade', grupo: 'gestao', tempo: '2 min', titulo: 'Controlar a validade dos produtos',
+    resumo: 'O software avisa 60 dias antes de vencer.',
+    tela: { href: '/repor?v=validade', nome: 'Abrir Validade' },
+    passos: [
+      { titulo: 'Informe a data', texto: 'Abra o produto e, em “Validade”, diga quantas unidades vencem em cada data. Chegou mercadoria nova? Em “Movimentar estoque”, preencha a validade junto com a quantidade.' },
+      { titulo: 'Veja o que vence primeiro', texto: 'Em Estoque inteligente, a aba “Validade” mostra o que já venceu e o que vence em até 60 dias. O aviso também aparece na tela Hoje. Selecione os produtos e coloque em promoção na vitrine.' },
+      { titulo: 'Tire o que venceu', texto: 'Clique em “Tirar do estoque”: a quantidade baixa e fica registrada no histórico do produto.', dica: 'Na venda, o software desconta primeiro o que está sem data e depois o que vence antes. Na prateleira, deixe na frente o que vence primeiro.' },
+    ],
+  },
+  {
     slug: 'o-que-repor', grupo: 'gestao', tempo: '2 min', titulo: 'Saber o que repor e o que pôr em promoção',
     resumo: 'Lista de compras pela venda real e o dinheiro parado na prateleira.',
     tela: { href: '/repor', nome: 'Abrir Estoque inteligente' },

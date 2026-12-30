@@ -1,6 +1,7 @@
 'use server'
 import { revalidatePath } from 'next/cache'
 import { exigirEdicao, mensagemErro } from '@/lib/sessao'
+import { qtd } from '@/lib/formato'
 
 /** Coloca (ou tira) produtos em promoção na vitrine. pct = 0 tira a promoção. */
 export async function promocao(ids: string[], pct: number): Promise<{ ok?: string; erro?: string }> {
@@ -15,7 +16,7 @@ export async function promocao(ids: string[], pct: number): Promise<{ ok?: strin
       const { error } = await supabase.from('produtos').update({ preco_promocional: null }).in('id', lista).eq('loja_id', loja.id)
       if (error) return { erro: mensagemErro(error) }
       revalidatePath('/repor'); revalidatePath(`/loja/${loja.slug}`)
-      return { ok: `Promoção retirada de ${lista.length} produtos.` }
+      return { ok: `Promoção retirada de ${qtd(lista.length, 'produto', 'produtos')}.` }
     }
 
     const { data: prods } = await supabase.from('produtos').select('id, preco').in('id', lista).eq('loja_id', loja.id)
@@ -27,7 +28,7 @@ export async function promocao(ids: string[], pct: number): Promise<{ ok?: strin
       if (!error) ok++
     }
     revalidatePath('/repor'); revalidatePath(`/loja/${loja.slug}`)
-    return { ok: `${ok} produtos em promoção na vitrine com ~${p}% de desconto. A vitrine já mostra "de/por".` }
+    return { ok: `${qtd(ok, 'produto', 'produtos')} em promoção na vitrine com ~${p}% de desconto. A vitrine já mostra "de/por".` }
   } catch (e) {
     return { erro: mensagemErro(e) }
   }

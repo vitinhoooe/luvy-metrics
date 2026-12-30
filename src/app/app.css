@@ -696,6 +696,7 @@ a.lv-card:hover, .lv-kpi:hover { transform: translateY(-2px); box-shadow: 0 2px 
 .lv-semaforo { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
 .lv-semaforo::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .lv-semaforo.verde { background: var(--ok-bg); color: var(--ok); }
+.lv-semaforo.amarelo { background: var(--warn-bg); color: var(--warn); }
 .lv-semaforo.vermelho { background: var(--err-bg); color: var(--err); }
 .lv-pedido-selos { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .lv-pedido header { align-items: center; }

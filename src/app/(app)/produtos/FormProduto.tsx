@@ -88,6 +88,12 @@ export function FormProduto({ p = {}, ramo, podeEditar, salvo }: { p?: ProdutoFo
               <input id="quantidade" name="quantidade" className="lv-input mono" inputMode="numeric" defaultValue="0" />
             </div>
           )}
+          {novo && !variar && ramo === 'maquiagem' && (
+            <div className="lv-campo">
+              <label htmlFor="validade">Validade</label>
+              <input id="validade" name="validade" type="date" className="lv-input" min="2020-01-01" max="2099-12-31" />
+            </div>
+          )}
           <div className="lv-campo">
             <label htmlFor="estoque_minimo">Avisar quando restar</label>
             <input id="estoque_minimo" name="estoque_minimo" className="lv-input mono" inputMode="numeric" defaultValue={p.estoque_minimo ?? 2} />
@@ -230,6 +236,12 @@ export function FormMovimento({ id, atual, podeEditar }: { id: string; atual: nu
             <label htmlFor="mov-qtd">{tipo === 'ajuste' ? 'Quantidade real na prateleira' : 'Quantidade'}</label>
             <input id="mov-qtd" name="quantidade" className="lv-input mono" inputMode="numeric" required />
           </div>
+          {tipo === 'entrada' && (
+            <div className="lv-campo">
+              <label htmlFor="mov-validade">Validade, se tiver</label>
+              <input id="mov-validade" name="validade" type="date" className="lv-input" min="2020-01-01" max="2099-12-31" />
+            </div>
+          )}
           <div className="lv-campo">
             <label htmlFor="mov-motivo">Observação</label>
             <input id="mov-motivo" name="motivo" className="lv-input" maxLength={120} placeholder={tipo === 'saida' ? 'Ex.: avaria, brinde' : 'Opcional'} />

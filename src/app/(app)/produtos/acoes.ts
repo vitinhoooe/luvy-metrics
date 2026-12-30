@@ -6,6 +6,7 @@ import { paraNumero } from '@/lib/formato'
 import { LIMITE_PRODUTOS } from '@/lib/planos'
 import { limparPalavras } from '@/lib/busca'
 import { MAX_VARIACOES, combinar, contarProdutos, lerLista, limparCor, limparTamanho, nomeVariacao } from '@/lib/variacoes'
+import { dataCurta, lerData } from '@/lib/validade'
 import type { Estado } from '@/components/Enviar'
 
 const texto = (fd: FormData, k: string, max = 160) => {
@@ -76,11 +77,16 @@ export async function salvarProduto(_: Estado, fd: FormData): Promise<Estado> {
         }
       } else {
       const quantidade = Math.max(0, Math.round(paraNumero(fd.get('quantidade')) ?? 0))
+      const validade = lerData(fd.get('validade'))
+      if (fd.get('validade') && !validade) return { erro: 'Confira a data de validade.' }
+      if (validade && !quantidade) return { erro: 'Para informar a validade, diga quantas unidades você tem.' }
       const { data, error } = await supabase.from('produtos').insert({ ...dados, loja_id: loja.id, quantidade: 0 }).select('id').single()
       if (error) return { erro: mensagemErro(error) }
       novoId = data.id
       if (quantidade > 0) {
-        const { error: e2 } = await supabase.rpc('movimentar_estoque', { p_produto: data.id, p_qtd: quantidade, p_tipo: 'entrada', p_motivo: 'Estoque inicial' })
+        const { error: e2 } = validade
+          ? await supabase.rpc('validade_registrar', { p_produto: data.id, p_vence: validade, p_qtd: quantidade, p_entrada: true, p_motivo: 'Estoque inicial' })
+          : await supabase.rpc('movimentar_estoque', { p_produto: data.id, p_qtd: quantidade, p_tipo: 'entrada', p_motivo: 'Estoque inicial' })
         if (e2) return { erro: mensagemErro(e2) }
       }
       }
@@ -180,11 +186,58 @@ export async function movimentar(_: Estado, fd: FormData): Promise<Estado> {
     if (delta === 0) return { erro: 'Nada para alterar.' }
     if (atual + delta < 0) return { erro: `Só há ${atual} em estoque.` }
 
-    const { error } = await supabase.rpc('movimentar_estoque', { p_produto: id, p_qtd: delta, p_tipo: tipo, p_motivo: motivo })
+    const validade = tipo === 'entrada' ? lerData(fd.get('validade')) : null
+    if (tipo === 'entrada' && fd.get('validade') && !validade) return { erro: 'Confira a data de validade.' }
+    const { error } = validade
+      ? await supabase.rpc('validade_registrar', { p_produto: id, p_vence: validade, p_qtd: qtd, p_entrada: true, p_motivo: motivo })
+      : await supabase.rpc('movimentar_estoque', { p_produto: id, p_qtd: delta, p_tipo: tipo, p_motivo: motivo })
     if (error) return { erro: mensagemErro(error) }
     revalidatePath(`/produtos/${id}`)
     revalidatePath('/produtos')
+    if (validade) return { ok: `Entrada de ${qtd} registrada, com validade ${dataCurta(validade)}.` }
     return { ok: tipo === 'ajuste' ? `Estoque corrigido para ${qtd}.` : `${tipo === 'entrada' ? 'Entrada' : 'Saída'} de ${qtd} registrada.` }
+  } catch (e) {
+    return { erro: mensagemErro(e) }
+  }
+}
+
+/** Validade do que já está na prateleira (não mexe no estoque). */
+export async function informarValidade(_: Estado, fd: FormData): Promise<Estado> {
+  try {
+    const { supabase } = await exigirEdicao('catalogo')
+    const id = String(fd.get('id') ?? '')
+    const vence = lerData(fd.get('validade'))
+    const qtd = Math.round(paraNumero(fd.get('quantidade')) ?? NaN)
+    if (!vence) return { erro: 'Confira a data de validade.' }
+    if (!Number.isFinite(qtd) || qtd < 1) return { erro: 'Informe uma quantidade válida.' }
+    const { error } = await supabase.rpc('validade_registrar', { p_produto: id, p_vence: vence, p_qtd: qtd })
+    if (error) return { erro: mensagemErro(error) }
+    revalidatePath(`/produtos/${id}`)
+    revalidatePath('/repor')
+    return { ok: `Validade ${dataCurta(vence)} informada.` }
+  } catch (e) {
+    return { erro: mensagemErro(e) }
+  }
+}
+
+/** Tira o lote do estoque (venceu, estragou) ou só apaga uma data informada errada. */
+export async function cuidarLote(_: Estado, fd: FormData): Promise<Estado> {
+  try {
+    const { supabase, loja } = await exigirEdicao('catalogo')
+    const lote = String(fd.get('lote') ?? '')
+    if (!/^[0-9a-f-]{36}$/i.test(lote)) return { erro: 'Lote não encontrado.' }
+    let ok = 'Data apagada. O estoque continua igual.'
+    if (fd.get('acao') === 'apagar') {
+      const { error } = await supabase.from('validades').delete().eq('id', lote).eq('loja_id', loja.id)
+      if (error) return { erro: mensagemErro(error) }
+    } else {
+      const { data, error } = await supabase.rpc('validade_baixar', { p_id: lote })
+      if (error) return { erro: mensagemErro(error) }
+      ok = `${data} ${data === 1 ? 'unidade saiu' : 'unidades saíram'} do estoque. Ficou no histórico do produto.`
+    }
+    revalidatePath('/produtos', 'layout')
+    revalidatePath('/repor')
+    return { ok }
   } catch (e) {
     return { erro: mensagemErro(e) }
   }

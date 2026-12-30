@@ -7,6 +7,8 @@ import { dataHora, num } from '@/lib/formato'
 import { ordenarTamanhos } from '@/lib/variacoes'
 import { FormMovimento, FormProduto, FormVariacao, type ProdutoForm } from '../FormProduto'
 import { FotosProduto } from '../FotosProduto'
+import { Validade } from '../Validade'
+import { hojeBr, type Lote } from '@/lib/validade'
 import { arquivarProduto } from '../acoes'
 
 export const metadata: Metadata = { title: 'Produto' }
@@ -21,9 +23,10 @@ export default async function Produto({ params, searchParams }: { params: Promis
   const { novo } = await searchParams
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound()
 
-  const [{ data: p }, { data: movs }] = await Promise.all([
+  const [{ data: p }, { data: movs }, { data: lotes }] = await Promise.all([
     supabase.from('produtos').select('*').eq('id', id).eq('ativo', true).maybeSingle(),
     supabase.from('movimentos').select('id, tipo, quantidade, motivo, criado_em').eq('produto_id', id).order('criado_em', { ascending: false }).limit(30),
+    supabase.from('validades').select('id, vence_em, quantidade').eq('produto_id', id).order('vence_em').limit(200),
   ])
   if (!p) notFound()
   const { data: opcoes } = p.grupo
@@ -73,6 +76,10 @@ export default async function Produto({ params, searchParams }: { params: Promis
           <div className="lv-card">
             <h2>Movimentar estoque</h2>
             <FormMovimento id={produto.id!} atual={produto.quantidade} podeEditar={podeEditar} />
+          </div>
+          <div className="lv-card" id="validade">
+            <h2>Validade</h2>
+            <Validade id={produto.id!} estoque={produto.quantidade} lotes={(lotes ?? []) as Lote[]} hoje={hojeBr()} podeEditar={podeEditar} />
           </div>
           <div className="lv-card">
             <h2>Histórico <small>últimos 30</small></h2>
